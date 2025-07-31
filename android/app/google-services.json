@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "661414930340",
+    "project_id": "earntab-c479c",
+    "storage_bucket": "earntab-c479c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:661414930340:android:5363d3bbf2cee77789c331",
+        "android_client_info": {
+          "package_name": "com.example.earn_tab"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA32tcH9qNhpxRTiO4pc0VdB862f8g2UNc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
