@@ -11,6 +11,9 @@ class Shift {
   final double tips;
   final bool isConfirmed;
   final String notes;
+  final bool isPlannedShift;
+  final String? plannedStartTime;
+  final String? plannedEndTime;
 
   Shift({
     required this.id,
@@ -22,11 +25,45 @@ class Shift {
     this.tips = 0,
     this.isConfirmed = false,
     this.notes = '',
+    this.isPlannedShift = false,
+    this.plannedStartTime,
+    this.plannedEndTime,
   });
 
-  double get totalEarnings => (workingHours * hourlyRate) + tips;
+  double get totalEarnings => isPlannedShift ? 0.0 : (workingHours * hourlyRate) + tips;
   double get estimatedEarnings => totalEarnings; // Alias for compatibility
-  double get salary => workingHours * hourlyRate;
+  double get salary => isPlannedShift ? 0.0 : workingHours * hourlyRate;
+  
+  // Calculate planned hours based on time range
+  double get plannedHours {
+    if (!isPlannedShift || plannedStartTime == null || plannedEndTime == null) {
+      return 0.0;
+    }
+    
+    try {
+      final startParts = plannedStartTime!.split(':');
+      final endParts = plannedEndTime!.split(':');
+      
+      final startMinutes = int.parse(startParts[0]) * 60 + int.parse(startParts[1]);
+      final endMinutes = int.parse(endParts[0]) * 60 + int.parse(endParts[1]);
+      
+      final diffMinutes = endMinutes - startMinutes;
+      return diffMinutes / 60.0;
+    } catch (e) {
+      return 0.0;
+    }
+  }
+  
+  // Get display hours (actual hours for confirmed shifts, planned hours for planned shifts)
+  double get displayHours => isPlannedShift ? plannedHours : workingHours;
+  
+  // Get time range display
+  String get timeRangeDisplay {
+    if (isPlannedShift && plannedStartTime != null && plannedEndTime != null) {
+      return '$plannedStartTime - $plannedEndTime';
+    }
+    return '$startTime - $endTime';
+  }
 
   bool get isToday {
     final now = DateTime.now();
@@ -51,6 +88,7 @@ class Shift {
   bool get isPlanned => isFuture;
 
   String get status {
+    if (isPlannedShift) return 'Planned Shift';
     if (isToday) return 'Active';
     if (isFuture) return 'Planned';
     return 'Confirmed';
@@ -75,6 +113,9 @@ class Shift {
       'tips': tips,
       'isConfirmed': isConfirmed,
       'notes': notes,
+      'isPlannedShift': isPlannedShift,
+      'plannedStartTime': plannedStartTime,
+      'plannedEndTime': plannedEndTime,
     };
   }
 
@@ -89,6 +130,9 @@ class Shift {
       tips: (json['tips'] ?? 0).toDouble(),
       isConfirmed: json['isConfirmed'] ?? false,
       notes: json['notes'] ?? '',
+      isPlannedShift: json['isPlannedShift'] ?? false,
+      plannedStartTime: json['plannedStartTime'],
+      plannedEndTime: json['plannedEndTime'],
     );
   }
 
@@ -107,6 +151,9 @@ class Shift {
     double? tips,
     bool? isConfirmed,
     String? notes,
+    bool? isPlannedShift,
+    String? plannedStartTime,
+    String? plannedEndTime,
   }) {
     return Shift(
       id: id ?? this.id,
@@ -118,6 +165,9 @@ class Shift {
       tips: tips ?? this.tips,
       isConfirmed: isConfirmed ?? this.isConfirmed,
       notes: notes ?? this.notes,
+      isPlannedShift: isPlannedShift ?? this.isPlannedShift,
+      plannedStartTime: plannedStartTime ?? this.plannedStartTime,
+      plannedEndTime: plannedEndTime ?? this.plannedEndTime,
     );
   }
 }

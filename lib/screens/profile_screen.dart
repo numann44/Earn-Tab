@@ -7,6 +7,12 @@ import 'package:http/http.dart' as http;
 import '../providers/auth_provider.dart';
 import '../models/user.dart';
 import '../config/cloudinary_config.dart';
+import '../l10n/app_localizations.dart';
+import '../data/constants/usa_locations.dart';
+import '../widgets/dialogs/email_change_dialog.dart';
+import '../widgets/dialogs/password_change_dialog.dart';
+import '../widgets/dialogs/job_dialog.dart';
+import '../widgets/profile/profile_form_widgets.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({Key? key}) : super(key: key);
@@ -24,6 +30,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _isEditing = false;
   bool _isLoading = false;
   bool _isUploadingPhoto = false;
+  
+  String? _selectedState;
+  String? _selectedCity;
 
   @override
   void initState() {
@@ -46,6 +55,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _stateController.text = userProfile.state ?? '';
       _cityController.text = userProfile.city ?? '';
       _companyController.text = userProfile.company ?? '';
+      
+      // Set dropdown values
+      _selectedState = userProfile.state?.isNotEmpty == true ? userProfile.state : null;
+      _selectedCity = userProfile.city?.isNotEmpty == true ? userProfile.city : null;
     }
   }
 
@@ -75,6 +88,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       setState(() {
         _isUploadingPhoto = true;
       });
+      
+      if (!mounted) return;
       
       final authProvider = Provider.of<AuthProvider>(context, listen: false);
       final user = authProvider.user;
@@ -134,16 +149,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
             });
             
             if (success) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Profile photo updated successfully!')),
-              );
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(AppLocalizations.of(context)!.profilePhotoUpdated)),
+                );
+              }
             } else {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(authProvider.error ?? 'Failed to update profile'),
-                  backgroundColor: Colors.red,
-                ),
-              );
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(authProvider.error ?? AppLocalizations.of(context)!.failedToUpdateProfile),
+                    backgroundColor: Colors.red,
+                  ),
+                );
+              }
             }
           } else {
             throw Exception('Cloudinary upload failed: ${responseData['error']?['message'] ?? 'Unknown error'}');
@@ -156,34 +175,38 @@ class _ProfileScreenState extends State<ProfileScreen> {
           _isUploadingPhoto = false;
         });
         
-        String errorMessage = 'Failed to upload photo';
-        if (e.toString().contains('Cloudinary not configured')) {
-          errorMessage = 'Please configure Cloudinary in lib/config/cloudinary_config.dart';
-        } else {
-          errorMessage = 'Upload error: ${e.toString()}';
-        }
-        
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(errorMessage),
+        if (mounted) {
+          String errorMessage = AppLocalizations.of(context)!.failedToUploadPhoto;
+          if (e.toString().contains('Cloudinary not configured')) {
+            errorMessage = AppLocalizations.of(context)!.configureCloudinary;
+          } else {
+            errorMessage = '${AppLocalizations.of(context)!.uploadError}: ${e.toString()}';
+          }
+          
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(errorMessage),
             backgroundColor: Colors.red,
             duration: const Duration(seconds: 5),
           ),
         );
         debugPrint('Cloudinary upload error: $e');
       }
+      }
     } catch (e) {
       setState(() {
         _isUploadingPhoto = false;
       });
       
-      ScaffoldMessenger.of(context).showSnackBar(
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Error selecting image: ${e.toString()}'),
+          content: Text('${AppLocalizations.of(context)!.errorSelectingImage}: ${e.toString()}'),
           backgroundColor: Colors.red,
         ),
       );
       debugPrint('Image picker error: $e');
+    }
     }
   }
 
@@ -215,403 +238,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
     });
 
     if (success) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profil güncellendi')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context)!.profileUpdated)),
+        );
+      }
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(authProvider.error ?? 'Güncelleme başarısız'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(authProvider.error ?? AppLocalizations.of(context)!.updateFailed),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     }
   }
 
-  void _showEmailChangeDialog() {
-    final newEmailController = TextEditingController();
-    final passwordController = TextEditingController();
-    
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Email Değiştir'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: newEmailController,
-              decoration: const InputDecoration(
-                labelText: 'Yeni Email',
-                prefixIcon: Icon(Icons.email),
-                border: OutlineInputBorder(),
-              ),
-              keyboardType: TextInputType.emailAddress,
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: passwordController,
-              decoration: const InputDecoration(
-                labelText: 'Mevcut Şifreniz',
-                prefixIcon: Icon(Icons.lock),
-                border: OutlineInputBorder(),
-              ),
-              obscureText: true,
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('İptal'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              final newEmail = newEmailController.text.trim();
-              final password = passwordController.text;
-              
-              if (newEmail.isNotEmpty && password.isNotEmpty) {
-                final authProvider = context.read<AuthProvider>();
-                final success = await authProvider.updateEmail(newEmail, password);
-                
-                Navigator.pop(context);
-                
-                if (success) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Email güncellendi. Lütfen yeni emailinizi doğrulayın.'),
-                    ),
-                  );
-                } else {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(authProvider.error ?? 'Email güncellenemedi'),
-                      backgroundColor: Colors.red,
-                    ),
-                  );
-                }
-              }
-            },
-            child: const Text('Güncelle'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showPasswordChangeDialog() {
-    final currentPasswordController = TextEditingController();
-    final newPasswordController = TextEditingController();
-    final confirmPasswordController = TextEditingController();
-    
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Şifre Değiştir'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: currentPasswordController,
-              decoration: const InputDecoration(
-                labelText: 'Mevcut Şifre',
-                prefixIcon: Icon(Icons.lock_outline),
-                border: OutlineInputBorder(),
-              ),
-              obscureText: true,
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: newPasswordController,
-              decoration: const InputDecoration(
-                labelText: 'Yeni Şifre',
-                prefixIcon: Icon(Icons.lock),
-                border: OutlineInputBorder(),
-              ),
-              obscureText: true,
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: confirmPasswordController,
-              decoration: const InputDecoration(
-                labelText: 'Yeni Şifre (Tekrar)',
-                prefixIcon: Icon(Icons.lock),
-                border: OutlineInputBorder(),
-              ),
-              obscureText: true,
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('İptal'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              final currentPassword = currentPasswordController.text;
-              final newPassword = newPasswordController.text;
-              final confirmPassword = confirmPasswordController.text;
-              
-              if (currentPassword.isEmpty || newPassword.isEmpty) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Lütfen tüm alanları doldurun'),
-                    backgroundColor: Colors.red,
-                  ),
-                );
-                return;
-              }
-              
-              if (newPassword != confirmPassword) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Yeni şifreler eşleşmiyor'),
-                    backgroundColor: Colors.red,
-                  ),
-                );
-                return;
-              }
-              
-              if (newPassword.length < 6) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Şifre en az 6 karakter olmalı'),
-                    backgroundColor: Colors.red,
-                  ),
-                );
-                return;
-              }
-              
-              final authProvider = context.read<AuthProvider>();
-              final success = await authProvider.updatePassword(currentPassword, newPassword);
-              
-              Navigator.pop(context);
-              
-              if (success) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Şifre başarıyla güncellendi'),
-                  ),
-                );
-              } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(authProvider.error ?? 'Şifre güncellenemedi'),
-                    backgroundColor: Colors.red,
-                  ),
-                );
-              }
-            },
-            child: const Text('Güncelle'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showJobDialog({Job? job}) {
-    final titleController = TextEditingController(text: job?.position);
-    final hourlyRateController = TextEditingController(
-      text: job?.hourlyRate?.toString() ?? '',
-    );
-    bool _isSubmitting = false; // Add state to prevent multiple submissions
-    
-    showDialog(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setState) => AlertDialog(
-          title: Text(job == null ? 'Add New Job' : 'Edit Job'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: titleController,
-                decoration: const InputDecoration(
-                  labelText: 'Job Title',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: hourlyRateController,
-                decoration: const InputDecoration(
-                  labelText: 'Hourly Rate (\$)',
-                  border: OutlineInputBorder(),
-                ),
-                keyboardType: TextInputType.number,
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: _isSubmitting ? null : () => Navigator.pop(context),
-              child: const Text('Cancel'),
-            ),
-            ElevatedButton(
-              onPressed: _isSubmitting ? null : () async {
-                final title = titleController.text.trim();
-                final hourlyRate = double.tryParse(hourlyRateController.text);
-                
-                if (title.isEmpty) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Please enter a job title')),
-                  );
-                  return;
-                }
-                
-                final authProvider = context.read<AuthProvider>();
-                final userProfile = authProvider.userProfile;
-                
-                // Check job limit for new jobs
-                if (job == null && (userProfile?.jobs.length ?? 0) >= 5) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Maximum 5 jobs allowed'),
-                      backgroundColor: Colors.red,
-                    ),
-                  );
-                  return;
-                }
-                
-                setState(() {
-                  _isSubmitting = true;
-                });
-                
-                try {
-                  if (job == null) {
-                    // Add new job
-                    final newJob = Job(
-                      id: DateTime.now().millisecondsSinceEpoch.toString(),
-                      companyName: _companyController.text.trim(),
-                      position: title,
-                      hourlyRate: hourlyRate,
-                      order: userProfile?.jobs.length ?? 0,
-                    );
-                    await authProvider.addJob(newJob);
-                  } else {
-                    // Update existing job
-                    final updatedJob = job.copyWith(
-                      position: title,
-                      hourlyRate: hourlyRate,
-                    );
-                    await authProvider.updateJob(job.id, updatedJob);
-                  }
-                  
-                  if (mounted) {
-                    Navigator.pop(context);
-                  }
-                } catch (e) {
-                  if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Error: ${e.toString()}')),
-                    );
-                  }
-                } finally {
-                  if (mounted) {
-                    setState(() {
-                      _isSubmitting = false;
-                    });
-                  }
-                }
-              },
-              child: _isSubmitting 
-                ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                    ),
-                  )
-                : const Text('Save'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildActionButton({required IconData icon, required String label, VoidCallback? onPressed}) {
-    return InkWell(
-      onTap: onPressed,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.15),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: Colors.white.withOpacity(0.3),
-            width: 1,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: Colors.white, size: 18),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFormField({
-    required TextEditingController controller,
-    required String label,
-    required IconData icon,
-    required bool enabled,
-    String? Function(String?)? validator,
-  }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: enabled ? Colors.white : Colors.grey[50],
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: enabled ? Colors.blue[200]! : Colors.grey[300]!,
-        ),
-        boxShadow: enabled
-            ? [
-                BoxShadow(
-                  color: Colors.blue.withOpacity(0.1),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ]
-            : null,
-      ),
-      child: TextFormField(
-        controller: controller,
-        enabled: enabled,
-        validator: validator,
-        style: TextStyle(
-          color: enabled ? Colors.black : Colors.grey[600],
-          fontSize: 16,
-        ),
-        decoration: InputDecoration(
-          labelText: label,
-          labelStyle: TextStyle(
-            color: enabled ? Colors.blue[600] : Colors.grey[500],
-          ),
-          prefixIcon: Icon(
-            icon,
-            color: enabled ? Colors.blue[600] : Colors.grey[400],
-          ),
-          border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        ),
-      ),
-    );
-  }
+  void _showEmailChangeDialogWrapper() => showEmailChangeDialog(context);
+  
+  void _showPasswordChangeDialogWrapper() => showPasswordChangeDialog(context);
+  
+  void _showJobDialogWrapper({Job? job}) => showJobDialog(context, job: job, companyName: _companyController.text.trim());
 
   @override
   Widget build(BuildContext context) {
@@ -663,7 +311,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.blue.withOpacity(0.3),
+                      color: Color.fromRGBO(33, 150, 243, 0.3),
                       blurRadius: 10,
                       offset: const Offset(0, 4),
                     ),
@@ -674,73 +322,75 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     // Profile Picture and Name
                     Stack(
                       children: [
-                        Container(
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 3),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.2),
-                                blurRadius: 8,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: CircleAvatar(
-                            radius: 35,
-                            backgroundColor: Colors.white,
-                            backgroundImage: userProfile.photoUrl != null && userProfile.photoUrl!.isNotEmpty
-                                ? NetworkImage(userProfile.photoUrl!)
-                                : null,
-                            child: userProfile.photoUrl == null || userProfile.photoUrl!.isEmpty
-                                ? Text(
-                                    userProfile.nickname.isNotEmpty 
-                                      ? userProfile.nickname[0].toUpperCase()
-                                      : 'U',
-                                    style: TextStyle(
-                                      fontSize: 28,
-                                      color: Colors.blue[600],
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  )
-                                : null,
-                          ),
-                        ),
-                        if (_isEditing)
-                          Positioned(
-                            bottom: 0,
-                            right: 0,
-                            child: GestureDetector(
-                              onTap: _isUploadingPhoto ? null : _pickImage,
-                              child: Container(
-                                padding: const EdgeInsets.all(4),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  shape: BoxShape.circle,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withOpacity(0.1),
-                                      blurRadius: 4,
-                                    ),
-                                  ],
+                        GestureDetector(
+                          onTap: _isUploadingPhoto ? null : _pickImage,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.white, width: 3),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Color.fromRGBO(0, 0, 0, 0.2),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 4),
                                 ),
-                                child: _isUploadingPhoto
-                                    ? SizedBox(
-                                        width: 20,
-                                        height: 20,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          valueColor: AlwaysStoppedAnimation<Color>(Colors.blue[600]!),
-                                        ),
-                                      )
-                                    : Icon(
-                                        Icons.camera_alt,
-                                        size: 20,
+                              ],
+                            ),
+                            child: CircleAvatar(
+                              radius: 35,
+                              backgroundColor: Colors.white,
+                              backgroundImage: userProfile.photoUrl != null && userProfile.photoUrl!.isNotEmpty
+                                  ? NetworkImage(userProfile.photoUrl!)
+                                  : null,
+                              child: userProfile.photoUrl == null || userProfile.photoUrl!.isEmpty
+                                  ? Text(
+                                      userProfile.nickname.isNotEmpty 
+                                        ? userProfile.nickname[0].toUpperCase()
+                                        : 'U',
+                                      style: TextStyle(
+                                        fontSize: 28,
                                         color: Colors.blue[600],
+                                        fontWeight: FontWeight.bold,
                                       ),
-                              ),
+                                    )
+                                  : null,
                             ),
                           ),
+                        ),
+                        Positioned(
+                          bottom: 0,
+                          right: 0,
+                          child: GestureDetector(
+                            onTap: _isUploadingPhoto ? null : _pickImage,
+                            child: Container(
+                              padding: const EdgeInsets.all(4),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Color.fromRGBO(0, 0, 0, 0.1),
+                                    blurRadius: 4,
+                                  ),
+                                ],
+                              ),
+                              child: _isUploadingPhoto
+                                  ? SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        valueColor: AlwaysStoppedAnimation<Color>(Colors.blue[600]!),
+                                      ),
+                                    )
+                                  : Icon(
+                                      Icons.camera_alt,
+                                      size: 20,
+                                      color: Colors.blue[600],
+                                    ),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 12),
@@ -758,15 +408,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       user.email ?? '',
                       style: TextStyle(
                         fontSize: 13,
-                        color: Colors.white.withOpacity(0.9),
+                        color: Color.fromRGBO(255, 255, 255, 0.9),
                         letterSpacing: 0.3,
                       ),
                     ),
                     const SizedBox(height: 16),
                     // Logout button
-                    _buildActionButton(
+                    ProfileActionButton(
                       icon: Icons.logout,
-                      label: 'Logout',
+                      label: AppLocalizations.of(context)!.logout,
                       onPressed: () => authProvider.signOut(),
                     ),
                   ],
@@ -798,16 +448,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'Email not verified',
+                            Text(
+                              AppLocalizations.of(context)!.emailNotVerified,
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16,
                               ),
                             ),
                             const SizedBox(height: 4),
-                            const Text(
-                              'Please verify your email address',
+                            Text(
+                              AppLocalizations.of(context)!.pleaseVerifyEmail,
                               style: TextStyle(
                                 fontSize: 14,
                                 color: Colors.black54,
@@ -816,24 +466,91 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ],
                         ),
                       ),
-                      TextButton(
-                        onPressed: () async {
-                          await authProvider.resendEmailVerification();
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Verification email sent'),
+                      Column(
+                        children: [
+                          TextButton(
+                            onPressed: () async {
+                              // Loading indicator göster
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Row(
+                                    children: [
+                                      SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                        ),
+                                      ),
+                                      SizedBox(width: 12),
+                                      Text('Email durumu kontrol ediliyor...'),
+                                    ],
+                                  ),
+                                  backgroundColor: Colors.blue,
+                                  duration: Duration(seconds: 2),
+                                ),
+                              );
+                              
+                              // Kısa bir bekleme ekle (iOS için)
+                              await Future.delayed(Duration(milliseconds: 500));
+                              
+                              final success = await authProvider.checkEmailVerification();
+                              
+                              if (!context.mounted) return;
+                              // Önceki snackbar'ı kaldır
+                              ScaffoldMessenger.of(context).removeCurrentSnackBar();
+                              
+                              if (success) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('✅ ${AppLocalizations.of(context)!.emailVerified}'),
+                                    backgroundColor: Colors.green,
+                                  ),
+                                );
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('❌ ${AppLocalizations.of(context)!.emailNotVerifiedYet}'),
+                                    backgroundColor: Colors.red,
+                                    duration: Duration(seconds: 4),
+                                  ),
+                                );
+                              }
+                            },
+                            style: TextButton.styleFrom(
+                              backgroundColor: Colors.blue,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(6),
+                              ),
                             ),
-                          );
-                        },
-                        style: TextButton.styleFrom(
-                          backgroundColor: Colors.orange,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
+                            child: Text(AppLocalizations.of(context)!.checkStatus, style: const TextStyle(fontSize: 12)),
                           ),
-                        ),
-                        child: const Text('Resend'),
+                          const SizedBox(height: 8),
+                          TextButton(
+                            onPressed: () async {
+                              await authProvider.resendEmailVerification();
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('📧 ${AppLocalizations.of(context)!.verificationEmailSent}'),
+                                  ),
+                                );
+                              }
+                            },
+                            style: TextButton.styleFrom(
+                              backgroundColor: Colors.orange,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                            ),
+                            child: Text(AppLocalizations.of(context)!.resendEmail, style: const TextStyle(fontSize: 12)),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -858,8 +575,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                'Account Settings',
+                              Text(
+                                AppLocalizations.of(context)!.accountSettings,
                                 style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
@@ -867,7 +584,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               ),
                               const SizedBox(height: 16),
                               InkWell(
-                                onTap: () => _showEmailChangeDialog(),
+                                onTap: () => _showEmailChangeDialogWrapper(),
                                 borderRadius: BorderRadius.circular(12),
                                 child: Container(
                                   padding: const EdgeInsets.all(16),
@@ -876,7 +593,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     borderRadius: BorderRadius.circular(12),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: Colors.grey.withOpacity(0.05),
+                                        color: Color.fromRGBO(158, 158, 158, 0.05),
                                         blurRadius: 4,
                                         offset: const Offset(0, 2),
                                       ),
@@ -897,8 +614,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                         child: Column(
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
-                                            const Text(
-                                              'Change Email',
+                                            Text(
+                                              AppLocalizations.of(context)!.changeEmail,
                                               style: TextStyle(
                                                 fontWeight: FontWeight.w600,
                                                 fontSize: 16,
@@ -906,7 +623,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                             ),
                                             const SizedBox(height: 4),
                                             Text(
-                                              'Update your email address',
+                                              AppLocalizations.of(context)!.updateYourEmail,
                                               style: TextStyle(
                                                 color: Colors.grey[600],
                                                 fontSize: 14,
@@ -922,7 +639,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               ),
                               const SizedBox(height: 12),
                               InkWell(
-                                onTap: () => _showPasswordChangeDialog(),
+                                onTap: () => _showPasswordChangeDialogWrapper(),
                                 borderRadius: BorderRadius.circular(12),
                                 child: Container(
                                   padding: const EdgeInsets.all(16),
@@ -931,7 +648,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     borderRadius: BorderRadius.circular(12),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: Colors.grey.withOpacity(0.05),
+                                        color: Color.fromRGBO(158, 158, 158, 0.05),
                                         blurRadius: 4,
                                         offset: const Offset(0, 2),
                                       ),
@@ -952,8 +669,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                         child: Column(
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
-                                            const Text(
-                                              'Change Password',
+                                            Text(
+                                              AppLocalizations.of(context)!.changePassword,
                                               style: TextStyle(
                                                 fontWeight: FontWeight.w600,
                                                 fontSize: 16,
@@ -961,7 +678,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                             ),
                                             const SizedBox(height: 4),
                                             Text(
-                                              'Update your password',
+                                              AppLocalizations.of(context)!.updateYourPassword,
                                               style: TextStyle(
                                                 color: Colors.grey[600],
                                                 fontSize: 14,
@@ -984,8 +701,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
-                              'Personal Information',
+                            Text(
+                              AppLocalizations.of(context)!.personalInformation,
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
@@ -995,7 +712,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               TextButton.icon(
                                 onPressed: () => setState(() => _isEditing = true),
                                 icon: const Icon(Icons.edit, size: 18),
-                                label: const Text('Edit'),
+                                label: Text(AppLocalizations.of(context)!.edit),
                                 style: TextButton.styleFrom(
                                   foregroundColor: Colors.blue,
                                 ),
@@ -1005,14 +722,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         const SizedBox(height: 16),
                   
                         // Nickname
-                        _buildFormField(
+                        ProfileFormField(
                           controller: _nicknameController,
-                          label: 'Username',
+                          label: AppLocalizations.of(context)!.username,
                           icon: Icons.person,
                           enabled: _isEditing,
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return 'Username is required';
+                              return AppLocalizations.of(context)!.usernameRequired;
                             }
                             return null;
                           },
@@ -1022,29 +739,45 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         Row(
                           children: [
                             Expanded(
-                              child: _buildFormField(
-                                controller: _stateController,
-                                label: 'State',
+                              child: ProfileDropdownField(
+                                value: _selectedState,
+                                label: AppLocalizations.of(context)!.state,
                                 icon: Icons.location_on,
                                 enabled: _isEditing,
+                                items: usaStatesAndCities.keys.toList()..sort(),
+                                onChanged: (value) {
+                                  setState(() {
+                                    _selectedState = value;
+                                    _selectedCity = null; // Reset city when state changes
+                                    _stateController.text = value ?? '';
+                                    _cityController.text = '';
+                                  });
+                                },
                               ),
                             ),
                             const SizedBox(width: 16),
                             Expanded(
-                              child: _buildFormField(
-                                controller: _cityController,
-                                label: 'City',
+                              child: ProfileDropdownField(
+                                value: _selectedCity,
+                                label: AppLocalizations.of(context)!.city,
                                 icon: Icons.location_city,
-                                enabled: _isEditing,
+                                enabled: _isEditing && _selectedState != null,
+                                items: _selectedState != null ? usaStatesAndCities[_selectedState]! : [],
+                                onChanged: (value) {
+                                  setState(() {
+                                    _selectedCity = value;
+                                    _cityController.text = value ?? '';
+                                  });
+                                },
                               ),
                             ),
                           ],
                         ),
                         const SizedBox(height: 16),
                         
-                        _buildFormField(
+                        ProfileFormField(
                           controller: _companyController,
-                          label: 'Company',
+                          label: AppLocalizations.of(context)!.company,
                           icon: Icons.business,
                           enabled: _isEditing,
                         ),
@@ -1054,8 +787,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'My Jobs',
+                      Text(
+                        AppLocalizations.of(context)!.myJobs,
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
@@ -1066,11 +799,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           if (userProfile.jobs.length < 5)
                             IconButton(
                               icon: const Icon(Icons.add_circle, color: Colors.blue),
-                              onPressed: () => _showJobDialog(),
+                              onPressed: () => _showJobDialogWrapper(),
                             ),
                           if (userProfile.jobs.length >= 5)
                             Tooltip(
-                              message: 'Maximum 5 jobs allowed',
+                              message: AppLocalizations.of(context)!.maxJobsAllowed,
                               child: IconButton(
                                 icon: const Icon(Icons.add_circle, color: Colors.grey),
                                 onPressed: null,
@@ -1087,7 +820,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Text(
-                        '${userProfile.jobs.length}/5 jobs',
+'${userProfile.jobs.length}/5 ${AppLocalizations.of(context)!.jobsSuffix}',
                         style: TextStyle(
                           fontSize: 12,
                           color: userProfile.jobs.length >= 5 ? Colors.red : Colors.grey[600],
@@ -1106,14 +839,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                       title: Text(job.position),
                       subtitle: job.hourlyRate != null 
-                        ? Text('\$${job.hourlyRate!.toStringAsFixed(2)}/hour')
+? Text('\$${job.hourlyRate!.toStringAsFixed(2)}/${AppLocalizations.of(context)!.perHour}')
                         : null,
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           IconButton(
                             icon: const Icon(Icons.edit, color: Colors.blue),
-                            onPressed: () => _showJobDialog(job: job),
+                            onPressed: () => _showJobDialogWrapper(job: job),
                           ),
                           IconButton(
                             icon: const Icon(Icons.delete, color: Colors.red),
@@ -1121,19 +854,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               final confirmed = await showDialog<bool>(
                                 context: context,
                                 builder: (context) => AlertDialog(
-                                  title: const Text('Delete Job'),
-                                  content: const Text('Are you sure you want to delete this job?'),
+                                  title: Text(AppLocalizations.of(context)!.deleteJob),
+                                  content: Text(AppLocalizations.of(context)!.deleteJobConfirm),
                                   actions: [
                                     TextButton(
                                       onPressed: () => Navigator.pop(context, false),
-                                      child: const Text('Cancel'),
+                                      child: Text(AppLocalizations.of(context)!.cancel),
                                     ),
                                     ElevatedButton(
                                       onPressed: () => Navigator.pop(context, true),
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor: Colors.red,
                                       ),
-                                      child: const Text('Delete', style: TextStyle(color: Colors.white)),
+                                      child: Text(AppLocalizations.of(context)!.delete, style: const TextStyle(color: Colors.white)),
                                     ),
                                   ],
                                 ),
@@ -1166,9 +899,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                         child: _isLoading
                           ? const CircularProgressIndicator(color: Colors.white)
-                          : const Text(
-                              'Save Changes',
-                              style: TextStyle(fontSize: 16),
+                          : Text(
+                              AppLocalizations.of(context)!.saveChanges,
+                              style: const TextStyle(fontSize: 16),
                             ),
                       ),
                     ),

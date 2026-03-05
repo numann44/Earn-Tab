@@ -45,5 +45,34 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<!-- Notification permissions -->
+	<key>NSUserNotificationsUsageDescription</key>
+	<string>This app uses notifications to remind you about shift tracking, planned work schedules, and goal progress updates.</string>
+	<key>NSUserNotificationAlertUsageDescription</key>
+	<string>EarnTab sends you reminders about work shifts and earning goals to help you track your progress.</string>
+	<!-- Background app refresh for notifications -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+		<string>background-fetch</string>
+	</array>
+	<!-- URL Schemes for Firebase Dynamic Links and Email Verification -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>earn-tab-firebase</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>earn-tab</string>
+				<string>com.earntab.app</string>
+			</array>
+		</dict>
+	</array>
+	<!-- Associated Domains for Firebase Email Verification -->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:earntab.firebaseapp.com</string>
+	</array>
 </dict>
 </plist>

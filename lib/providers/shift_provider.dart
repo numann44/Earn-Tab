@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../models/shift.dart';
+import '../services/smart_notification_service.dart';
+import '../services/planned_shift_notification_service.dart';
 
 class ShiftProvider extends ChangeNotifier {
   List<Shift> _shifts = [];
@@ -103,6 +105,25 @@ class ShiftProvider extends ChangeNotifier {
     _shifts.add(shift);
     saveShifts();
     notifyListeners();
+    _refreshNotifications();
+  }
+
+  // Add planned shift
+  void addPlannedShift(DateTime date, String plannedStartTime, String plannedEndTime) {
+    final plannedShift = Shift(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      date: date,
+      workingHours: 0, // Planned shift doesn't have exact hours yet
+      hourlyRate: 0, // Will be filled when converting to actual shift
+      isPlannedShift: true,
+      plannedStartTime: plannedStartTime,
+      plannedEndTime: plannedEndTime,
+      notes: 'Planned shift - details to be filled later',
+    );
+    _shifts.add(plannedShift);
+    saveShifts();
+    notifyListeners();
+    _refreshNotifications();
   }
 
   // Update shift
@@ -112,6 +133,7 @@ class ShiftProvider extends ChangeNotifier {
       _shifts[index] = updatedShift;
       saveShifts();
       notifyListeners();
+      _refreshNotifications();
     }
   }
 
@@ -120,6 +142,7 @@ class ShiftProvider extends ChangeNotifier {
     _shifts.removeWhere((shift) => shift.id == id);
     saveShifts();
     notifyListeners();
+    _refreshNotifications();
   }
 
   // Change selected week
@@ -151,6 +174,29 @@ class ShiftProvider extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     final shiftsJson = _shifts.map((shift) => shift.toJson()).toList();
     await prefs.setString('shifts', json.encode(shiftsJson));
+  }
+
+  // Trigger notification services after any shift change
+  Future<void> _refreshNotifications() async {
+    try {
+      // Initialize services (safe to call multiple times)
+      await SmartNotificationService().initialize();
+      await PlannedShiftNotificationService().initialize();
+
+      // Daily checks (morning/off-day windows)
+      await SmartNotificationService().checkShiftsAndNotify(_shifts);
+
+      // Planned shift reminders: schedule for planned shifts needing details, cancel for others
+      final plannedNeedingDetails = _shifts.where((s) => s.isPlannedShift && s.hourlyRate == 0).toList();
+      await PlannedShiftNotificationService().scheduleMultiplePlannedShiftReminders(plannedNeedingDetails);
+
+      final plannedCompleted = _shifts.where((s) => s.isPlannedShift && s.hourlyRate > 0).toList();
+      for (final s in plannedCompleted) {
+        await PlannedShiftNotificationService().cancelPlannedShiftReminder(s.id);
+      }
+    } catch (e) {
+      debugPrint('Notification refresh error: $e');
+    }
   }
 
   // Load shifts from local storage

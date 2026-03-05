@@ -7,6 +7,8 @@ class UserProfile {
   final String? city;
   final String? company;
   final List<Job> jobs;
+  final bool isPremium;
+  final DateTime? premiumActivatedAt;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -19,6 +21,8 @@ class UserProfile {
     this.city,
     this.company,
     this.jobs = const [],
+    this.isPremium = false,
+    this.premiumActivatedAt,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -33,6 +37,8 @@ class UserProfile {
       'city': city,
       'company': company,
       'jobs': jobs.map((job) => job.toJson()).toList(),
+      'isPremium': isPremium,
+      'premiumActivatedAt': premiumActivatedAt?.toIso8601String(),
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
     };
@@ -50,6 +56,10 @@ class UserProfile {
       jobs: (json['jobs'] as List?)
           ?.map((jobJson) => Job.fromJson(jobJson))
           .toList() ?? [],
+      isPremium: json['isPremium'] ?? false,
+      premiumActivatedAt: json['premiumActivatedAt'] != null 
+          ? DateTime.parse(json['premiumActivatedAt']) 
+          : null,
       createdAt: DateTime.parse(json['createdAt']),
       updatedAt: DateTime.parse(json['updatedAt']),
     );
@@ -64,6 +74,8 @@ class UserProfile {
     String? city,
     String? company,
     List<Job>? jobs,
+    bool? isPremium,
+    DateTime? premiumActivatedAt,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -76,6 +88,8 @@ class UserProfile {
       city: city ?? this.city,
       company: company ?? this.company,
       jobs: jobs ?? this.jobs,
+      isPremium: isPremium ?? this.isPremium,
+      premiumActivatedAt: premiumActivatedAt ?? this.premiumActivatedAt,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? DateTime.now(),
     );

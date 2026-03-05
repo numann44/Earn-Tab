@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'dart:async';
 import '../models/user.dart';
+import '../services/email_verification_service.dart';
 
 class AuthProvider extends ChangeNotifier {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -11,6 +13,7 @@ class AuthProvider extends ChangeNotifier {
   UserProfile? _userProfile;
   bool _isLoading = false;
   String? _error;
+  Timer? _emailVerificationTimer;
 
   User? get user => _user;
   UserProfile? get userProfile => _userProfile;
@@ -23,8 +26,11 @@ class AuthProvider extends ChangeNotifier {
       _user = user;
       if (user != null) {
         _loadUserProfile();
+        // iOS için email doğrulama kontrolü başlat
+        _startEmailVerificationCheck();
       } else {
         _userProfile = null;
+        _stopEmailVerificationCheck();
       }
       notifyListeners();
     });
@@ -55,8 +61,17 @@ class AuthProvider extends ChangeNotifier {
       );
 
       if (credential.user != null) {
-        // Email doğrulama gönder
-        await credential.user!.sendEmailVerification();
+        // Email doğrulama gönder - iOS için özel konfigürasyon
+        final actionCodeSettings = ActionCodeSettings(
+          url: 'https://earntab.firebaseapp.com/', // Firebase hosting URL'iniz
+          handleCodeInApp: true,
+          iOSBundleId: 'com.earntab.app', // iOS bundle ID'niz
+          androidPackageName: 'com.earntab.app', // Android package name'iniz
+          androidInstallApp: true,
+          androidMinimumVersion: '12',
+        );
+        
+        await credential.user!.sendEmailVerification(actionCodeSettings);
 
         // Firestore'da kullanıcı profili oluştur
         final userProfile = UserProfile(
@@ -323,9 +338,36 @@ class AuthProvider extends ChangeNotifier {
 
   // Çıkış yap
   Future<void> signOut() async {
+    _stopEmailVerificationCheck();
     await _auth.signOut();
     _userProfile = null;
     notifyListeners();
+  }
+
+  // iOS için özellikle önemli - Email doğrulama kontrolü başlat
+  void _startEmailVerificationCheck() {
+    if (_user != null && !_user!.emailVerified) {
+      _emailVerificationTimer?.cancel();
+      _emailVerificationTimer = Timer.periodic(const Duration(seconds: 5), (timer) async {
+        await checkEmailVerification();
+        if (_user?.emailVerified == true) {
+          timer.cancel();
+        }
+      });
+    }
+  }
+
+  // Email doğrulama kontrolünü durdur
+  void _stopEmailVerificationCheck() {
+    _emailVerificationTimer?.cancel();
+    _emailVerificationTimer = null;
+  }
+
+  // Uygulama foreground'a geldiğinde email durumunu kontrol et
+  Future<void> checkEmailVerificationOnResume() async {
+    if (_user != null) {
+      await checkEmailVerification();
+    }
   }
 
   // Email doğrulama durumunu kontrol et
@@ -334,10 +376,55 @@ class AuthProvider extends ChangeNotifier {
   // Email doğrulama yeniden gönder
   Future<bool> resendEmailVerification() async {
     try {
-      await _user?.sendEmailVerification();
+      if (_user == null) return false;
+      
+      // iOS için özel ActionCodeSettings
+      final actionCodeSettings = ActionCodeSettings(
+        url: 'https://earntab.firebaseapp.com/',
+        handleCodeInApp: true,
+        iOSBundleId: 'com.earntab.app',
+        androidPackageName: 'com.earntab.app',
+        androidInstallApp: true,
+        androidMinimumVersion: '12',
+      );
+      
+      await _user!.sendEmailVerification(actionCodeSettings);
+      // iOS için email verification service'ini başlat
+      EmailVerificationService().initialize();
       return true;
     } catch (e) {
       _error = 'Email doğrulama gönderilirken hata oluştu: $e';
+      return false;
+    }
+  }
+
+  // Email doğrulama durumunu yenile (iOS için özellikle önemli)
+  Future<bool> checkEmailVerification() async {
+    try {
+      if (_user == null) return false;
+      
+      // User'ı yenile - iOS'ta özellikle önemli
+      await _user!.reload();
+      
+      // Auth instance'dan güncel user'ı al
+      final refreshedUser = _auth.currentUser;
+      if (refreshedUser != null) {
+        final wasVerified = _user?.emailVerified ?? false;
+        _user = refreshedUser;
+        
+        // Email doğrulama durumu değiştiyse timer'ı durdur
+        if (!wasVerified && refreshedUser.emailVerified) {
+          _stopEmailVerificationCheck();
+        }
+        
+        notifyListeners();
+        return refreshedUser.emailVerified;
+      }
+      
+      return false;
+    } catch (e) {
+      debugPrint('Email doğrulama kontrolü sırasında hata: $e');
+      _error = 'Email doğrulama kontrolü sırasında hata: $e';
       return false;
     }
   }
@@ -367,7 +454,15 @@ class AuthProvider extends ChangeNotifier {
       }
       
       // Yeni email için doğrulama gönder
-      await _user!.sendEmailVerification();
+      final actionCodeSettings = ActionCodeSettings(
+        url: 'https://earntab.firebaseapp.com/',
+        handleCodeInApp: true,
+        iOSBundleId: 'com.earntab.app',
+        androidPackageName: 'com.earntab.app',
+        androidInstallApp: true,
+        androidMinimumVersion: '12',
+      );
+      await _user!.sendEmailVerification(actionCodeSettings);
       
       notifyListeners();
       return true;

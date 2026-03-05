@@ -1,0 +1,1396 @@
+{
+  "@@locale": "tr",
+  
+  "appTitle": "EarnTab",
+  "@appTitle": {
+    "description": "The name of the application"
+  },
+
+  "home": "Ana Sayfa",
+  "@home": {
+    "description": "Bottom navigation home tab"
+  },
+
+  "expenses": "Giderler", 
+  "@expenses": {
+    "description": "Bottom navigation expenses tab"
+  },
+
+  "shifts": "Vardiyalar",
+  "@shifts": {
+    "description": "Bottom navigation shifts tab"
+  },
+
+  "statistics": "İstatistikler",
+  "@statistics": {
+    "description": "Bottom navigation statistics tab"
+  },
+
+  "more": "Daha Fazla",
+  "@more": {
+    "description": "More page title"
+  },
+  "netEarnings": "Net Kazanç",
+  "@netEarnings": {
+    "description": "Net earnings label"
+  },
+  "income": "Gelir",
+  "@income": {
+    "description": "Income label"
+  },
+  "salary": "Maaş",
+  "@salary": {
+    "description": "Salary label"
+  },
+  "tips": "Bahşiş",
+  "@tips": {
+    "description": "Tips label"
+  },
+  "daily": "Günlük",
+  "@daily": {
+    "description": "Daily period label"
+  },
+  "weekly": "Haftalık",
+  "@weekly": {
+    "description": "Weekly period label"
+  },
+  "monthly": "Aylık",
+  "@monthly": {
+    "description": "Monthly period label"
+  },
+  "allTime": "Tüm Zamanlar",
+  "@allTime": {
+    "description": "All time period label"
+  },
+  "shifts": "Vardiyalar",
+  "@shifts": {
+    "description": "Shifts section title"
+  },
+  "shiftActive": "Vardiya Aktif",
+  "@shiftActive": {
+    "description": "Active shift status"
+  },
+  "liveEarnings": "Canlı Kazanç",
+  "@liveEarnings": {
+    "description": "Live earnings label"
+  },
+  "hourlyWage": "Saatlik Ücret (₺)",
+  "@hourlyWage": {
+    "description": "Hourly wage input label"
+  },
+  "stopShift": "Vardiyayı Durdur",
+  "@stopShift": {
+    "description": "Stop shift button text"
+  },
+  "startToShift": "Vardiyaya Başla",
+  "@startToShift": {
+    "description": "Start shift button text"
+  },
+  "manualShiftAdding": "Manuel Vardiya Ekleme",
+  "@manualShiftAdding": {
+    "description": "Manual shift adding button text"
+  },
+  "earningGoal": "Kazanç Hedefi",
+  "@earningGoal": {
+    "description": "Earning goal title"
+  },
+  "current": "Mevcut",
+  "@current": {
+    "description": "Current amount label"
+  },
+  "target": "Hedef",
+  "@target": {
+    "description": "Target amount label"
+  },
+  "remaining": "Kalan",
+  "@remaining": {
+    "description": "Remaining amount label"
+  },
+  "targetDate": "Hedef Tarihi",
+  "@targetDate": {
+    "description": "Target date label"
+  },
+  "daysLeft": "Kalan Gün",
+  "@daysLeft": {
+    "description": "Days left label"
+  },
+  "overdue": "Gecikmiş",
+  "@overdue": {
+    "description": "Overdue status"
+  },
+  "goalAchieved": "Hedef Başarıldı!",
+  "@goalAchieved": {
+    "description": "Goal achieved message"
+  },
+  "setYourEarningGoal": "Kazanç hedefinizi belirleyin",
+  "@setYourEarningGoal": {
+    "description": "Set earning goal prompt"
+  },
+  "trackYourProgress": "İlerlemenizi takip edin ve motive olun",
+  "@trackYourProgress": {
+    "description": "Track progress description"
+  },
+
+  "signIn": "Giriş Yap",
+  "@signIn": {
+    "description": "Sign in button text"
+  },
+
+  "createAccount": "Hesap Oluştur",
+  "@createAccount": {
+    "description": "Create account button text"
+  },
+
+  "welcomeBack": "Tekrar Hoş Geldin",
+  "@welcomeBack": {
+    "description": "Login screen welcome message"
+  },
+
+  "signInToYourAccount": "EarnTab hesabına giriş yap",
+  "@signInToYourAccount": {
+    "description": "Login screen subtitle"
+  },
+
+  "emailAddress": "E-posta Adresi",
+  "@emailAddress": {
+    "description": "Email input field label"
+  },
+
+  "password": "Şifre",
+  "@password": {
+    "description": "Password input field label"
+  },
+
+  "pleaseEnterYourEmail": "Lütfen e-postanı gir",
+  "@pleaseEnterYourEmail": {
+    "description": "Email validation error"
+  },
+
+  "pleaseEnterValidEmail": "Lütfen geçerli bir e-posta adresi gir",
+  "@pleaseEnterValidEmail": {
+    "description": "Email format validation error"
+  },
+
+  "pleaseEnterYourPassword": "Lütfen şifreni gir",
+  "@pleaseEnterYourPassword": {
+    "description": "Password validation error"
+  },
+
+  "passwordMinLength": "Şifre en az 6 karakter olmalı",
+  "@passwordMinLength": {
+    "description": "Password length validation error"
+  },
+
+  "newToEarnTab": "EarnTab'da yeni misin?",
+  "@newToEarnTab": {
+    "description": "Sign up prompt text"
+  },
+
+  "joinEarnTabToStart": "Kazançlarını takip etmeye başlamak için EarnTab'a katıl",
+  "@joinEarnTabToStart": {
+    "description": "Signup screen subtitle"
+  },
+
+  "username": "Kullanıcı Adı",
+  "@username": {
+    "description": "Username input field label"
+  },
+
+  "pleaseEnterUsername": "Lütfen bir kullanıcı adı gir",
+  "@pleaseEnterUsername": {
+    "description": "Username validation error"
+  },
+
+  "usernameMinLength": "Kullanıcı adı en az 3 karakter olmalı",
+  "@usernameMinLength": {
+    "description": "Username length validation error"
+  },
+
+  "signInInstead": "Giriş Yap",
+  "@signInInstead": {
+    "description": "Link to login from signup"
+  },
+
+  "alreadyHaveAccount": "Zaten hesabın var mı?",
+  "@alreadyHaveAccount": {
+    "description": "Login prompt from signup"
+  },
+
+  "accountCreated": "Hesap Oluşturuldu!",
+  "@accountCreated": {
+    "description": "Success dialog title"
+  },
+
+  "verificationEmailSent": "E-posta adresinize doğrulama maili gönderildi. Lütfen gelen kutunuzu kontrol edin ve hesabınızı doğrulayın.",
+  "@verificationEmailSent": {
+    "description": "Verification email message"
+  },
+
+  "gotIt": "Anladım",
+  "@gotIt": {
+    "description": "Acknowledgment button"
+  },
+
+  "errorCreatingAccount": "Hesap oluştururken bir hata oluştu",
+  "@errorCreatingAccount": {
+    "description": "Generic account creation error"
+  },
+
+  "startShift": "Vardiyayı Başlat",
+  "@startShift": {
+    "description": "Start shift button"
+  },
+
+  "stopShift": "Vardiyayı Bitir",
+  "@stopShift": {
+    "description": "Stop shift button"
+  },
+
+  "enterHourlyRate": "Saatlik Ücreti Gir",
+  "@enterHourlyRate": {
+    "description": "Hourly rate dialog title"
+  },
+
+  "hourlyRate": "Saatlik Ücret ($)",
+  "@hourlyRate": {
+    "description": "Hourly rate input label"
+  },
+
+  "cancel": "İptal",
+  "@cancel": {
+    "description": "Cancel button"
+  },
+
+  "save": "Kaydet",
+  "@save": {
+    "description": "Save button"
+  },
+
+  "saveShift": "Vardiyayı Kaydet",
+  "@saveShift": {
+    "description": "Save shift dialog title"
+  },
+
+  "workingHours": "Çalışma Saatleri",
+  "@workingHours": {
+    "description": "Working hours label"
+  },
+
+  "tipsOptional": "Bahşiş (Opsiyonel)",
+  "@tipsOptional": {
+    "description": "Tips input label"
+  },
+
+  "estimatedEarnings": "Tahmini Kazanç",
+  "@estimatedEarnings": {
+    "description": "Estimated earnings label"
+  },
+
+  "addShift": "Vardiya Ekle",
+  "@addShift": {
+    "description": "Add shift dialog title"
+  },
+
+  "shiftDate": "Vardiya Tarihi",
+  "@shiftDate": {
+    "description": "Shift date label"
+  },
+
+  "editShift": "Vardiyayı Düzenle",
+  "@editShift": {
+    "description": "Edit shift dialog title"
+  },
+
+  "deleteShift": "Vardiyayı Sil",
+  "@deleteShift": {
+    "description": "Delete shift confirmation title"
+  },
+
+  "deleteShiftConfirm": "Bu vardiyayı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
+  "@deleteShiftConfirm": {
+    "description": "Delete shift confirmation message"
+  },
+
+  "delete": "Sil",
+  "@delete": {
+    "description": "Delete button"
+  },
+
+  "saveChanges": "Değişiklikleri Kaydet",
+  "@saveChanges": {
+    "description": "Save changes button"
+  },
+
+  "daily": "Günlük",
+  "@daily": {
+    "description": "Daily period filter"
+  },
+
+  "weekly": "Haftalık",
+  "@weekly": {
+    "description": "Weekly period filter"
+  },
+
+  "monthly": "Aylık",
+  "@monthly": {
+    "description": "Monthly period filter"
+  },
+
+  "allTime": "Tüm Zamanlar",
+  "@allTime": {
+    "description": "All time period filter"
+  },
+
+  "totalEarnings": "Toplam Kazanç",
+  "@totalEarnings": {
+    "description": "Total earnings label"
+  },
+
+  "totalHours": "Toplam Saat",
+  "@totalHours": {
+    "description": "Total hours label"
+  },
+
+  "enterHourlyRateDialog": "Saatlik Ücreti Girin",
+  "@enterHourlyRateDialog": {
+    "description": "Enter hourly rate dialog title"
+  },
+
+  "startShiftButton": "Vardiyayı Başlat",
+  "@startShiftButton": {
+    "description": "Start shift button in dialog"
+  },
+
+  "setEarningGoal": "Kazanç Hedefi Belirle",
+  "@setEarningGoal": {
+    "description": "Set earning goal dialog title"
+  },
+
+  "editEarningGoal": "Kazanç Hedefini Düzenle",
+  "@editEarningGoal": {
+    "description": "Edit earning goal dialog title"
+  },
+
+  "targetAmount": "Hedef Tutar (₺)",
+  "@targetAmount": {
+    "description": "Target amount input label"
+  },
+
+  "targetDateRequired": "Hedef Tarihi *",
+  "@targetDateRequired": {
+    "description": "Target date input label with required indicator"
+  },
+
+  "selectTargetDate": "Hedef tarihi seç *",
+  "@selectTargetDate": {
+    "description": "Target date placeholder text"
+  },
+
+  "earningGoalDescription": "İlerlemenizi takip edin ve kazanç hedefinize ulaşmak için motive olun.",
+  "@earningGoalDescription": {
+    "description": "Earning goal info description"
+  },
+
+  "setGoal": "Hedef Belirle",
+  "@setGoal": {
+    "description": "Set goal button text"
+  },
+
+  "updateGoal": "Hedefi Güncelle",
+  "@updateGoal": {
+    "description": "Update goal button text"
+  },
+
+  "deleteGoal": "Hedefi Sil",
+  "@deleteGoal": {
+    "description": "Delete goal button text"
+  },
+
+  "deleteGoalConfirm": "Bu kazanç hedefini silmek istediğinizden emin misiniz?",
+  "@deleteGoalConfirm": {
+    "description": "Delete goal confirmation message"
+  },
+
+  "hourlyRatePerHour": "Saatlik Ücret (₺/saat)",
+  "@hourlyRatePerHour": {
+    "description": "Hourly rate per hour label"
+  },
+
+  "hoursPlaceholder": "Saat",
+  "@hoursPlaceholder": {
+    "description": "Hours input placeholder"
+  },
+
+  "dollarPlaceholder": "₺",
+  "@dollarPlaceholder": {
+    "description": "Dollar amount placeholder"
+  },
+
+  "monday": "Pazartesi",
+  "@monday": {
+    "description": "Monday weekday"
+  },
+
+  "tuesday": "Salı",
+  "@tuesday": {
+    "description": "Tuesday weekday"
+  },
+
+  "wednesday": "Çarşamba",
+  "@wednesday": {
+    "description": "Wednesday weekday"
+  },
+
+  "thursday": "Perşembe",
+  "@thursday": {
+    "description": "Thursday weekday"
+  },
+
+  "friday": "Cuma",
+  "@friday": {
+    "description": "Friday weekday"
+  },
+
+  "saturday": "Cumartesi",
+  "@saturday": {
+    "description": "Saturday weekday"
+  },
+
+  "sunday": "Pazar",
+  "@sunday": {
+    "description": "Sunday weekday"
+  },
+
+  "january": "Ocak",
+  "@january": {
+    "description": "January month"
+  },
+
+  "february": "Şubat",
+  "@february": {
+    "description": "February month"
+  },
+
+  "march": "Mart",
+  "@march": {
+    "description": "March month"
+  },
+
+  "april": "Nisan",
+  "@april": {
+    "description": "April month"
+  },
+
+  "may": "Mayıs",
+  "@may": {
+    "description": "May month"
+  },
+
+  "june": "Haziran",
+  "@june": {
+    "description": "June month"
+  },
+
+  "july": "Temmuz",
+  "@july": {
+    "description": "July month"
+  },
+
+  "august": "Ağustos",
+  "@august": {
+    "description": "August month"
+  },
+
+  "september": "Eylül",
+  "@september": {
+    "description": "September month"
+  },
+
+  "october": "Ekim",
+  "@october": {
+    "description": "October month"
+  },
+
+  "november": "Kasım",
+  "@november": {
+    "description": "November month"
+  },
+
+  "december": "Aralık",
+  "@december": {
+    "description": "December month"
+  },
+
+  "shiftSchedule": "Vardiya Takvimi",
+  "@shiftSchedule": {
+    "description": "Shift schedule title"
+  },
+
+  "lastWeek": "Geçen Hafta",
+  "@lastWeek": {
+    "description": "Last week button"
+  },
+
+  "thisWeek": "Bu Hafta",
+  "@thisWeek": {
+    "description": "This week button"
+  },
+
+  "nextWeek": "Gelecek Hafta",
+  "@nextWeek": {
+    "description": "Next week button"
+  },
+
+  "addPlannedShift": "Planlı Vardiya Ekle",
+  "@addPlannedShift": {
+    "description": "Add planned shift button"
+  },
+
+  "hours": "Saat",
+  "@hours": {
+    "description": "Hours label"
+  },
+
+  "shift": "Vardiya",
+  "@shift": {
+    "description": "Single shift label"
+  },
+
+  "shiftsCount": "{count} Vardiya",
+  "@shiftsCount": {
+    "description": "Multiple shifts label",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "noShifts": "Vardiya yok",
+  "@noShifts": {
+    "description": "No shifts label"
+  },
+
+  "off": "İZİN",
+  "@off": {
+    "description": "Day off label"
+  },
+
+  "averagePerDay": "Günlük Ortalama",
+  "@averagePerDay": {
+    "description": "Average per day label"
+  },
+
+  "expenseLimit": "Harcama Limiti",
+  "@expenseLimit": {
+    "description": "Expense limit title"
+  },
+
+  "limitAmount": "Limit Tutarı:",
+  "@limitAmount": {
+    "description": "Limit amount label"
+  },
+
+  "period": "Dönem:",
+  "@period": {
+    "description": "Period label"
+  },
+
+  "created": "Oluşturulma:",
+  "@created": {
+    "description": "Created date label"
+  },
+
+  "edit": "Düzenle",
+  "@edit": {
+    "description": "Edit button"
+  },
+
+  "deleteExpenseLimit": "Harcama Limitini Sil",
+  "@deleteExpenseLimit": {
+    "description": "Delete expense limit title"
+  },
+
+  "deleteExpenseLimitConfirm": "Bu harcama limitini silmek istediğinizden emin misiniz?",
+  "@deleteExpenseLimitConfirm": {
+    "description": "Delete expense limit confirmation"
+  },
+
+  "thisActionCannotBeUndone": "Bu işlem geri alınamaz.",
+  "@thisActionCannotBeUndone": {
+    "description": "Cannot undo warning"
+  },
+
+  "expenseSummary": "Harcama Özeti",
+  "@expenseSummary": {
+    "description": "Expense summary title"
+  },
+
+  "thisMonth": "Bu Ay",
+  "@thisMonth": {
+    "description": "This month label"
+  },
+
+  "dailyAvg": "Günlük Ort.",
+  "@dailyAvg": {
+    "description": "Daily average label"
+  },
+
+  "setLimit": "Limit Belirle",
+  "@setLimit": {
+    "description": "Set limit button"
+  },
+
+  "totalExpenses": "Toplam Harcamalar",
+  "@totalExpenses": {
+    "description": "Total expenses label"
+  },
+
+  "expenseLimits": "Harcama Limitleri",
+  "@expenseLimits": {
+    "description": "Expense limits section title"
+  },
+
+  "yourExpenses": "Harcamalarınız",
+  "@yourExpenses": {
+    "description": "Your expenses section title"
+  },
+
+  "transactions": "işlem",
+  "@transactions": {
+    "description": "Transactions count label"
+  },
+
+  "planned": "Planlı",
+  "@planned": {
+    "description": "Planned status"
+  },
+
+  "trackExpenses": "Harcamalarınızı Takip Edin",
+  "@trackExpenses": {
+    "description": "Track expenses title"
+  },
+
+  "addExpensesEasily": "Harcamalarınızı kolayca ekleyin ve kategorilere ayırın.\nBaşlamak için + butonuna tıklayın!",
+  "@addExpensesEasily": {
+    "description": "Add expenses instruction"
+  },
+
+  "food": "Yemek",
+  "@food": {
+    "description": "Food category"
+  },
+
+  "transport": "Ulaşım",
+  "@transport": {
+    "description": "Transport category"
+  },
+
+  "market": "Market",
+  "@market": {
+    "description": "Market category"
+  },
+
+  "fun": "Eğlence",
+  "@fun": {
+    "description": "Fun category"
+  },
+
+  "addExpense": "Harcama Ekle",
+  "@addExpense": {
+    "description": "Add expense title"
+  },
+
+  "expenseTitle": "Harcama Başlığı",
+  "@expenseTitle": {
+    "description": "Expense title field"
+  },
+
+  "expenseAmount": "Harcama Tutarı",
+  "@expenseAmount": {
+    "description": "Expense amount field"
+  },
+
+  "date": "Tarih",
+  "@date": {
+    "description": "Date field"
+  },
+
+  "category": "Kategori",
+  "@category": {
+    "description": "Category field"
+  },
+
+  "add": "Ekle",
+  "@add": {
+    "description": "Add button"
+  },
+
+  "editExpense": "Harcamayı Düzenle",
+  "@editExpense": {
+    "description": "Edit expense title"
+  },
+
+  "deleteExpense": "Harcamayı Sil",
+  "@deleteExpense": {
+    "description": "Delete expense title"
+  },
+
+  "deleteExpenseConfirm": "Bu harcamayı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
+  "@deleteExpenseConfirm": {
+    "description": "Delete expense confirmation"
+  },
+
+  "noLimitSet": "Henüz harcama limiti belirlenmemiş. Limit eklemek için 'Limit Belirle' butonuna tıklayın.",
+  "@noLimitSet": {
+    "description": "No limit set message"
+  },
+
+  "limitExceeded": "Limit aşıldı",
+  "@limitExceeded": {
+    "description": "Limit exceeded label"
+  },
+
+  "used": "kullanıldı",
+  "@used": {
+    "description": "Used percentage label"
+  },
+
+  "expenseLimitWarning": "Harcama Limiti Uyarısı",
+  "@expenseLimitWarning": {
+    "description": "Expense limit warning title"
+  },
+
+  "noExpensesForWeek": "Bu hafta için harcama yok. Harcama eklemek için + butonuna tıklayın!",
+  "@noExpensesForWeek": {
+    "description": "Message shown when no expenses for selected week"
+  },
+
+  "logout": "Çıkış Yap",
+  "@logout": {"description": "Logout button"},
+
+  "accountSettings": "Hesap Ayarları",
+  "@accountSettings": {"description": "Account settings section title"},
+
+  "changeEmail": "E-posta Değiştir",
+  "@changeEmail": {"description": "Change email item title"},
+
+  "updateYourEmail": "E-posta adresinizi güncelleyin",
+  "@updateYourEmail": {"description": "Change email subtitle"},
+
+  "changePassword": "Şifre Değiştir",
+  "@changePassword": {"description": "Change password item title"},
+
+  "updateYourPassword": "Şifrenizi güncelleyin",
+  "@updateYourPassword": {"description": "Change password subtitle"},
+
+  "personalInformation": "Kişisel Bilgiler",
+  "@personalInformation": {"description": "Personal info section title"},
+
+  "edit": "Düzenle",
+  "@edit": {"description": "Edit button label"},
+
+  "username": "Kullanıcı Adı",
+  "@username": {"description": "Username label"},
+
+  "usernameRequired": "Kullanıcı adı zorunludur",
+  "@usernameRequired": {"description": "Username required validation"},
+
+  "state": "Eyalet",
+  "@state": {"description": "State label"},
+
+  "city": "Şehir",
+  "@city": {"description": "City label"},
+
+  "company": "Şirket",
+  "@company": {"description": "Company label"},
+
+  "myJobs": "İşlerim",
+  "@myJobs": {"description": "Jobs section title"},
+
+  "maxJobsAllowed": "En fazla 5 iş eklenebilir",
+  "@maxJobsAllowed": {"description": "Max jobs tooltip"},
+
+  "jobsSuffix": "iş",
+  "@jobsSuffix": {"description": "Jobs suffix for count"},
+
+  "perHour": "saat",
+  "@perHour": {"description": "Per hour suffix"},
+
+  "addNewJob": "Yeni İş Ekle",
+  "@addNewJob": {"description": "Add job dialog title"},
+
+  "editJob": "İşi Düzenle",
+  "@editJob": {"description": "Edit job dialog title"},
+
+  "jobTitle": "İş Ünvanı",
+  "@jobTitle": {"description": "Job title label"},
+
+  "hourlyRateCurrency": "Saatlik Ücret (₺)",
+  "@hourlyRateCurrency": {"description": "Hourly rate label with currency"},
+
+  "cancel": "İptal",
+  "@cancel": {"description": "Cancel button"},
+
+  "save": "Kaydet",
+  "@save": {"description": "Save button"},
+
+  "deleteJob": "İşi Sil",
+  "@deleteJob": {"description": "Delete job title"},
+
+  "deleteJobConfirm": "Bu işi silmek istediğinize emin misiniz?",
+  "@deleteJobConfirm": {"description": "Delete job confirmation"},
+
+  "saveChanges": "Değişiklikleri Kaydet",
+  "@saveChanges": {"description": "Save changes button"},
+
+  "emailNotVerified": "E-posta doğrulanmadı",
+  "@emailNotVerified": {"description": "Email not verified title"},
+
+  "pleaseVerifyEmail": "Lütfen e-posta adresinizi doğrulayın",
+  "@pleaseVerifyEmail": {"description": "Email verify subtitle"},
+
+  "checkStatus": "Durumu Kontrol Et",
+  "@checkStatus": {"description": "Check status button"},
+
+  "resendEmail": "E-postayı Tekrar Gönder",
+  "@resendEmail": {"description": "Resend email button"},
+
+  "newEmail": "Yeni E-posta",
+  "@newEmail": {"description": "Yeni e-posta etiketi"},
+
+  "currentPassword": "Mevcut Şifre",
+  "@currentPassword": {"description": "Mevcut şifre etiketi"},
+
+  "newPassword": "Yeni Şifre",
+  "@newPassword": {"description": "Yeni şifre etiketi"},
+
+  "confirmNewPassword": "Yeni Şifre (Tekrar)",
+  "@confirmNewPassword": {"description": "Yeni şifre tekrar etiketi"},
+
+  "pleaseFillAllFields": "Lütfen tüm alanları doldurun",
+  "@pleaseFillAllFields": {"description": "Tüm alanları doldurun uyarısı"},
+
+  "passwordsDoNotMatch": "Yeni şifreler eşleşmiyor",
+  "@passwordsDoNotMatch": {"description": "Şifreler eşleşmiyor uyarısı"},
+
+  "emailUpdated": "E-posta güncellendi. Lütfen yeni e-postanızı doğrulayın.",
+  "@emailUpdated": {"description": "E-posta güncellendi başarı mesajı"},
+
+  "passwordUpdated": "Şifre başarıyla güncellendi",
+  "@passwordUpdated": {"description": "Şifre güncellendi başarı mesajı"},
+
+  "emailVerified": "E-posta başarıyla doğrulandı!",
+  "@emailVerified": {"description": "Email verified success"},
+
+  "emailNotVerifiedYet": "E-posta henüz doğrulanmadı. Lütfen e-postanızı kontrol edip doğrulama bağlantısına tıklayın.",
+  "@emailNotVerifiedYet": {"description": "Email not verified yet message"},
+
+  "verificationEmailSent": "Doğrulama e-postası gönderildi! Gelen kutunuzu kontrol edin.",
+  "@verificationEmailSent": {"description": "Verification email sent message"},
+
+  "profilePhotoUpdated": "Profil fotoğrafı güncellendi!",
+  "@profilePhotoUpdated": {"description": "Profile photo updated message"},
+
+  "failedToUpdateProfile": "Profil güncellenemedi",
+  "@failedToUpdateProfile": {"description": "Failed to update profile message"},
+
+  "failedToUploadPhoto": "Fotoğraf yüklenemedi",
+  "@failedToUploadPhoto": {"description": "Failed upload photo message"},
+
+  "configureCloudinary": "Lütfen lib/config/cloudinary_config.dart dosyasında Cloudinary ayarlarını yapın",
+  "@configureCloudinary": {"description": "Configure cloudinary instruction"},
+
+  "uploadError": "Yükleme hatası",
+  "@uploadError": {"description": "Upload error prefix"},
+
+  "errorSelectingImage": "Resim seçme hatası",
+  "@errorSelectingImage": {"description": "Error selecting image prefix"},
+
+  "profileUpdated": "Profil güncellendi",
+  "@profileUpdated": {"description": "Profile updated message"},
+
+  "updateFailed": "Güncelleme başarısız",
+  "@updateFailed": {"description": "Update failed message"},
+
+  "pleaseEnterJobTitle": "Lütfen bir iş unvanı girin",
+  "@pleaseEnterJobTitle": {"description": "Enter job title validation"},
+
+  "expenseLimitWarning": "Harcama limiti uyarısı",
+  "@expenseLimitWarning": {
+    "description": "Harcama limiti uyarısı başlığı"
+  },
+
+  "expenseLimitWarningMessage": "Bu harcama {category} kategorisi için belirlediğiniz limiti aşacak. Devam etmek istiyor musunuz?",
+  "@expenseLimitWarningMessage": {
+    "description": "Expense limit warning message",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+
+  "continueButton": "Devam Et",
+  "@continueButton": {
+    "description": "Devam butonu"
+  },
+
+  "makeChanges": "Değişiklik Yap",
+  "@makeChanges": {
+    "description": "Değişiklik yap butonu metni"
+  },
+
+  "active": "Aktif",
+  "@active": {
+    "description": "Aktif durumu"
+  },
+
+  "planned": "Planlanmış",
+  "@planned": {
+    "description": "Planlanmış durumu"
+  },
+
+  "confirmed": "Onaylanmış",
+  "@confirmed": {
+    "description": "Onaylanmış durumu"
+  },
+
+  "future": "Gelecek",
+  "@future": {
+    "description": "Gelecek durumu"
+  },
+
+  "today": "Bugün",
+  "@today": {
+    "description": "Bugün durumu"
+  },
+
+  "past": "Geçmiş",
+  "@past": {
+    "description": "Geçmiş durumu"
+  },
+
+  "estimatedTimeRange": "Tahmini Zaman Aralığı",
+  "@estimatedTimeRange": {
+    "description": "Tahmini zaman aralığı etiketi"
+  },
+
+  "startTime": "Başlangıç Zamanı",
+  "@startTime": {
+    "description": "Başlangıç zamanı etiketi"
+  },
+
+  "endTime": "Bitiş Zamanı",
+  "@endTime": {
+    "description": "Bitiş zamanı etiketi"
+  },
+
+  "plannedShift": "Planlı Vardiya",
+  "@plannedShift": {
+    "description": "Planlı vardiya etiketi"
+  },
+
+  "plannedShiftInfo": "Bu vardiyayı daha sonra çalıştıktan sonra tam saatleri, bahşişleri ve kazançları eklemek için düzenleyebilirsiniz.",
+  "@plannedShiftInfo": {
+    "description": "Planlı vardiya bilgi mesajı"
+  },
+
+  "editToAddDetails": "Tam saatleri ve kazançları eklemek için düzenleyin",
+  "@editToAddDetails": {
+    "description": "Detay eklemek için düzenleme istemi"
+  },
+
+  "tapToEditShift": "Bu vardiyayı düzenlemek için dokunun",
+  "@tapToEditShift": {
+    "description": "Vardiya düzenleme için dokunma istemi"
+  },
+
+  "shiftCalendar": "Vardiya Takvimi",
+  "@shiftCalendar": {
+    "description": "Vardiya takvimi başlığı"
+  },
+
+  "extraTools": "Ekstra Araçlar",
+  "@extraTools": {"description": "Daha Fazla ekranı ekstra araçlar bölüm başlığı"},
+
+  "usdConverter": "USD Çevirici",
+  "@usdConverter": {"description": "USD çevirici başlığı"},
+
+  "usdConverterSubtitle": "Kazançlarınızı yerel para biriminize çevirin",
+  "@usdConverterSubtitle": {"description": "USD çevirici alt başlığı"},
+
+  "aboutApp": "Uygulama Hakkında",
+  "@aboutApp": {"description": "Uygulama hakkında bölüm başlığı"},
+
+  "helpSupport": "Yardım ve Destek",
+  "@helpSupport": {"description": "Yardım ve destek başlığı"},
+
+  "helpSupportSubtitle": "Yardım alın ve destekle iletişime geçin",
+  "@helpSupportSubtitle": {"description": "Yardım ve destek alt başlığı"},
+
+  "rateApp": "Uygulamayı Değerlendir",
+  "@rateApp": {"description": "Uygulamayı değerlendir başlığı"},
+
+  "rateAppSubtitle": "EarnTab'i mağazada değerlendirin",
+  "@rateAppSubtitle": {"description": "Uygulamayı değerlendir alt başlığı"},
+
+  "about": "Hakkında",
+  "@about": {"description": "Hakkında başlığı"},
+
+  "aboutSubtitle": "Sürüm ve uygulama bilgileri",
+  "@aboutSubtitle": {"description": "Hakkında alt başlığı"},
+
+  "notifications": "Bildirimler",
+  "@notifications": {"description": "Bildirimler başlığı"},
+
+  "notificationsEnabled": "Bildirimler etkin",
+  "@notificationsEnabled": {"description": "Bildirimler etkin metni"},
+
+  "notificationsEnabledSuccess": "Bildirimler başarıyla etkinleştirildi!",
+  "@notificationsEnabledSuccess": {"description": "Bildirimler etkinleştirildi başarı mesajı"},
+
+  "tapToEnableNotifications": "Bildirimleri etkinleştirmek için dokunun",
+  "@tapToEnableNotifications": {"description": "Bildirimleri etkinleştirmek için dokun metni"},
+
+  "enabled": "Etkin",
+  "@enabled": {"description": "Etkin durum etiketi"},
+
+  "notificationPermissionDenied": "Bildirim izni reddedildi. Cihaz ayarlarından etkinleştirebilirsiniz.",
+  "@notificationPermissionDenied": {"description": "Bildirim izni reddedildi mesajı"},
+
+  "youWillReceive": "Şunları alacaksınız:",
+  "@youWillReceive": {"description": "Alacaklarınız başlığı"},
+
+  "dailyShiftReminders": "Günlük vardiya hatırlatmaları",
+  "@dailyShiftReminders": {"description": "Günlük vardiya hatırlatmaları maddesi"},
+
+  "goalProgressUpdates": "Hedef ilerleme güncellemeleri",
+  "@goalProgressUpdates": {"description": "Hedef ilerleme güncellemeleri maddesi"},
+
+  "plannedShiftNotifications": "Planlı vardiya bildirimleri",
+  "@plannedShiftNotifications": {"description": "Planlı vardiya bildirimleri maddesi"},
+
+  "restDayMessages": "İzin günü mesajları",
+  "@restDayMessages": {"description": "İzin günü mesajları maddesi"},
+
+  "close": "Kapat",
+  "@close": {"description": "Kapat butonu"},
+
+  "clearAllData": "Tüm Verileri Sil",
+  "@clearAllData": {"description": "Tüm verileri sil butonu"},
+
+  "clearAllDataWarning": "Bu işlem tüm vardiyalarınızı, harcamalarınızı ve hedeflerinizi kalıcı olarak silecektir. Bu işlem geri alınamaz.\n\nDevam etmek istediğinizden emin misiniz?",
+  "@clearAllDataWarning": {"description": "Verileri sil uyarısı"},
+
+  "clearDataComingSoon": "Veri temizleme özelliği yakında eklenecek",
+  "@clearDataComingSoon": {"description": "Veri temizleme yakında mesajı"},
+
+  "version": "Sürüm {version}",
+  "@version": {"description": "Sürüm etiketi", "placeholders": {"version": {"type": "String"}}},
+
+  "aboutDescription": "Vardiyalarınızı takip edin, harcamaları yönetin ve kazançlarınızı kolayca izleyin.",
+  "@aboutDescription": {"description": "Hakkında açıklaması"},
+
+  "copyright": "© 2024 EarnTab. Tüm hakları saklıdır.",
+  "@copyright": {"description": "Telif hakkı metni"},
+
+  "amountToConvert": "Çevrilecek Tutar",
+  "@amountToConvert": {"description": "Çevrilecek tutar etiketi"},
+
+  "max": "MAKS",
+  "@max": {"description": "Maksimum buton etiketi"},
+
+  "convertedAmount": "Çevrilen Tutar",
+  "@convertedAmount": {"description": "Çevrilen tutar etiketi"},
+
+  "cachedRate": "Önbellekteki Kur",
+  "@cachedRate": {"description": "Önbellekteki kur etiketi"},
+
+  "currentRate": "Güncel Kur",
+  "@currentRate": {"description": "Güncel kur etiketi"},
+
+  "lastUpdated": "Son güncelleme: {time}",
+  "@lastUpdated": {"description": "Son güncelleme etiketi", "placeholders": {"time": {"type": "String"}}},
+
+  "currentAmount": "Mevcut Tutar",
+  "@currentAmount": {"description": "Mevcut tutar etiketi"},
+
+  "allTimeNetEarningsTapToUse": "Tüm zamanların net kazancı • Kullanmak için dokunun",
+  "@allTimeNetEarningsTapToUse": {"description": "Net kazanç ipucu"},
+
+  "updatingRate": "Kur Güncelleniyor...",
+  "@updatingRate": {"description": "Kur güncelleniyor metni"},
+
+  "updateExchangeRate": "Kuru Güncelle",
+  "@updateExchangeRate": {"description": "Kuru güncelle butonu"},
+
+  "usingCachedRate": "Güncel kur alınamadı. Son önbellekteki kur kullanılıyor.",
+  "@usingCachedRate": {"description": "Önbellek kuru kullanılıyor mesajı"},
+
+  "usingDefaultRate": "Kur alınamadı. Varsayılan kur kullanılıyor.",
+  "@usingDefaultRate": {"description": "Varsayılan kur kullanılıyor mesajı"},
+
+  "financialAssistant": "Finansal Asistan",
+  "@financialAssistant": {"description": "Finansal asistan başlığı"},
+
+  "financialAssistantSubtitle": "Finanslarınız hakkında akıllı analizler alın",
+  "@financialAssistantSubtitle": {"description": "Finansal asistan alt başlığı"},
+
+  "financialAssistantDescription": "Vardiya ve harcama verilerinize dayalı kişiselleştirilmiş bilgiler almak için aşağıdaki bir soruya dokunun.",
+  "@financialAssistantDescription": {"description": "Finansal asistan açıklaması"},
+
+  "financialAssistantInfo": "Tahminler daha doğru sonuçlar için tüm geçmiş verilerinize dayanmaktadır.",
+  "@financialAssistantInfo": {"description": "Finansal asistan bilgi metni"},
+
+  "monthlySavingsPrediction": "Aylık Birikim Tahmini",
+  "@monthlySavingsPrediction": {"description": "Aylık birikim tahmini başlığı"},
+
+  "monthlySavingsQuestion": "Bu tempoda devam edersem ay sonunda ne kadar biriktiririm?",
+  "@monthlySavingsQuestion": {"description": "Aylık birikim sorusu"},
+
+  "expensePrediction": "Harcama Tahmini",
+  "@expensePrediction": {"description": "Harcama tahmini başlığı"},
+
+  "expenseQuestion": "Mevcut harcama hızımla ay sonunda toplam ne kadar harcamış olurum?",
+  "@expenseQuestion": {"description": "Harcama tahmini sorusu"},
+
+  "incomePrediction": "Gelir Tahmini",
+  "@incomePrediction": {"description": "Gelir tahmini başlığı"},
+
+  "incomeQuestion": "Bu vardiya temposuyla ay sonunda toplam ne kadar kazanırım?",
+  "@incomeQuestion": {"description": "Gelir tahmini sorusu"},
+
+  "trendAnalysis": "Trend Analizi",
+  "@trendAnalysis": {"description": "Trend analizi başlığı"},
+
+  "trendQuestion": "Kazancım ve harcamam artıyor mu, azalıyor mu?",
+  "@trendQuestion": {"description": "Trend analizi sorusu"},
+
+  "savingsPredictionPositive": "Bu ay para biriktirmek için doğru yoldasınız!",
+  "@savingsPredictionPositive": {"description": "Pozitif birikim tahmini mesajı"},
+
+  "savingsPredictionNegative": "Harcamalarınız bu ay gelirinizi aşabilir.",
+  "@savingsPredictionNegative": {"description": "Negatif birikim tahmini mesajı"},
+
+  "expensePredictionDescription": "Günlük harcama alışkanlıklarınıza dayalı",
+  "@expensePredictionDescription": {"description": "Harcama tahmini açıklaması"},
+
+  "incomePredictionDescription": "Bu ayki vardiya temponuza dayalı",
+  "@incomePredictionDescription": {"description": "Gelir tahmini açıklaması"},
+
+  "predictedIncome": "Tahmini Gelir",
+  "@predictedIncome": {"description": "Tahmini gelir etiketi"},
+
+  "predictedExpenses": "Tahmini Harcama",
+  "@predictedExpenses": {"description": "Tahmini harcama etiketi"},
+
+  "dailyAverageIncome": "Günlük Ort. Gelir",
+  "@dailyAverageIncome": {"description": "Günlük ortalama gelir etiketi"},
+
+  "dailyAverageExpense": "Günlük Ort. Harcama",
+  "@dailyAverageExpense": {"description": "Günlük ortalama harcama etiketi"},
+
+  "daysRemaining": "Kalan Gün",
+  "@daysRemaining": {"description": "Kalan gün etiketi"},
+
+  "currentExpensesLabel": "Mevcut Harcamalar",
+  "@currentExpensesLabel": {"description": "Mevcut harcamalar etiketi"},
+
+  "additionalProjected": "Ek Tahmini",
+  "@additionalProjected": {"description": "Ek tahmini etiketi"},
+
+  "currentIncomeLabel": "Mevcut Gelir",
+  "@currentIncomeLabel": {"description": "Mevcut gelir etiketi"},
+
+  "averagePerShift": "Vardiya Başına Ortalama",
+  "@averagePerShift": {"description": "Vardiya başına ortalama etiketi"},
+
+  "shiftsCompleted": "Tamamlanan Vardiyalar",
+  "@shiftsCompleted": {"description": "Tamamlanan vardiyalar etiketi"},
+
+  "incomeTrend": "Gelir Trendi",
+  "@incomeTrend": {"description": "Gelir trendi etiketi"},
+
+  "expenseTrend": "Harcama Trendi",
+  "@expenseTrend": {"description": "Harcama trendi etiketi"},
+
+  "increasing": "Artıyor",
+  "@increasing": {"description": "Artış yönü"},
+
+  "decreasing": "Azalıyor",
+  "@decreasing": {"description": "Azalış yönü"},
+
+  "stable": "Sabit",
+  "@stable": {"description": "Sabit yön"},
+
+  "trendSummaryBest": "Harika! Geliriniz artıyor ve harcamalarınız azalıyor.",
+  "@trendSummaryBest": {"description": "En iyi trend özeti"},
+
+  "trendSummaryGood": "Geliriniz artarken harcamalarınız sabit kalıyor.",
+  "@trendSummaryGood": {"description": "İyi trend özeti"},
+
+  "trendSummaryBothUp": "Hem gelir hem de harcamalar artıyor.",
+  "@trendSummaryBothUp": {"description": "İkisi de artan trend özeti"},
+
+  "trendSummaryExpenseDown": "Sabit gelirle daha az harcıyorsunuz.",
+  "@trendSummaryExpenseDown": {"description": "Harcama düşen trend özeti"},
+
+  "trendSummaryStable": "Finanslarınız bu dönemde sabit.",
+  "@trendSummaryStable": {"description": "Sabit trend özeti"},
+
+  "trendSummaryExpenseUp": "Dikkat! Sabit gelirle harcamalar artıyor.",
+  "@trendSummaryExpenseUp": {"description": "Harcama artan trend özeti"},
+
+  "trendSummaryBothDown": "Hem gelir hem de harcamalar azalıyor.",
+  "@trendSummaryBothDown": {"description": "İkisi de azalan trend özeti"},
+
+  "trendSummaryIncomeDown": "Dikkat: Sabit harcamalarla gelir düşüyor.",
+  "@trendSummaryIncomeDown": {"description": "Gelir düşen trend özeti"},
+
+  "trendSummaryWorst": "Uyarı: Gelir düşerken harcamalar artıyor.",
+  "@trendSummaryWorst": {"description": "En kötü trend özeti"},
+
+  "shiftsPerWeek": "Haftalık Vardiya (Ort)",
+  "@shiftsPerWeek": {"description": "Haftalık ortalama vardiya etiketi"},
+
+  "weeklyAverageExpense": "Haftalık Ort. Harcama",
+  "@weeklyAverageExpense": {"description": "Haftalık ortalama harcama etiketi"},
+
+  "totalHistoricalExpense": "Toplam Geçmiş Harcama",
+  "@totalHistoricalExpense": {"description": "Toplam geçmiş harcama etiketi"},
+
+  "historicalDataDays": "Veri Günü",
+  "@historicalDataDays": {"description": "Geçmiş veri günü etiketi"},
+
+  "totalHistoricalShifts": "Toplam Geçmiş Vardiya",
+  "@totalHistoricalShifts": {"description": "Toplam geçmiş vardiya etiketi"},
+
+  "currentMonthShifts": "Bu Ay Vardiyalar",
+  "@currentMonthShifts": {"description": "Bu ayki vardiya etiketi"},
+
+  "avgPerWorkDay": "Çalışılan Gün Ort.",
+  "@avgPerWorkDay": {"description": "Çalışılan gün başına ortalama kazanç"},
+
+  "avgPerSpendDay": "Harcama Günü Ort.",
+  "@avgPerSpendDay": {"description": "Harcama yapılan gün başına ortalama harcama"},
+
+  "workDaysThisMonth": "Çalışılan Gün (Bu Ay)",
+  "@workDaysThisMonth": {"description": "Bu ayki çalışılan gün sayısı"},
+
+  "spendDaysThisMonth": "Harcama Günü (Bu Ay)",
+  "@spendDaysThisMonth": {"description": "Bu ayki harcama yapılan gün sayısı"},
+
+  "totalWorkDays": "Toplam Çalışılan Gün",
+  "@totalWorkDays": {"description": "Toplam çalışılan gün sayısı"},
+
+  "totalSpendDays": "Toplam Harcama Günü",
+  "@totalSpendDays": {"description": "Toplam harcama yapılan gün sayısı"},
+
+  "estimatedRemainingWorkDays": "Tahmini Kalan Çalışma Günü",
+  "@estimatedRemainingWorkDays": {"description": "Tahmini kalan çalışma günü sayısı"},
+
+  "estimatedRemainingSpendDays": "Tahmini Kalan Harcama Günü",
+  "@estimatedRemainingSpendDays": {"description": "Tahmini kalan harcama günü sayısı"},
+
+  "projectedAdditional": "Tahmini Ek Miktar",
+  "@projectedAdditional": {"description": "Tahmini ek miktar"},
+
+  "unlockPremium": "Premium'u Aç",
+  "@unlockPremium": {"description": "Premium ekran başlığı"},
+
+  "premiumDescription": "Gelişmiş özelliklere erişin ve finanslarınızı daha önce hiç olmadığı gibi kontrol edin",
+  "@premiumDescription": {"description": "Premium açıklaması"},
+
+  "premiumFeatures": "Premium Özellikler",
+  "@premiumFeatures": {"description": "Premium özellikler başlığı"},
+
+  "featureStatistics": "Gelişmiş İstatistikler",
+  "@featureStatistics": {"description": "İstatistik özellik başlığı"},
+
+  "featureStatisticsDesc": "Kazançlarınız hakkında derin analizler",
+  "@featureStatisticsDesc": {"description": "İstatistik özellik açıklaması"},
+
+  "featureFinancialAssistant": "Finansal Asistan",
+  "@featureFinancialAssistant": {"description": "Finansal asistan özellik başlığı"},
+
+  "featureFinancialAssistantDesc": "Yapay zeka destekli tahminler ve analizler",
+  "@featureFinancialAssistantDesc": {"description": "Finansal asistan özellik açıklaması"},
+
+  "featureCurrencyConverter": "Döviz Çevirici",
+  "@featureCurrencyConverter": {"description": "Döviz çevirici özellik başlığı"},
+
+  "featureCurrencyConverterDesc": "Anlık döviz kurları",
+  "@featureCurrencyConverterDesc": {"description": "Döviz çevirici özellik açıklaması"},
+
+  "featureMoreTools": "Daha Fazla Premium Araç",
+  "@featureMoreTools": {"description": "Daha fazla araç özellik başlığı"},
+
+  "featureMoreToolsDesc": "Özel araçlar ve gelecek güncellemeler",
+  "@featureMoreToolsDesc": {"description": "Daha fazla araç özellik açıklaması"},
+
+  "mostPopular": "EN POPÜLER",
+  "@mostPopular": {"description": "En popüler rozeti"},
+
+  "month": "ay",
+  "@month": {"description": "Ay etiketi"},
+
+  "cancelAnytime": "İstediğiniz zaman iptal edin",
+  "@cancelAnytime": {"description": "İstediğiniz zaman iptal metni"},
+
+  "subscribePremium": "Şimdi Abone Ol",
+  "@subscribePremium": {"description": "Abone ol buton metni"},
+
+  "paymentComingSoon": "Ödeme entegrasyonu yakında!",
+  "@paymentComingSoon": {"description": "Ödeme yakında mesajı"},
+
+  "haveCode": "Kullanım kodunuz var mı?",
+  "@haveCode": {"description": "Kod var mı sorusu"},
+
+  "enterCodeHint": "Kodu girin",
+  "@enterCodeHint": {"description": "Kod girin ipucu"},
+
+  "activateCode": "Kodu Aktifleştir",
+  "@activateCode": {"description": "Kodu aktifleştir buton"},
+
+  "pleaseEnterCode": "Lütfen bir kod girin",
+  "@pleaseEnterCode": {"description": "Lütfen kod girin hatası"},
+
+  "invalidCode": "Geçersiz kod. Lütfen tekrar deneyin.",
+  "@invalidCode": {"description": "Geçersiz kod hatası"},
+
+  "premiumActivated": "Premium Aktifleştirildi!",
+  "@premiumActivated": {"description": "Premium aktifleştirildi başlığı"},
+
+  "welcomePremium": "EarnTab Premium'a hoş geldiniz! Artık tüm premium özelliklere erişebilirsiniz.",
+  "@welcomePremium": {"description": "Premium hoşgeldin mesajı"},
+
+  "startUsingPremium": "Premium Kullanmaya Başla",
+  "@startUsingPremium": {"description": "Premium kullanmaya başla buton"},
+
+  "premiumRequired": "Premium Gerekli",
+  "@premiumRequired": {"description": "Premium gerekli başlığı"},
+
+  "premiumRequiredDesc": "Bu özellik sadece Premium üyelere açıktır",
+  "@premiumRequiredDesc": {"description": "Premium gerekli açıklaması"},
+
+  "getPremium": "Premium Al",
+  "@getPremium": {"description": "Premium al buton"},
+
+  "premiumExpiringTitle": "Premium Süresi Doluyor",
+  "@premiumExpiringTitle": {"description": "Premium süresi uyarı başlığı"},
+
+  "premiumExpiringDays": "Premium üyeliğiniz {days} gün sonra sona eriyor",
+  "@premiumExpiringDays": {
+    "description": "Premium bitiş süre mesajı",
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+
+  "premiumExpiringToday": "Premium üyeliğiniz bugün sona eriyor",
+  "@premiumExpiringToday": {"description": "Premium bugün bitiyor mesajı"},
+
+  "renewPremium": "Yenile",
+  "@renewPremium": {"description": "Premium yenile butonu"}
+}

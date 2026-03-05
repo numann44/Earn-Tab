@@ -4,22 +4,41 @@ service cloud.firestore {
     // Users can only read and write their own profile
     match /users/{userId} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
+      
+      // Subcollection: shifts
+      match /shifts/{shiftId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+      
+      // Subcollection: expenses
+      match /expenses/{expenseId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+      
+      // Subcollection: earningGoals
+      match /earningGoals/{goalId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+      
+      // Subcollection: expenseLimits
+      match /expenseLimits/{limitId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
     }
     
-    // Users can read and write their own shifts
-    match /shifts/{shiftId} {
-      allow read, write: if request.auth != null && 
+    // Root-level: earnings_stats (for admin analytics)
+    match /earnings_stats/{statId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && 
         request.auth.uid == resource.data.userId;
       allow create: if request.auth != null && 
         request.auth.uid == request.resource.data.userId;
     }
     
-    // Users can read and write their own expenses
-    match /expenses/{expenseId} {
-      allow read, write: if request.auth != null && 
-        request.auth.uid == resource.data.userId;
-      allow create: if request.auth != null && 
-        request.auth.uid == request.resource.data.userId;
+    // Root-level: premium_codes (read-only for validation)
+    match /premium_codes/{codeId} {
+      allow read: if request.auth != null;
+      allow write: if false; // Only admin console
     }
   }
 }
