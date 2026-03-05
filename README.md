@@ -137,19 +137,9 @@ This project uses Firebase. To set up your own Firebase project:
 | `ProfileScreen` | User profile and settings |
 | `UsdConverterScreen` | Currency conversion tool |
 
----
+--
 
-## 🤝 Contributing
 
-This is a personal project developed for learning and internship purposes. Feel free to fork and use as reference!
-
----
-
-## 📄 License
-
-This project is for educational purposes.
-
----
 
 <p align="center">
   Made with ❤️ using Flutter & Firebase
