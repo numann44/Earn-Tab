@@ -11,11 +11,11 @@ class StatisticsScreen extends StatefulWidget {
   final Function(int)? onTabChange;
 
   const StatisticsScreen({
-    Key? key,
+    super.key,
     required this.expenses,
     required this.shifts,
     this.onTabChange,
-  }) : super(key: key);
+  });
 
   @override
   _StatisticsScreenState createState() => _StatisticsScreenState();

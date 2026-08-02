@@ -1134,7 +1134,7 @@
   "financialAssistant": "Financial Assistant",
   "@financialAssistant": {"description": "Financial assistant title"},
 
-  "financialAssistantSubtitle": "Get AI-powered insights about your finances",
+  "financialAssistantSubtitle": "Get data-driven insights from your financial history",
   "@financialAssistantSubtitle": {"description": "Financial assistant subtitle"},
 
   "financialAssistantDescription": "Tap on a question below to get personalized insights based on your shift and expense data.",
@@ -1314,7 +1314,7 @@
   "featureFinancialAssistant": "Financial Assistant",
   "@featureFinancialAssistant": {"description": "Financial assistant feature title"},
 
-  "featureFinancialAssistantDesc": "AI-powered predictions & analysis",
+  "featureFinancialAssistantDesc": "Data-driven forecasts & analysis",
   "@featureFinancialAssistantDesc": {"description": "Financial assistant feature description"},
 
   "featureCurrencyConverter": "Currency Converter",

@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import '../../core/utils/result.dart';
 import '../../core/constants/app_strings.dart';
 import '../../models/earnings_stats.dart';
@@ -14,9 +13,9 @@ import 'base_repository.dart';
 /// Admin panel/web sitesi için sorgulanabilir veri sağlar.
 class EarningsStatsRepository extends BaseRepository {
   EarningsStatsRepository({
-    FirebaseFirestore? firestore,
-    FirebaseAuth? auth,
-  }) : super(firestore: firestore, auth: auth);
+    super.firestore,
+    super.auth,
+  });
 
   /// Ana seviye earnings_stats koleksiyonu (tüm kullanıcılar için sorgulanabilir)
   CollectionReference get _statsCollection =>

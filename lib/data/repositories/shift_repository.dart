@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import '../../core/utils/result.dart';
 import '../../core/constants/app_strings.dart';
 import '../../models/shift.dart';
@@ -8,9 +7,9 @@ import 'base_repository.dart';
 /// Vardiya verilerini yöneten repository
 class ShiftRepository extends BaseRepository {
   ShiftRepository({
-    FirebaseFirestore? firestore,
-    FirebaseAuth? auth,
-  }) : super(firestore: firestore, auth: auth);
+    super.firestore,
+    super.auth,
+  });
 
   /// Shifts collection referansı
   CollectionReference get _collection =>

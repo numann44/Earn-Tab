@@ -82,11 +82,6 @@ class FinancialAnalyzer {
     return _endOfMonth.day - _daysPassedInMonth;
   }
 
-  /// Get total days in the current month
-  int get _totalDaysInMonth {
-    return _endOfMonth.day;
-  }
-
   /// Get shifts for current month so far
   List<Shift> get _currentMonthShifts {
     return _confirmedShifts.where((shift) {
@@ -187,10 +182,6 @@ class FinancialAnalyzer {
     final currentMonthIncome = _currentMonthShifts.fold(0.0, (sum, s) => sum + s.totalEarnings);
     final currentMonthExpense = _currentMonthExpenses.fold(0.0, (sum, e) => sum + e.amount);
 
-    // Calculate average working days per month based on history
-    // Assume similar pattern for remaining days
-    final daysPassedRatio = _daysPassedInMonth > 0 ? _daysPassedInMonth / _totalDaysInMonth : 1.0;
-    
     // Project remaining based on current month's pattern
     double projectedAdditionalIncome = 0;
     double projectedAdditionalExpense = 0;

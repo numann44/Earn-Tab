@@ -991,7 +991,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get featureFinancialAssistantDesc =>
-      'Yapay zeka destekli tahminler ve analizler';
+      'Veriye dayalı tahminler ve analizler';
 
   @override
   String get featureCurrencyConverter => 'Döviz Çevirici';

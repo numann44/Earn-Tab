@@ -469,7 +469,7 @@ class _MoreScreenState extends State<MoreScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '✅ ' + AppLocalizations.of(context)!.notificationsEnabled,
+              '✅ ${AppLocalizations.of(context)!.notificationsEnabled}',
               style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w500,
@@ -485,10 +485,10 @@ class _MoreScreenState extends State<MoreScreen> {
               ),
             ),
             const SizedBox(height: 8),
-            Text('• ' + AppLocalizations.of(context)!.dailyShiftReminders),
-            Text('• ' + AppLocalizations.of(context)!.goalProgressUpdates),
-            Text('• ' + AppLocalizations.of(context)!.plannedShiftNotifications),
-            Text('• ' + AppLocalizations.of(context)!.restDayMessages),
+            Text('• ${AppLocalizations.of(context)!.dailyShiftReminders}'),
+            Text('• ${AppLocalizations.of(context)!.goalProgressUpdates}'),
+            Text('• ${AppLocalizations.of(context)!.plannedShiftNotifications}'),
+            Text('• ${AppLocalizations.of(context)!.restDayMessages}'),
           ],
         ),
         actions: [

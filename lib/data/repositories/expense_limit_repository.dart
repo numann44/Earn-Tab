@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import '../../core/utils/result.dart';
 import '../../core/constants/app_strings.dart';
 import '../../models/expense_limit.dart';
@@ -9,9 +8,9 @@ import 'base_repository.dart';
 /// Gider limiti verilerini yöneten repository
 class ExpenseLimitRepository extends BaseRepository {
   ExpenseLimitRepository({
-    FirebaseFirestore? firestore,
-    FirebaseAuth? auth,
-  }) : super(firestore: firestore, auth: auth);
+    super.firestore,
+    super.auth,
+  });
 
   /// Expense limits collection referansı
   CollectionReference get _collection =>

@@ -1,44 +1,61 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Users can only read and write their own profile
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function canViewAnalytics() {
+      return isSignedIn() &&
+        (request.auth.token.admin == true ||
+         request.auth.token.analyticsViewer == true);
+    }
+
+    // Users can only read and write their own profile and private data.
     match /users/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read, write: if isOwner(userId);
       
       // Subcollection: shifts
       match /shifts/{shiftId} {
-        allow read, write: if request.auth != null && request.auth.uid == userId;
+        allow read, write: if isOwner(userId);
       }
       
       // Subcollection: expenses
       match /expenses/{expenseId} {
-        allow read, write: if request.auth != null && request.auth.uid == userId;
+        allow read, write: if isOwner(userId);
       }
       
       // Subcollection: earningGoals
       match /earningGoals/{goalId} {
-        allow read, write: if request.auth != null && request.auth.uid == userId;
+        allow read, write: if isOwner(userId);
       }
       
       // Subcollection: expenseLimits
       match /expenseLimits/{limitId} {
-        allow read, write: if request.auth != null && request.auth.uid == userId;
+        allow read, write: if isOwner(userId);
       }
     }
     
-    // Root-level: earnings_stats (for admin analytics)
+    // Users own their monthly analytics records. Cross-user analytics access
+    // requires a server-assigned Firebase custom claim.
     match /earnings_stats/{statId} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null && 
-        request.auth.uid == resource.data.userId;
-      allow create: if request.auth != null && 
-        request.auth.uid == request.resource.data.userId;
+      allow get: if isOwner(resource.data.userId) || canViewAnalytics();
+      allow list: if canViewAnalytics();
+      allow create: if isOwner(request.resource.data.userId);
+      allow update: if isOwner(resource.data.userId) &&
+        isOwner(request.resource.data.userId);
+      allow delete: if isOwner(resource.data.userId);
     }
     
-    // Root-level: premium_codes (read-only for validation)
+    // Signed-in clients can validate a known code, but cannot enumerate codes.
     match /premium_codes/{codeId} {
-      allow read: if request.auth != null;
-      allow write: if false; // Only admin console
+      allow get: if isSignedIn();
+      allow list: if false;
+      allow write: if false;
     }
   }
 }

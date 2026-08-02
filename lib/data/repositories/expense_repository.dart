@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import '../../core/utils/result.dart';
 import '../../core/constants/app_strings.dart';
 import '../../models/expense.dart';
@@ -8,9 +7,9 @@ import 'base_repository.dart';
 /// Gider verilerini yöneten repository
 class ExpenseRepository extends BaseRepository {
   ExpenseRepository({
-    FirebaseFirestore? firestore,
-    FirebaseAuth? auth,
-  }) : super(firestore: firestore, auth: auth);
+    super.firestore,
+    super.auth,
+  });
 
   /// Expenses collection referansı
   CollectionReference get _collection =>

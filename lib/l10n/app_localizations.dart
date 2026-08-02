@@ -1613,7 +1613,7 @@ abstract class AppLocalizations {
   /// Financial assistant subtitle
   ///
   /// In en, this message translates to:
-  /// **'Get AI-powered insights about your finances'**
+  /// **'Get data-driven insights from your financial history'**
   String get financialAssistantSubtitle;
 
   /// Financial assistant description
@@ -1973,7 +1973,7 @@ abstract class AppLocalizations {
   /// Financial assistant feature description
   ///
   /// In en, this message translates to:
-  /// **'AI-powered predictions & analysis'**
+  /// **'Data-driven forecasts & analysis'**
   String get featureFinancialAssistantDesc;
 
   /// Currency converter feature title

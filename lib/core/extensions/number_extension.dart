@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 /// double için extension metodları
 extension DoubleExtension on double {
   /// Para birimi formatı (örn: "$1,234.56")
@@ -28,16 +30,16 @@ extension DoubleExtension on double {
   }
 
   /// Belirli aralıkta sınırla
-  double clampTo(double min, double max) => clamp(min, max);
+  double clampTo(double min, double max) => clamp(min, max).toDouble();
 
   /// Yuvarlama
   double roundToDecimal(int decimals) {
-    final mod = 1.0 * (10 * decimals);
-    return (this * mod).round() / mod;
+    final factor = math.pow(10, decimals).toDouble();
+    return (this * factor).round() / factor;
   }
 }
 
-/// int için extension metodları  
+/// int için extension metodları
 extension IntExtension on int {
   /// Ordinal format (1st, 2nd, 3rd...)
   String get ordinal {

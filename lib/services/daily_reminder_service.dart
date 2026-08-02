@@ -72,7 +72,7 @@ class DailyReminderService {
           importance: Importance.defaultImportance,
           priority: Priority.defaultPriority,
           icon: '@mipmap/ic_launcher',
-          color: const Color(0xFF2196F3),
+          color: Color(0xFF2196F3),
         ),
         iOS: DarwinNotificationDetails(
           presentAlert: true,
@@ -109,7 +109,7 @@ class DailyReminderService {
           importance: Importance.low,
           priority: Priority.low,
           icon: '@mipmap/ic_launcher',
-          color: const Color(0xFF4CAF50),
+          color: Color(0xFF4CAF50),
         ),
         iOS: DarwinNotificationDetails(
           presentAlert: true,
@@ -143,7 +143,7 @@ class DailyReminderService {
           importance: Importance.defaultImportance,
           priority: Priority.defaultPriority,
           icon: '@mipmap/ic_launcher',
-          color: const Color(0xFFFF9800),
+          color: Color(0xFFFF9800),
         ),
         iOS: DarwinNotificationDetails(
           presentAlert: true,

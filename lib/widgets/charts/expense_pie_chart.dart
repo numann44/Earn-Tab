@@ -9,11 +9,11 @@ class ExpensePieChart extends StatelessWidget {
   final String title;
 
   const ExpensePieChart({
-    Key? key,
+    super.key,
     required this.expenses,
     required this.selectedStartOfWeek,
     required this.title,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

@@ -107,7 +107,7 @@ class ProfileDropdownField extends StatelessWidget {
             : null,
       ),
       child: DropdownButtonFormField<String>(
-        value: value,
+        initialValue: value,
         onChanged: enabled ? onChanged : null,
         items: items.map((String item) {
           return DropdownMenuItem<String>(

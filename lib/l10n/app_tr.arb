@@ -1314,7 +1314,7 @@
   "featureFinancialAssistant": "Finansal Asistan",
   "@featureFinancialAssistant": {"description": "Finansal asistan özellik başlığı"},
 
-  "featureFinancialAssistantDesc": "Yapay zeka destekli tahminler ve analizler",
+  "featureFinancialAssistantDesc": "Veriye dayalı tahminler ve analizler",
   "@featureFinancialAssistantDesc": {"description": "Finansal asistan özellik açıklaması"},
 
   "featureCurrencyConverter": "Döviz Çevirici",

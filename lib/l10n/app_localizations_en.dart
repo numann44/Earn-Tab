@@ -796,7 +796,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get financialAssistantSubtitle =>
-      'Get AI-powered insights about your finances';
+      'Get data-driven insights from your financial history';
 
   @override
   String get financialAssistantDescription =>
@@ -994,7 +994,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get featureFinancialAssistantDesc =>
-      'AI-powered predictions & analysis';
+      'Data-driven forecasts & analysis';
 
   @override
   String get featureCurrencyConverter => 'Currency Converter';

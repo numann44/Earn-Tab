@@ -2,6 +2,7 @@
 /// 
 /// This file contains a comprehensive list of all 50 US states
 /// with their major cities for dropdown selection.
+library;
 
 const Map<String, List<String>> usaStatesAndCities = {
   'Alabama': ['Birmingham', 'Montgomery', 'Mobile', 'Huntsville', 'Tuscaloosa'],

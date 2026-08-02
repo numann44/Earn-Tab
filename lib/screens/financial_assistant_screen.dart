@@ -9,10 +9,10 @@ class FinancialAssistantScreen extends StatefulWidget {
   final List<Expense> allExpenses;
 
   const FinancialAssistantScreen({
-    Key? key,
+    super.key,
     required this.allShifts,
     required this.allExpenses,
-  }) : super(key: key);
+  });
 
   @override
   State<FinancialAssistantScreen> createState() => _FinancialAssistantScreenState();

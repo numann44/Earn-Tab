@@ -145,7 +145,7 @@ class _ShiftSchedulePageState extends State<ShiftSchedulePage> {
                         children: [
                           Text(
                             shift.isPlannedShift 
-                              ? '${shift.timeRangeDisplay}'
+                              ? shift.timeRangeDisplay
                               : '${shift.workingHours.toStringAsFixed(2)} ${AppLocalizations.of(context)!.hours}',
                             style: const TextStyle(
                               fontWeight: FontWeight.w600,
@@ -192,7 +192,7 @@ class _ShiftSchedulePageState extends State<ShiftSchedulePage> {
                   ],
                 ),
               ),
-            )).toList(),
+            )),
           ],
         ),
       ),

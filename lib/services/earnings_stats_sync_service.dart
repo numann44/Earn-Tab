@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import '../core/di/injection.dart';
-import '../data/repositories/repositories.dart';
 import '../models/user.dart';
 
 /// Earnings Stats Sync Service

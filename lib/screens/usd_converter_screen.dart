@@ -11,13 +11,13 @@ class UsdConverterScreen extends StatefulWidget {
   final List<Expense> allExpenses;
 
   const UsdConverterScreen({
-    Key? key, 
-    required this.allShifts, 
+    super.key,
+    required this.allShifts,
     required this.allExpenses
-  }) : super(key: key);
+  });
 
   @override
-  _UsdConverterScreenState createState() => _UsdConverterScreenState();
+  State<UsdConverterScreen> createState() => _UsdConverterScreenState();
 }
 
 class _UsdConverterScreenState extends State<UsdConverterScreen> {
