@@ -19,11 +19,9 @@ class ExpenseLimitDetailDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isTr = l10n.localeName.startsWith('tr');
-    
+
     return Dialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Container(
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
@@ -31,10 +29,7 @@ class ExpenseLimitDetailDialog extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              const Color(0xFFF5F7FA),
-              const Color(0xFFE8ECF4),
-            ],
+            colors: [const Color(0xFFF5F7FA), const Color(0xFFE8ECF4)],
           ),
         ),
         child: Column(
@@ -104,18 +99,25 @@ class ExpenseLimitDetailDialog extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: ExpenseHelpers.getCategoryColor(expenseLimit.category).withAlpha(30),
+                          color: ExpenseHelpers.getCategoryColor(
+                            expenseLimit.category,
+                          ).withAlpha(30),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Icon(
                           ExpenseHelpers.getCategoryIcon(expenseLimit.category),
-                          color: ExpenseHelpers.getCategoryColor(expenseLimit.category),
+                          color: ExpenseHelpers.getCategoryColor(
+                            expenseLimit.category,
+                          ),
                           size: 24,
                         ),
                       ),
                       const SizedBox(width: 12),
                       Text(
-                        ExpenseHelpers.getDisplayName(context, expenseLimit.category),
+                        ExpenseHelpers.getDisplayName(
+                          context,
+                          expenseLimit.category,
+                        ),
                         style: const TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
@@ -141,7 +143,10 @@ class ExpenseLimitDetailDialog extends StatelessWidget {
                     icon: Icons.schedule,
                     iconColor: const Color(0xFF3B82F6),
                     label: isTr ? 'Periyot' : 'Period',
-                    value: ExpensePeriodHelpers.getDisplayName(context, expenseLimit.period),
+                    value: ExpensePeriodHelpers.getDisplayName(
+                      context,
+                      expenseLimit.period,
+                    ),
                     valueColor: const Color(0xFF3B82F6),
                   ),
                   const SizedBox(height: 14),
@@ -151,7 +156,8 @@ class ExpenseLimitDetailDialog extends StatelessWidget {
                     icon: Icons.calendar_today,
                     iconColor: const Color(0xFF8B5CF6),
                     label: isTr ? 'Oluşturulma' : 'Created',
-                    value: '${expenseLimit.createdAt.day}/${expenseLimit.createdAt.month}/${expenseLimit.createdAt.year}',
+                    value:
+                        '${expenseLimit.createdAt.day}/${expenseLimit.createdAt.month}/${expenseLimit.createdAt.year}',
                     valueColor: const Color(0xFF8B5CF6),
                   ),
                 ],
@@ -264,12 +270,14 @@ class ExpenseLimitDetailDialog extends StatelessWidget {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
-            Icon(Icons.warning_amber_rounded, color: const Color(0xFFEF4444), size: 24),
+            Icon(
+              Icons.warning_amber_rounded,
+              color: const Color(0xFFEF4444),
+              size: 24,
+            ),
             const SizedBox(width: 10),
             Text(isTr ? 'Limiti Sil' : 'Delete Limit'),
           ],
@@ -279,8 +287,8 @@ class ExpenseLimitDetailDialog extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              isTr 
-                  ? 'Bu harcama limitini silmek istediğinizden emin misiniz?' 
+              isTr
+                  ? 'Bu harcama limitini silmek istediğinizden emin misiniz?'
                   : 'Are you sure you want to delete this expense limit?',
               style: TextStyle(fontSize: 15, color: Colors.grey[700]),
             ),
@@ -295,7 +303,9 @@ class ExpenseLimitDetailDialog extends StatelessWidget {
                 children: [
                   Icon(
                     ExpenseHelpers.getCategoryIcon(expenseLimit.category),
-                    color: ExpenseHelpers.getCategoryColor(expenseLimit.category),
+                    color: ExpenseHelpers.getCategoryColor(
+                      expenseLimit.category,
+                    ),
                     size: 20,
                   ),
                   const SizedBox(width: 10),
@@ -313,7 +323,9 @@ class ExpenseLimitDetailDialog extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Text(
-              isTr ? 'Bu işlem geri alınamaz.' : 'This action cannot be undone.',
+              isTr
+                  ? 'Bu işlem geri alınamaz.'
+                  : 'This action cannot be undone.',
               style: TextStyle(
                 fontSize: 13,
                 color: const Color(0xFFEF4444),

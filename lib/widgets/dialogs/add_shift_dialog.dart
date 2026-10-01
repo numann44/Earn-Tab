@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
-import '../../models/shift.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/utils/localized_app_text.dart';
 import '../../l10n/app_localizations.dart';
+import '../../models/shift.dart';
+import '../../models/user.dart';
+import '../../providers/auth_provider.dart';
+import 'job_picker_dropdown.dart';
 
 class AddShiftDialog extends StatefulWidget {
   final void Function(Shift) onSave;
@@ -17,33 +23,28 @@ class _AddShiftDialogState extends State<AddShiftDialog> {
   final _hourlyRateController = TextEditingController();
   DateTime _selectedDate = DateTime.now();
   bool _isSubmitting = false;
-  
-  // Parse hours input to handle both decimal and HH.MM format
+  String? _selectedJobId;
+
   double _parseHours(String input) {
     if (input.isEmpty) return 0;
-    
-    // Replace comma with dot for consistent parsing
+
     input = input.replaceAll(',', '.');
-    
-    // Check if input contains a decimal point
+
     if (input.contains('.')) {
       final parts = input.split('.');
       if (parts.length == 2) {
         final hours = int.tryParse(parts[0]) ?? 0;
         final minutes = int.tryParse(parts[1]) ?? 0;
-        
-        // If minutes part is > 59, treat as normal decimal
+
         if (minutes <= 59) {
-          // Convert minutes to decimal hours (e.g., 30 minutes = 0.5 hours)
           return hours + (minutes / 60.0);
         }
       }
     }
-    
-    // Fallback to normal decimal parsing
+
     return double.tryParse(input) ?? 0;
   }
-  
+
   bool get isFormValid {
     final hours = _parseHours(_hoursController.text);
     final hourlyRate = double.tryParse(_hourlyRateController.text) ?? 0;
@@ -60,43 +61,52 @@ class _AddShiftDialogState extends State<AddShiftDialog> {
   Color _getStatusColor() {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final shiftDate = DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day);
-    
+    final shiftDate = DateTime(
+      _selectedDate.year,
+      _selectedDate.month,
+      _selectedDate.day,
+    );
+
     if (shiftDate.isAfter(today)) {
-      return Colors.orange; // Planned
+      return Colors.orange;
     } else if (shiftDate.isAtSameMomentAs(today)) {
-      return Colors.green; // Active
+      return Colors.green;
     } else {
-      return Colors.grey; // Past
+      return Colors.grey;
     }
   }
 
-  String _getStatusText() {
+  String _getStatusText(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final shiftDate = DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day);
-    
+    final shiftDate = DateTime(
+      _selectedDate.year,
+      _selectedDate.month,
+      _selectedDate.day,
+    );
+
     if (shiftDate.isAfter(today)) {
-      return 'Planned';
+      return l10n.future;
     } else if (shiftDate.isAtSameMomentAs(today)) {
-      return 'Today';
+      return l10n.today;
     } else {
-      return 'Past';
+      return l10n.past;
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final jobs = context.watch<AuthProvider>().userProfile?.jobs ?? [];
+
     return GestureDetector(
       onTap: () {
-        // Close keyboard when tapping outside text fields
         FocusManager.instance.primaryFocus?.unfocus();
       },
       behavior: HitTestBehavior.opaque,
       child: Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
@@ -104,10 +114,7 @@ class _AddShiftDialogState extends State<AddShiftDialog> {
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
-                Color(0xFFE3F2FD),
-                Color(0xFFBBDEFB),
-              ],
+              colors: [Color(0xFFE3F2FD), Color(0xFFBBDEFB)],
             ),
           ),
           child: SingleChildScrollView(
@@ -119,7 +126,7 @@ class _AddShiftDialogState extends State<AddShiftDialog> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      AppLocalizations.of(context)!.addShift,
+                      l10n.addShift,
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
@@ -132,8 +139,21 @@ class _AddShiftDialogState extends State<AddShiftDialog> {
                   ],
                 ),
                 const SizedBox(height: 20),
+                JobPickerDropdown(
+                  jobs: jobs,
+                  selectedJobId: _selectedJobId,
+                  onChanged: (job) {
+                    setState(() {
+                      _selectedJobId = job?.id;
+                      if (job?.hourlyRate != null) {
+                        _hourlyRateController.text = job!.hourlyRate!
+                            .toStringAsFixed(2);
+                      }
+                    });
+                  },
+                ),
                 Text(
-                  AppLocalizations.of(context)!.workingHours,
+                  l10n.workingHours,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
@@ -148,22 +168,27 @@ class _AddShiftDialogState extends State<AddShiftDialog> {
                   ),
                   child: TextField(
                     controller: _hoursController,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     textInputAction: TextInputAction.next,
                     onChanged: (value) => setState(() {}),
                     onSubmitted: (_) {
                       FocusScope.of(context).nextFocus();
                     },
                     decoration: InputDecoration(
-                      hintText: AppLocalizations.of(context)!.hoursPlaceholder,
+                      hintText: l10n.hoursPlaceholder,
                       border: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  AppLocalizations.of(context)!.hourlyRatePerHour,
+                  l10n.hourlyRatePerHour,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
@@ -178,22 +203,27 @@ class _AddShiftDialogState extends State<AddShiftDialog> {
                   ),
                   child: TextField(
                     controller: _hourlyRateController,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     textInputAction: TextInputAction.next,
                     onChanged: (value) => setState(() {}),
                     onSubmitted: (_) {
                       FocusScope.of(context).nextFocus();
                     },
-                    decoration: const InputDecoration(
-                      hintText: '\$/hour',
+                    decoration: InputDecoration(
+                      hintText: LocalizedAppText.hourlyRateHint(context),
                       border: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  AppLocalizations.of(context)!.tipsOptional,
+                  l10n.tipsOptional,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
@@ -208,22 +238,27 @@ class _AddShiftDialogState extends State<AddShiftDialog> {
                   ),
                   child: TextField(
                     controller: _tipsController,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     textInputAction: TextInputAction.done,
                     onChanged: (value) => setState(() {}),
                     onSubmitted: (_) {
                       FocusManager.instance.primaryFocus?.unfocus();
                     },
-                    decoration: const InputDecoration(
-                      hintText: '\$',
+                    decoration: InputDecoration(
+                      hintText: l10n.dollarPlaceholder,
                       border: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  AppLocalizations.of(context)!.shiftDate,
+                  l10n.shiftDate,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
@@ -233,11 +268,13 @@ class _AddShiftDialogState extends State<AddShiftDialog> {
                 GestureDetector(
                   onTap: () async {
                     FocusManager.instance.primaryFocus?.unfocus();
-                    
+
                     final date = await showDatePicker(
                       context: context,
                       initialDate: _selectedDate,
-                      firstDate: DateTime.now().subtract(const Duration(days: 30)),
+                      firstDate: DateTime.now().subtract(
+                        const Duration(days: 30),
+                      ),
                       lastDate: DateTime.now().add(const Duration(days: 365)),
                     );
                     if (date != null) {
@@ -248,7 +285,10 @@ class _AddShiftDialogState extends State<AddShiftDialog> {
                   },
                   child: Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(8),
@@ -256,7 +296,11 @@ class _AddShiftDialogState extends State<AddShiftDialog> {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.calendar_today, size: 20, color: Colors.grey),
+                        const Icon(
+                          Icons.calendar_today,
+                          size: 20,
+                          color: Colors.grey,
+                        ),
                         const SizedBox(width: 8),
                         Text(
                           '${_selectedDate.day}/${_selectedDate.month}/${_selectedDate.year}',
@@ -264,13 +308,16 @@ class _AddShiftDialogState extends State<AddShiftDialog> {
                         ),
                         const Spacer(),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: _getStatusColor(),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
-                            _getStatusText(),
+                            _getStatusText(context),
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 12,
@@ -287,15 +334,17 @@ class _AddShiftDialogState extends State<AddShiftDialog> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF4CAF50).withOpacity(0.1),
+                    color: const Color(0xFF4CAF50).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFF4CAF50).withOpacity(0.3)),
+                    border: Border.all(
+                      color: const Color(0xFF4CAF50).withValues(alpha: 0.3),
+                    ),
                   ),
                   child: Column(
                     children: [
-                      const Text(
-                        'Estimated Earnings',
-                        style: TextStyle(
+                      Text(
+                        l10n.estimatedEarnings,
+                        style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
                           color: Color(0xFF4CAF50),
@@ -317,29 +366,36 @@ class _AddShiftDialogState extends State<AddShiftDialog> {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: (_isSubmitting || !isFormValid) ? null : () async {
-                      setState(() {
-                        _isSubmitting = true;
-                      });
-                      
-                      try {
-                        FocusManager.instance.primaryFocus?.unfocus();
-                        await _addShift(context);
-                      } catch (e) {
-                        debugPrint('Error adding shift: $e');
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text('Error adding shift: ${e.toString()}'),
-                              backgroundColor: Colors.red,
-                            ),
-                          );
-                          setState(() {
-                            _isSubmitting = false;
-                          });
-                        }
-                      }
-                    },
+                    onPressed: (_isSubmitting || !isFormValid)
+                        ? null
+                        : () async {
+                            setState(() {
+                              _isSubmitting = true;
+                            });
+
+                            try {
+                              FocusManager.instance.primaryFocus?.unfocus();
+                              await _addShift(context);
+                            } catch (e) {
+                              debugPrint('Error adding shift: $e');
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      LocalizedAppText.errorAddingShift(
+                                        context,
+                                        e,
+                                      ),
+                                    ),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                                setState(() {
+                                  _isSubmitting = false;
+                                });
+                              }
+                            }
+                          },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF4CAF50),
                       foregroundColor: Colors.white,
@@ -350,19 +406,24 @@ class _AddShiftDialogState extends State<AddShiftDialog> {
                         borderRadius: BorderRadius.circular(8),
                       ),
                     ),
-                    child: _isSubmitting 
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    child: _isSubmitting
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                Colors.white,
+                              ),
+                            ),
+                          )
+                        : Text(
+                            l10n.addShift,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
-                        )
-                      : Text(
-                          AppLocalizations.of(context)!.addShift,
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                        ),
                   ),
                 ),
               ],
@@ -377,16 +438,29 @@ class _AddShiftDialogState extends State<AddShiftDialog> {
     final hours = _parseHours(_hoursController.text);
     final tips = double.tryParse(_tipsController.text) ?? 0;
     final hourlyRate = double.tryParse(_hourlyRateController.text) ?? 0;
-    
+
     if (hours > 0 && hourlyRate > 0) {
+      final jobs = context.read<AuthProvider>().userProfile?.jobs ?? [];
+      Job? selectedJob;
+      if (_selectedJobId != null) {
+        for (final job in jobs) {
+          if (job.id == _selectedJobId) {
+            selectedJob = job;
+            break;
+          }
+        }
+      }
+
       final shift = Shift(
         id: DateTime.now().millisecondsSinceEpoch.toString(),
         workingHours: hours,
         tips: tips,
         hourlyRate: hourlyRate,
         date: _selectedDate,
+        jobId: selectedJob?.id,
+        jobTitle: selectedJob?.position,
       );
-      
+
       if (mounted) {
         Navigator.of(context).pop();
         widget.onSave(shift);

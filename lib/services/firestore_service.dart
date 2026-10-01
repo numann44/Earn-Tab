@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../models/shift.dart';
@@ -10,14 +11,14 @@ import 'notification/notification_manager.dart';
 import 'earnings_stats_sync_service.dart';
 
 /// Firestore işlemlerini yöneten servis
-/// 
+///
 /// Bu sınıf artık repository'lere delege ediyor.
 /// Eski kodla uyumluluk için stream getter'lar korunuyor.
 class FirestoreService {
   static final FirestoreService _instance = FirestoreService._internal();
-  
+
   factory FirestoreService() => _instance;
-  
+
   FirestoreService._internal();
 
   // Repository referansları (lazy initialization)
@@ -28,45 +29,45 @@ class FirestoreService {
   UserRepository? _userRepo;
 
   ShiftRepository get _shiftRepository {
-    _shiftRepo ??= getIt.isRegistered<ShiftRepository>() 
-        ? getIt<ShiftRepository>() 
+    _shiftRepo ??= getIt.isRegistered<ShiftRepository>()
+        ? getIt<ShiftRepository>()
         : ShiftRepository();
     return _shiftRepo!;
   }
 
   ExpenseRepository get _expenseRepository {
-    _expenseRepo ??= getIt.isRegistered<ExpenseRepository>() 
-        ? getIt<ExpenseRepository>() 
+    _expenseRepo ??= getIt.isRegistered<ExpenseRepository>()
+        ? getIt<ExpenseRepository>()
         : ExpenseRepository();
     return _expenseRepo!;
   }
 
   GoalRepository get _goalRepository {
-    _goalRepo ??= getIt.isRegistered<GoalRepository>() 
-        ? getIt<GoalRepository>() 
+    _goalRepo ??= getIt.isRegistered<GoalRepository>()
+        ? getIt<GoalRepository>()
         : GoalRepository();
     return _goalRepo!;
   }
 
   ExpenseLimitRepository get _expenseLimitRepository {
-    _expenseLimitRepo ??= getIt.isRegistered<ExpenseLimitRepository>() 
-        ? getIt<ExpenseLimitRepository>() 
+    _expenseLimitRepo ??= getIt.isRegistered<ExpenseLimitRepository>()
+        ? getIt<ExpenseLimitRepository>()
         : ExpenseLimitRepository();
     return _expenseLimitRepo!;
   }
 
   UserRepository get _userRepository {
-    _userRepo ??= getIt.isRegistered<UserRepository>() 
-        ? getIt<UserRepository>() 
+    _userRepo ??= getIt.isRegistered<UserRepository>()
+        ? getIt<UserRepository>()
         : UserRepository();
     return _userRepo!;
   }
 
   // ========== SHIFTS ==========
-  
+
   /// Stream getter for shifts (eski kodla uyumluluk)
   Stream<List<Shift>> get shiftsStream => _shiftRepository.getShiftsStream();
-  
+
   Stream<List<Shift>> getShifts() => _shiftRepository.getShiftsStream();
 
   Future<String> addShift(Shift shift) async {
@@ -79,11 +80,19 @@ class FirestoreService {
     );
   }
 
-  Future<Shift> addPlannedShift(DateTime date, String startTime, String endTime) async {
+  Future<Shift> addPlannedShift(
+    DateTime date,
+    String startTime,
+    String endTime, {
+    String? jobId,
+    String? jobTitle,
+  }) async {
     final result = await _shiftRepository.addPlannedShift(
       date: date,
       startTime: startTime,
       endTime: endTime,
+      jobId: jobId,
+      jobTitle: jobTitle,
     );
     return result.fold(
       onSuccess: (shift) => shift,
@@ -102,23 +111,24 @@ class FirestoreService {
     // Get shift date before deleting for stats sync
     final shiftResult = await _shiftRepository.getShiftById(id);
     final shiftDate = shiftResult.dataOrNull?.date;
-    
+
     final result = await _shiftRepository.deleteShift(id);
     await _refreshGoalProgressSnapshot();
-    
+
     // Sync earnings stats after deletion
     if (shiftDate != null) {
       await _syncEarningsStats(shiftDate);
     }
-    
+
     result.onFailure((msg, _) => throw Exception(msg));
   }
 
   // ========== EXPENSES ==========
-  
+
   /// Stream getter for expenses (eski kodla uyumluluk)
-  Stream<List<Expense>> get expensesStream => _expenseRepository.getExpensesStream();
-  
+  Stream<List<Expense>> get expensesStream =>
+      _expenseRepository.getExpensesStream();
+
   Stream<List<Expense>> getExpenses() => _expenseRepository.getExpensesStream();
 
   Future<String> addExpense(Expense expense) async {
@@ -143,11 +153,13 @@ class FirestoreService {
   }
 
   // ========== EXPENSE LIMITS ==========
-  
+
   /// Stream getter for expense limits
-  Stream<List<ExpenseLimit>> get expenseLimitsStream => _expenseLimitRepository.getLimitsStream();
-  
-  Stream<List<ExpenseLimit>> getExpenseLimits() => _expenseLimitRepository.getLimitsStream();
+  Stream<List<ExpenseLimit>> get expenseLimitsStream =>
+      _expenseLimitRepository.getLimitsStream();
+
+  Stream<List<ExpenseLimit>> getExpenseLimits() =>
+      _expenseLimitRepository.getLimitsStream();
 
   Future<String> addExpenseLimit(ExpenseLimit expenseLimit) async {
     final result = await _expenseLimitRepository.addOrUpdateLimit(expenseLimit);
@@ -158,7 +170,9 @@ class FirestoreService {
   }
 
   Future<void> updateExpenseLimit(ExpenseLimit updatedExpenseLimit) async {
-    final result = await _expenseLimitRepository.updateLimit(updatedExpenseLimit);
+    final result = await _expenseLimitRepository.updateLimit(
+      updatedExpenseLimit,
+    );
     result.onFailure((msg, _) => throw Exception(msg));
   }
 
@@ -170,7 +184,7 @@ class FirestoreService {
   Future<bool> wouldExceedLimit(String category, double amount) async {
     final expensesResult = await _expenseRepository.getExpenses();
     if (expensesResult.isFailure) return false;
-    
+
     final result = await _expenseLimitRepository.wouldExceedLimit(
       category: category,
       newAmount: amount,
@@ -180,11 +194,13 @@ class FirestoreService {
   }
 
   // ========== EARNING GOALS ==========
-  
+
   /// Stream getter for earning goals
-  Stream<List<EarningGoal>> get earningGoalsStream => _goalRepository.getGoalsStream();
-  
-  Stream<List<EarningGoal>> getEarningGoals() => _goalRepository.getGoalsStream();
+  Stream<List<EarningGoal>> get earningGoalsStream =>
+      _goalRepository.getGoalsStream();
+
+  Stream<List<EarningGoal>> getEarningGoals() =>
+      _goalRepository.getGoalsStream();
 
   Future<String> addEarningGoal(EarningGoal earningGoal) async {
     final result = await _goalRepository.addGoal(earningGoal);
@@ -213,17 +229,17 @@ class FirestoreService {
   }
 
   // ========== USER PROFILE ==========
-  
+
   Future<void> updateUserProfile(Map<String, dynamic> profileData) async {
     final firestore = FirebaseFirestore.instance;
     final auth = FirebaseAuth.instance;
     final userId = auth.currentUser?.uid;
     if (userId == null) throw Exception('User not authenticated');
-    
-    await firestore.collection('users').doc(userId).set(
-      profileData, 
-      SetOptions(merge: true),
-    );
+
+    await firestore
+        .collection('users')
+        .doc(userId)
+        .set(profileData, SetOptions(merge: true));
   }
 
   Stream<Map<String, dynamic>?> getUserProfile() {
@@ -238,7 +254,7 @@ class FirestoreService {
   }
 
   // ========== STATISTICS ==========
-  
+
   Future<Map<String, dynamic>> getStatistics() async {
     final now = DateTime.now();
     final startOfMonth = DateTime(now.year, now.month, 1);
@@ -246,14 +262,10 @@ class FirestoreService {
     final endOfLastMonth = DateTime(now.year, now.month, 0);
 
     // Current month
-    final currentMonthShiftsResult = await _shiftRepository.getShiftsByDateRange(
-      startDate: startOfMonth,
-      endDate: now,
-    );
-    final currentMonthExpensesResult = await _expenseRepository.getExpensesByDateRange(
-      startDate: startOfMonth,
-      endDate: now,
-    );
+    final currentMonthShiftsResult = await _shiftRepository
+        .getShiftsByDateRange(startDate: startOfMonth, endDate: now);
+    final currentMonthExpensesResult = await _expenseRepository
+        .getExpensesByDateRange(startDate: startOfMonth, endDate: now);
 
     // Last month
     final lastMonthShiftsResult = await _shiftRepository.getShiftsByDateRange(
@@ -265,10 +277,22 @@ class FirestoreService {
     final currentMonthExpenses = currentMonthExpensesResult.dataOr([]);
     final lastMonthShifts = lastMonthShiftsResult.dataOr([]);
 
-    double currentMonthEarnings = currentMonthShifts.fold(0.0, (sum, s) => sum + s.totalEarnings);
-    double currentMonthHours = currentMonthShifts.fold(0.0, (sum, s) => sum + s.workingHours);
-    double lastMonthEarnings = lastMonthShifts.fold(0.0, (sum, s) => sum + s.totalEarnings);
-    double currentMonthExpensesTotal = currentMonthExpenses.fold(0.0, (sum, e) => sum + e.amount);
+    double currentMonthEarnings = currentMonthShifts.fold(
+      0.0,
+      (total, s) => total + s.totalEarnings,
+    );
+    double currentMonthHours = currentMonthShifts.fold(
+      0.0,
+      (total, s) => total + s.workingHours,
+    );
+    double lastMonthEarnings = lastMonthShifts.fold(
+      0.0,
+      (total, s) => total + s.totalEarnings,
+    );
+    double currentMonthExpensesTotal = currentMonthExpenses.fold(
+      0.0,
+      (total, e) => total + e.amount,
+    );
 
     return {
       'currentMonthEarnings': currentMonthEarnings,
@@ -280,14 +304,16 @@ class FirestoreService {
   }
 
   // ========== PRIVATE HELPERS ==========
-  
+
   Future<void> _refreshGoalProgressSnapshot() async {
     try {
       final goalsResult = await _goalRepository.getGoals();
       final shiftsResult = await _shiftRepository.getShifts();
       final expensesResult = await _expenseRepository.getExpenses();
 
-      if (goalsResult.isSuccess && shiftsResult.isSuccess && expensesResult.isSuccess) {
+      if (goalsResult.isSuccess &&
+          shiftsResult.isSuccess &&
+          expensesResult.isSuccess) {
         final notificationManager = NotificationManager();
         await notificationManager.checkGoalProgress(
           goals: goalsResult.dataOr([]),
@@ -297,7 +323,7 @@ class FirestoreService {
       }
     } catch (e) {
       // Non-fatal: just log
-      print('Goal progress refresh failed: $e');
+      debugPrint('Goal progress refresh failed: $e');
     }
   }
 
@@ -307,12 +333,12 @@ class FirestoreService {
       // Get user profile for state/city info
       final profileResult = await _userRepository.getUserProfile();
       final userProfile = profileResult.dataOrNull;
-      
+
       if (userProfile == null) {
-        print('EarningsStats sync skipped: No user profile');
+        debugPrint('EarningsStats sync skipped: No user profile');
         return;
       }
-      
+
       // Sync stats using the service
       await EarningsStatsSyncService.instance.syncStatsForShiftDate(
         userProfile: userProfile,
@@ -320,7 +346,7 @@ class FirestoreService {
       );
     } catch (e) {
       // Non-fatal: just log
-      print('Earnings stats sync failed: $e');
+      debugPrint('Earnings stats sync failed: $e');
     }
   }
 }

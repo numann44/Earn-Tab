@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+
+import '../core/utils/localized_app_text.dart';
 import '../models/expense.dart';
 import '../models/expense_limit.dart';
 import '../services/firestore_service.dart';
@@ -13,16 +15,20 @@ import '../core/utils/expense_helpers.dart';
 class ExpenseListPage extends StatefulWidget {
   final List<Expense> expenses;
 
-  const ExpenseListPage({super.key, required this.expenses});
+  /// Optional data source for previews and isolated UI tests.
+  final Stream<List<ExpenseLimit>> Function()? limitsStream;
+
+  const ExpenseListPage({super.key, this.limitsStream, required this.expenses});
 
   @override
   State<ExpenseListPage> createState() => _ExpenseListPageState();
 }
 
-class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProviderStateMixin {
+class _ExpenseListPageState extends State<ExpenseListPage>
+    with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
-  
+
   DateTime _startDate = DateTime.now();
   DateTime _endDate = DateTime.now();
   String _selectedFilter = 'week';
@@ -44,7 +50,11 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
   void _initializeDateRange() {
     final now = DateTime.now();
     final weekday = now.weekday;
-    _startDate = DateTime(now.year, now.month, now.day).subtract(Duration(days: weekday - 1));
+    _startDate = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).subtract(Duration(days: weekday - 1));
     _endDate = _startDate.add(const Duration(days: 6));
     _selectedFilter = 'week';
   }
@@ -57,9 +67,15 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
 
   List<Expense> get _filteredExpenses {
     return widget.expenses.where((expense) {
-      final expenseDate = DateTime(expense.date.year, expense.date.month, expense.date.day);
-      return expenseDate.isAfter(_startDate.subtract(const Duration(days: 1))) &&
-             expenseDate.isBefore(_endDate.add(const Duration(days: 1)));
+      final expenseDate = DateTime(
+        expense.date.year,
+        expense.date.month,
+        expense.date.day,
+      );
+      return expenseDate.isAfter(
+            _startDate.subtract(const Duration(days: 1)),
+          ) &&
+          expenseDate.isBefore(_endDate.add(const Duration(days: 1)));
     }).toList()..sort((a, b) => b.date.compareTo(a.date));
   }
 
@@ -69,9 +85,9 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
     final today = DateTime(now.year, now.month, now.day);
     DateTime periodStart;
     DateTime periodEnd;
-    
+
     final normalizedPeriod = ExpensePeriodHelpers.normalizePeriod(limit.period);
-    
+
     switch (normalizedPeriod) {
       case 'daily':
         periodStart = today;
@@ -90,15 +106,23 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
         periodStart = today;
         periodEnd = today;
     }
-    
+
     return widget.expenses.where((expense) {
-      final expenseDate = DateTime(expense.date.year, expense.date.month, expense.date.day);
-      final normalizedExpenseCategory = ExpenseHelpers.normalizeCategory(expense.category);
-      final normalizedLimitCategory = ExpenseHelpers.normalizeCategory(limit.category);
-      
+      final expenseDate = DateTime(
+        expense.date.year,
+        expense.date.month,
+        expense.date.day,
+      );
+      final normalizedExpenseCategory = ExpenseHelpers.normalizeCategory(
+        expense.category,
+      );
+      final normalizedLimitCategory = ExpenseHelpers.normalizeCategory(
+        limit.category,
+      );
+
       return normalizedExpenseCategory == normalizedLimitCategory &&
-             expenseDate.isAfter(periodStart.subtract(const Duration(days: 1))) &&
-             expenseDate.isBefore(periodEnd.add(const Duration(days: 1)));
+          expenseDate.isAfter(periodStart.subtract(const Duration(days: 1))) &&
+          expenseDate.isBefore(periodEnd.add(const Duration(days: 1)));
     }).toList();
   }
 
@@ -114,12 +138,13 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
     return grouped;
   }
 
-  double get _totalExpenses => _filteredExpenses.fold(0, (sum, e) => sum + e.amount);
+  double get _totalExpenses =>
+      _filteredExpenses.fold(0, (total, e) => total + e.amount);
 
   void _selectFilter(String filter) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    
+
     setState(() {
       _selectedFilter = filter;
       switch (filter) {
@@ -162,7 +187,7 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
         );
       },
     );
-    
+
     if (picked != null) {
       setState(() {
         _startDate = picked.start;
@@ -174,25 +199,27 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
 
   void _showAddExpenseDialog() {
     final scaffoldMessenger = ScaffoldMessenger.of(context);
-    final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
-      builder: (context) => AddExpenseDialog(
+      builder: (dialogContext) => AddExpenseDialog(
         onSave: (expense) async {
           Navigator.of(context).pop();
           try {
             await FirestoreService().addExpense(expense);
+            if (!mounted || !scaffoldMessenger.mounted) return;
             scaffoldMessenger.showSnackBar(
               SnackBar(
-                content: Text(l10n.localeName.startsWith('tr') 
-                    ? 'Harcama eklendi!' 
-                    : 'Expense added!'),
+                content: Text(LocalizedAppText.expenseAddedShort(context)),
                 backgroundColor: const Color(0xFF10B981),
               ),
             );
           } catch (e) {
+            if (!mounted || !scaffoldMessenger.mounted) return;
             scaffoldMessenger.showSnackBar(
-              SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+              SnackBar(
+                content: Text(LocalizedAppText.genericError(context, e)),
+                backgroundColor: Colors.red,
+              ),
             );
           }
         },
@@ -202,25 +229,27 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
 
   void _showSetExpenseLimitDialog() {
     final scaffoldMessenger = ScaffoldMessenger.of(context);
-    final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
-      builder: (context) => SetExpenseLimitDialog(
+      builder: (dialogContext) => SetExpenseLimitDialog(
         onSave: (expenseLimit) async {
           Navigator.of(context).pop();
           try {
             await FirestoreService().addExpenseLimit(expenseLimit);
+            if (!mounted || !scaffoldMessenger.mounted) return;
             scaffoldMessenger.showSnackBar(
               SnackBar(
-                content: Text(l10n.localeName.startsWith('tr') 
-                    ? 'Limit belirlendi!' 
-                    : 'Limit set!'),
+                content: Text(LocalizedAppText.expenseLimitSetShort(context)),
                 backgroundColor: const Color(0xFF6366F1),
               ),
             );
           } catch (e) {
+            if (!mounted || !scaffoldMessenger.mounted) return;
             scaffoldMessenger.showSnackBar(
-              SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+              SnackBar(
+                content: Text(LocalizedAppText.genericError(context, e)),
+                backgroundColor: Colors.red,
+              ),
             );
           }
         },
@@ -249,15 +278,15 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
                       // Date Filter Card - Like Statistics
                       _buildDateFilterCard(isTr),
                       const SizedBox(height: 16),
-                      
+
                       // Summary Cards Row
                       _buildSummaryCards(isTr),
                       const SizedBox(height: 16),
-                      
+
                       // Expense Limits Card
                       _buildExpenseLimitsCard(isTr),
                       const SizedBox(height: 16),
-                      
+
                       // Expenses List Card
                       _buildExpensesListCard(isTr),
                       const SizedBox(height: 20),
@@ -301,7 +330,11 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
                   ),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.receipt_long, color: Colors.white, size: 20),
+                child: const Icon(
+                  Icons.receipt_long,
+                  color: Colors.white,
+                  size: 20,
+                ),
               ),
               const SizedBox(width: 12),
               Text(
@@ -341,12 +374,16 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.calendar_today, size: 14, color: Color(0xFFEF4444)),
+                const Icon(
+                  Icons.calendar_today,
+                  size: 14,
+                  color: Color(0xFFEF4444),
+                ),
                 const SizedBox(width: 8),
                 Text(
-                  _selectedFilter == 'all' 
-                    ? (isTr ? 'Tüm Zamanlar' : 'All Time')
-                    : '${_formatDate(_startDate)} - ${_formatDate(_endDate)}',
+                  _selectedFilter == 'all'
+                      ? (isTr ? 'Tüm Zamanlar' : 'All Time')
+                      : '${_formatDate(_startDate)} - ${_formatDate(_endDate)}',
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
@@ -370,12 +407,20 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
           gradient: isSelected
-              ? const LinearGradient(colors: [Color(0xFFEF4444), Color(0xFFF87171)])
+              ? const LinearGradient(
+                  colors: [Color(0xFFEF4444), Color(0xFFF87171)],
+                )
               : null,
           color: isSelected ? null : const Color(0xFFF1F5F9),
           borderRadius: BorderRadius.circular(20),
           boxShadow: isSelected
-              ? [BoxShadow(color: const Color(0xFFEF4444).withAlpha(75), blurRadius: 8, offset: const Offset(0, 2))]
+              ? [
+                  BoxShadow(
+                    color: const Color(0xFFEF4444).withAlpha(75),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
               : null,
         ),
         child: Text(
@@ -399,7 +444,9 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
           gradient: isSelected
-              ? const LinearGradient(colors: [Color(0xFFEF4444), Color(0xFFF87171)])
+              ? const LinearGradient(
+                  colors: [Color(0xFFEF4444), Color(0xFFF87171)],
+                )
               : null,
           color: isSelected ? null : const Color(0xFFF1F5F9),
           borderRadius: BorderRadius.circular(20),
@@ -407,7 +454,11 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.edit_calendar, size: 14, color: isSelected ? Colors.white : const Color(0xFF64748B)),
+            Icon(
+              Icons.edit_calendar,
+              size: 14,
+              color: isSelected ? Colors.white : const Color(0xFF64748B),
+            ),
             const SizedBox(width: 4),
             Text(
               isTr ? 'Özel' : 'Custom',
@@ -425,23 +476,34 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
 
   Widget _buildSummaryCards(bool isTr) {
     final expenseCount = _filteredExpenses.length;
-    
+
     return StreamBuilder<List<ExpenseLimit>>(
-      stream: FirestoreService().expenseLimitsStream,
+      stream:
+          widget.limitsStream?.call() ?? FirestoreService().expenseLimitsStream,
       builder: (context, snapshot) {
         final limitsCount = snapshot.data?.length ?? 0;
-        final totalLimitsAmount = snapshot.data?.fold(0.0, (sum, limit) => sum + limit.limitAmount) ?? 0.0;
-        
+        final totalLimitsAmount =
+            snapshot.data?.fold(
+              0.0,
+              (total, limit) => total + limit.limitAmount,
+            ) ??
+            0.0;
+
         double totalSpentOnLimits = 0.0;
         if (snapshot.hasData) {
           for (final limit in snapshot.data!) {
-             final categoryExpenses = _getExpensesForLimit(limit);
-             totalSpentOnLimits += categoryExpenses.fold(0.0, (sum, e) => sum + e.amount);
+            final categoryExpenses = _getExpensesForLimit(limit);
+            totalSpentOnLimits += categoryExpenses.fold(
+              0.0,
+              (total, e) => total + e.amount,
+            );
           }
         }
-        
-        final usagePercentage = totalLimitsAmount > 0 ? (totalSpentOnLimits / totalLimitsAmount * 100) : 0.0;
-        
+
+        final usagePercentage = totalLimitsAmount > 0
+            ? (totalSpentOnLimits / totalLimitsAmount * 100)
+            : 0.0;
+
         return IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -473,9 +535,16 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Icon(Icons.trending_down, color: Colors.white.withAlpha(200), size: 22),
+                          Icon(
+                            Icons.trending_down,
+                            color: Colors.white.withAlpha(200),
+                            size: 22,
+                          ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.white.withAlpha(50),
                               borderRadius: BorderRadius.circular(10),
@@ -512,14 +581,16 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
                               fontWeight: FontWeight.w500,
                             ),
                           ),
-                          // Add empty space to match the extra line in limits card if needed, 
-                          // but mainAxisAlignment.spaceBetween handles distribution better or 
+                          // Add empty space to match the extra line in limits card if needed,
+                          // but mainAxisAlignment.spaceBetween handles distribution better or
                           // alignment.stretch makes container equal height.
-                          // To visually align the bottom text, I'll add a transparent text placeholder 
-                          // or just rely on stretch. 
-                          // Actually, let's just let stretch handle the container height, 
+                          // To visually align the bottom text, I'll add a transparent text placeholder
+                          // or just rely on stretch.
+                          // Actually, let's just let stretch handle the container height,
                           // and use MainAxisAlignment to distribute content.
-                          const SizedBox(height: 18), // Spacer to match the generic "Used: ..." line height approx
+                          const SizedBox(
+                            height: 18,
+                          ), // Spacer to match the generic "Used: ..." line height approx
                         ],
                       ),
                     ],
@@ -554,9 +625,16 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Icon(Icons.account_balance_wallet, color: Colors.white.withAlpha(200), size: 22),
-                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          Icon(
+                            Icons.account_balance_wallet,
+                            color: Colors.white.withAlpha(200),
+                            size: 22,
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.white.withAlpha(50),
                               borderRadius: BorderRadius.circular(10),
@@ -621,10 +699,11 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
 
   Widget _buildExpenseLimitsCard(bool isTr) {
     return StreamBuilder<List<ExpenseLimit>>(
-      stream: FirestoreService().expenseLimitsStream,
+      stream:
+          widget.limitsStream?.call() ?? FirestoreService().expenseLimitsStream,
       builder: (context, snapshot) {
         final limits = snapshot.data ?? [];
-        
+
         if (limits.isEmpty) {
           return const SizedBox.shrink();
         }
@@ -653,7 +732,11 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
                       color: const Color(0xFF6366F1).withAlpha(25),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Icon(Icons.account_balance_wallet, color: Color(0xFF6366F1), size: 18),
+                    child: const Icon(
+                      Icons.account_balance_wallet,
+                      color: Color(0xFF6366F1),
+                      size: 18,
+                    ),
                   ),
                   const SizedBox(width: 10),
                   Text(
@@ -678,8 +761,13 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
   Widget _buildLimitItem(ExpenseLimit limit, bool isTr) {
     // Calculate based on limit's own period, not screen filter
     final categoryExpenses = _getExpensesForLimit(limit);
-    final currentSpent = categoryExpenses.fold(0.0, (sum, e) => sum + e.amount);
-    final percentage = limit.limitAmount > 0 ? (currentSpent / limit.limitAmount * 100) : 0.0;
+    final currentSpent = categoryExpenses.fold(
+      0.0,
+      (total, e) => total + e.amount,
+    );
+    final percentage = limit.limitAmount > 0
+        ? (currentSpent / limit.limitAmount * 100)
+        : 0.0;
     final isOverLimit = currentSpent > limit.limitAmount;
     final categoryColor = ExpenseHelpers.getCategoryColor(limit.category);
 
@@ -687,12 +775,12 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
       onTap: () {
         showDialog(
           context: context,
-          builder: (context) => ExpenseLimitDetailDialog(
+          builder: (dialogContext) => ExpenseLimitDetailDialog(
             expenseLimit: limit,
             onEdit: () {
               showDialog(
                 context: context,
-                builder: (context) => SetExpenseLimitDialog(
+                builder: (dialogContext) => SetExpenseLimitDialog(
                   existingLimit: limit,
                   onSave: (updatedLimit) async {
                     Navigator.of(context).pop();
@@ -717,7 +805,12 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
         decoration: BoxDecoration(
           color: const Color(0xFFF8FAFC),
           borderRadius: BorderRadius.circular(12),
-          border: isOverLimit ? Border.all(color: const Color(0xFFEF4444).withAlpha(100), width: 1.5) : null,
+          border: isOverLimit
+              ? Border.all(
+                  color: const Color(0xFFEF4444).withAlpha(100),
+                  width: 1.5,
+                )
+              : null,
         ),
         child: Column(
           children: [
@@ -751,8 +844,14 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
                         ),
                       ),
                       Text(
-                        ExpensePeriodHelpers.getDisplayName(context, limit.period),
-                        style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                        ExpensePeriodHelpers.getDisplayName(
+                          context,
+                          limit.period,
+                        ),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: Color(0xFF64748B),
+                        ),
                       ),
                     ],
                   ),
@@ -765,13 +864,20 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
-                        color: isOverLimit ? const Color(0xFFEF4444) : const Color(0xFF1F2937),
+                        color: isOverLimit
+                            ? const Color(0xFFEF4444)
+                            : const Color(0xFF1F2937),
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
-                        color: isOverLimit ? const Color(0xFFFEE2E2) : const Color(0xFFD1FAE5),
+                        color: isOverLimit
+                            ? const Color(0xFFFEE2E2)
+                            : const Color(0xFFD1FAE5),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
@@ -779,7 +885,9 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: isOverLimit ? const Color(0xFFEF4444) : const Color(0xFF10B981),
+                          color: isOverLimit
+                              ? const Color(0xFFEF4444)
+                              : const Color(0xFF10B981),
                         ),
                       ),
                     ),
@@ -794,8 +902,11 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
                 value: (percentage / 100).clamp(0.0, 1.0),
                 backgroundColor: const Color(0xFFE2E8F0),
                 valueColor: AlwaysStoppedAnimation<Color>(
-                  isOverLimit ? const Color(0xFFEF4444) : 
-                  percentage > 80 ? Colors.orange : const Color(0xFF10B981),
+                  isOverLimit
+                      ? const Color(0xFFEF4444)
+                      : percentage > 80
+                      ? Colors.orange
+                      : const Color(0xFF10B981),
                 ),
                 minHeight: 6,
               ),
@@ -832,7 +943,11 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
                   color: const Color(0xFFEF4444).withAlpha(20),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.receipt_long, size: 40, color: Color(0xFFEF4444)),
+                child: const Icon(
+                  Icons.receipt_long,
+                  size: 40,
+                  color: Color(0xFFEF4444),
+                ),
               ),
               const SizedBox(height: 16),
               Text(
@@ -873,7 +988,11 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
                   color: const Color(0xFFEF4444).withAlpha(25),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.list_alt, color: Color(0xFFEF4444), size: 18),
+                child: const Icon(
+                  Icons.list_alt,
+                  color: Color(0xFFEF4444),
+                  size: 18,
+                ),
               ),
               const SizedBox(width: 10),
               Text(
@@ -887,15 +1006,23 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
             ],
           ),
           const SizedBox(height: 12),
-          ...grouped.entries.map((entry) => _buildCategorySection(entry.key, entry.value, isTr)),
+          ...grouped.entries.map(
+            (entry) => _buildCategorySection(entry.key, entry.value, isTr),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildCategorySection(String categoryKey, List<Expense> expenses, bool isTr) {
-    final categoryTotal = expenses.fold(0.0, (sum, e) => sum + e.amount);
-    final percentage = _totalExpenses > 0 ? (categoryTotal / _totalExpenses * 100) : 0.0;
+  Widget _buildCategorySection(
+    String categoryKey,
+    List<Expense> expenses,
+    bool isTr,
+  ) {
+    final categoryTotal = expenses.fold(0.0, (total, e) => total + e.amount);
+    final percentage = _totalExpenses > 0
+        ? (categoryTotal / _totalExpenses * 100)
+        : 0.0;
     final categoryColor = ExpenseHelpers.getCategoryColor(categoryKey);
 
     return Container(
@@ -948,48 +1075,60 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
             '${expenses.length} ${isTr ? 'işlem' : 'items'} • ${percentage.toStringAsFixed(0)}%',
             style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
           ),
-          children: expenses.map((expense) => _buildExpenseItem(expense, isTr)).toList(),
+          children: expenses
+              .map((expense) => _buildExpenseItem(expense))
+              .toList(),
         ),
       ),
     );
   }
 
-  Widget _buildExpenseItem(Expense expense, bool isTr) {
+  Widget _buildExpenseItem(Expense expense) {
     return GestureDetector(
       onTap: () {
         final scaffoldMessenger = ScaffoldMessenger.of(context);
         showDialog(
           context: context,
-          builder: (context) => EditExpenseDialog(
+          builder: (dialogContext) => EditExpenseDialog(
             expense: expense,
             onSave: (updatedExpense) async {
               Navigator.of(context).pop();
               try {
                 await FirestoreService().updateExpense(updatedExpense);
+                if (!mounted || !scaffoldMessenger.mounted) return;
                 scaffoldMessenger.showSnackBar(
                   SnackBar(
-                    content: Text(isTr ? 'Güncellendi!' : 'Updated!'),
+                    content: Text(LocalizedAppText.updatedShort(context)),
                     backgroundColor: const Color(0xFF3B82F6),
                   ),
                 );
               } catch (e) {
+                if (!mounted || !scaffoldMessenger.mounted) return;
                 scaffoldMessenger.showSnackBar(
-                  SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+                  SnackBar(
+                    content: Text(LocalizedAppText.genericError(context, e)),
+                    backgroundColor: Colors.red,
+                  ),
                 );
               }
             },
             onDelete: () async {
               try {
                 await FirestoreService().deleteExpense(expense.id);
+                if (!mounted || !scaffoldMessenger.mounted) return;
                 scaffoldMessenger.showSnackBar(
                   SnackBar(
-                    content: Text(isTr ? 'Silindi!' : 'Deleted!'),
+                    content: Text(LocalizedAppText.deletedShort(context)),
                     backgroundColor: const Color(0xFFEF4444),
                   ),
                 );
               } catch (e) {
+                if (!mounted || !scaffoldMessenger.mounted) return;
                 scaffoldMessenger.showSnackBar(
-                  SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+                  SnackBar(
+                    content: Text(LocalizedAppText.genericError(context, e)),
+                    backgroundColor: Colors.red,
+                  ),
                 );
               }
             },
@@ -1021,7 +1160,10 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
                   const SizedBox(height: 2),
                   Text(
                     DateFormat('d MMM').format(expense.date),
-                    style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: Color(0xFF64748B),
+                    ),
                   ),
                 ],
               ),
@@ -1047,7 +1189,12 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
     final dailyAvg = duration > 0 ? _totalExpenses / duration : 0.0;
 
     return Container(
-      padding: EdgeInsets.fromLTRB(24, 16, 24, 16 + MediaQuery.of(context).padding.bottom),
+      padding: EdgeInsets.fromLTRB(
+        24,
+        16,
+        24,
+        16 + MediaQuery.of(context).padding.bottom,
+      ),
       decoration: BoxDecoration(
         color: Colors.white,
         boxShadow: [
@@ -1108,19 +1255,24 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
           // Right: Limit Status
           Expanded(
             child: StreamBuilder<List<ExpenseLimit>>(
-              stream: FirestoreService().expenseLimitsStream,
+              stream:
+                  widget.limitsStream?.call() ??
+                  FirestoreService().expenseLimitsStream,
               builder: (context, snapshot) {
                 final limits = snapshot.data ?? [];
                 int exceededCount = 0;
-                
+
                 for (final limit in limits) {
-                   final categoryExpenses = _getExpensesForLimit(limit);
-                   final currentSpent = categoryExpenses.fold(0.0, (sum, e) => sum + e.amount);
-                   if (currentSpent > limit.limitAmount) exceededCount++;
+                  final categoryExpenses = _getExpensesForLimit(limit);
+                  final currentSpent = categoryExpenses.fold(
+                    0.0,
+                    (total, e) => total + e.amount,
+                  );
+                  if (currentSpent > limit.limitAmount) exceededCount++;
                 }
 
                 final isAllGood = exceededCount == 0;
-                
+
                 return Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.end,
@@ -1138,19 +1290,25 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          isAllGood ? Icons.check_circle : Icons.warning_rounded,
+                          isAllGood
+                              ? Icons.check_circle
+                              : Icons.warning_rounded,
                           size: 16,
-                          color: isAllGood ? const Color(0xFF10B981) : const Color(0xFFEF4444),
+                          color: isAllGood
+                              ? const Color(0xFF10B981)
+                              : const Color(0xFFEF4444),
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          isAllGood 
+                          isAllGood
                               ? (isTr ? 'Sorun Yok' : 'All Good')
                               : '$exceededCount ${isTr ? "Aşıldı" : "Over"}',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
-                            color: isAllGood ? const Color(0xFF10B981) : const Color(0xFFEF4444),
+                            color: isAllGood
+                                ? const Color(0xFF10B981)
+                                : const Color(0xFFEF4444),
                           ),
                         ),
                       ],
@@ -1191,10 +1349,37 @@ class _ExpenseListPageState extends State<ExpenseListPage> with SingleTickerProv
   }
 
   String _formatDate(DateTime date) {
-    final isTr = AppLocalizations.of(context)?.localeName.startsWith('tr') ?? false;
+    final isTr =
+        AppLocalizations.of(context)?.localeName.startsWith('tr') ?? false;
     final months = isTr
-        ? ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara']
-        : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        ? [
+            'Oca',
+            'Şub',
+            'Mar',
+            'Nis',
+            'May',
+            'Haz',
+            'Tem',
+            'Ağu',
+            'Eyl',
+            'Eki',
+            'Kas',
+            'Ara',
+          ]
+        : [
+            'Jan',
+            'Feb',
+            'Mar',
+            'Apr',
+            'May',
+            'Jun',
+            'Jul',
+            'Aug',
+            'Sep',
+            'Oct',
+            'Nov',
+            'Dec',
+          ];
     return '${date.day} ${months[date.month - 1]}';
   }
 }

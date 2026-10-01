@@ -114,25 +114,31 @@ class CustomButton extends StatelessWidget {
         ? OutlinedButton.styleFrom(
             foregroundColor: textColor ?? AppColors.primary,
             side: BorderSide(color: textColor ?? AppColors.primary),
-            padding: padding ??
+            padding:
+                padding ??
                 const EdgeInsets.symmetric(
                   horizontal: AppSizes.paddingXL,
                   vertical: AppSizes.paddingL,
                 ),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(borderRadius ?? AppSizes.radiusM),
+              borderRadius: BorderRadius.circular(
+                borderRadius ?? AppSizes.radiusM,
+              ),
             ),
           )
         : ElevatedButton.styleFrom(
             backgroundColor: backgroundColor ?? AppColors.primary,
             foregroundColor: textColor ?? AppColors.white,
-            padding: padding ??
+            padding:
+                padding ??
                 const EdgeInsets.symmetric(
                   horizontal: AppSizes.paddingXL,
                   vertical: AppSizes.paddingL,
                 ),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(borderRadius ?? AppSizes.radiusM),
+              borderRadius: BorderRadius.circular(
+                borderRadius ?? AppSizes.radiusM,
+              ),
             ),
           );
 
@@ -149,7 +155,8 @@ class CustomButton extends StatelessWidget {
               child: CircularProgressIndicator(
                 strokeWidth: 2,
                 valueColor: AlwaysStoppedAnimation<Color>(
-                  textColor ?? (isOutlined ? AppColors.primary : AppColors.white),
+                  textColor ??
+                      (isOutlined ? AppColors.primary : AppColors.white),
                 ),
               ),
             ),

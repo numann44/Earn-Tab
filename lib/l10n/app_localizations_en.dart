@@ -63,10 +63,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stopShift => 'Stop Shift';
 
   @override
-  String get startToShift => 'Start to Shift';
+  String get startToShift => 'Start Shift';
 
   @override
-  String get manualShiftAdding => 'Manual Shift Adding';
+  String get manualShiftAdding => 'Add Shift Manually';
 
   @override
   String get earningGoal => 'Earning Goal';
@@ -514,6 +514,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get maxJobsAllowed => 'Maximum 5 jobs allowed';
 
   @override
+  String get selectJobOptional => 'Job (optional)';
+
+  @override
+  String get customRate => 'Custom rate';
+
+  @override
   String get jobsSuffix => 'jobs';
 
   @override
@@ -796,7 +802,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get financialAssistantSubtitle =>
-      'Get data-driven insights from your financial history';
+      'Get AI-powered insights about your finances';
 
   @override
   String get financialAssistantDescription =>
@@ -994,7 +1000,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get featureFinancialAssistantDesc =>
-      'Data-driven forecasts & analysis';
+      'AI-powered predictions & analysis';
 
   @override
   String get featureCurrencyConverter => 'Currency Converter';

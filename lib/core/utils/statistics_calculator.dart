@@ -13,7 +13,9 @@ class StatisticsCalculator {
 
   /// Check if two dates are the same day
   bool isSameDay(DateTime day1, DateTime day2) {
-    return day1.year == day2.year && day1.month == day2.month && day1.day == day2.day;
+    return day1.year == day2.year &&
+        day1.month == day2.month &&
+        day1.day == day2.day;
   }
 
   // ============ DAILY CALCULATIONS ============
@@ -48,9 +50,13 @@ class StatisticsCalculator {
   double getTotalIncomeForWeek(DateTime startOfWeek) {
     DateTime endOfWeek = startOfWeek.add(const Duration(days: 6));
     return shifts
-        .where((shift) => 
-            shift.date.isAfter(startOfWeek.subtract(const Duration(days: 1))) &&
-            shift.date.isBefore(endOfWeek.add(const Duration(days: 1))))
+        .where(
+          (shift) =>
+              shift.date.isAfter(
+                startOfWeek.subtract(const Duration(days: 1)),
+              ) &&
+              shift.date.isBefore(endOfWeek.add(const Duration(days: 1))),
+        )
         .fold(0.0, (prev, shift) => prev + shift.estimatedEarnings);
   }
 
@@ -58,15 +64,20 @@ class StatisticsCalculator {
   double getTotalExpenseForWeek(DateTime startOfWeek) {
     DateTime endOfWeek = startOfWeek.add(const Duration(days: 6));
     return expenses
-        .where((expense) => 
-            expense.date.isAfter(startOfWeek.subtract(const Duration(days: 1))) &&
-            expense.date.isBefore(endOfWeek.add(const Duration(days: 1))))
+        .where(
+          (expense) =>
+              expense.date.isAfter(
+                startOfWeek.subtract(const Duration(days: 1)),
+              ) &&
+              expense.date.isBefore(endOfWeek.add(const Duration(days: 1))),
+        )
         .fold(0.0, (prev, expense) => prev + expense.amount);
   }
 
   /// Get net earnings for a week
   double getNetEarningsForWeek(DateTime startOfWeek) {
-    return getTotalIncomeForWeek(startOfWeek) - getTotalExpenseForWeek(startOfWeek);
+    return getTotalIncomeForWeek(startOfWeek) -
+        getTotalExpenseForWeek(startOfWeek);
   }
 
   /// Calculate this week's net earnings
@@ -83,9 +94,13 @@ class StatisticsCalculator {
     DateTime startOfMonth = DateTime(month.year, month.month, 1);
     DateTime endOfMonth = DateTime(month.year, month.month + 1, 0);
     return shifts
-        .where((shift) => 
-            shift.date.isAfter(startOfMonth.subtract(const Duration(days: 1))) &&
-            shift.date.isBefore(endOfMonth.add(const Duration(days: 1))))
+        .where(
+          (shift) =>
+              shift.date.isAfter(
+                startOfMonth.subtract(const Duration(days: 1)),
+              ) &&
+              shift.date.isBefore(endOfMonth.add(const Duration(days: 1))),
+        )
         .fold(0.0, (prev, shift) => prev + shift.estimatedEarnings);
   }
 
@@ -94,9 +109,13 @@ class StatisticsCalculator {
     DateTime startOfMonth = DateTime(month.year, month.month, 1);
     DateTime endOfMonth = DateTime(month.year, month.month + 1, 0);
     return expenses
-        .where((expense) => 
-            expense.date.isAfter(startOfMonth.subtract(const Duration(days: 1))) &&
-            expense.date.isBefore(endOfMonth.add(const Duration(days: 1))))
+        .where(
+          (expense) =>
+              expense.date.isAfter(
+                startOfMonth.subtract(const Duration(days: 1)),
+              ) &&
+              expense.date.isBefore(endOfMonth.add(const Duration(days: 1))),
+        )
         .fold(0.0, (prev, expense) => prev + expense.amount);
   }
 
@@ -117,25 +136,28 @@ class StatisticsCalculator {
   /// Get total income for a date range
   double getTotalIncomeForDateRange(DateTime startDate, DateTime endDate) {
     return shifts
-        .where((shift) => 
-            !shift.date.isBefore(startDate) && 
-            !shift.date.isAfter(endDate))
+        .where(
+          (shift) =>
+              !shift.date.isBefore(startDate) && !shift.date.isAfter(endDate),
+        )
         .fold(0.0, (prev, shift) => prev + shift.estimatedEarnings);
   }
 
   /// Get total expenses for a date range
   double getTotalExpenseForDateRange(DateTime startDate, DateTime endDate) {
     return expenses
-        .where((expense) => 
-            !expense.date.isBefore(startDate) && 
-            !expense.date.isAfter(endDate))
+        .where(
+          (expense) =>
+              !expense.date.isBefore(startDate) &&
+              !expense.date.isAfter(endDate),
+        )
         .fold(0.0, (prev, expense) => prev + expense.amount);
   }
 
   /// Get net earnings for a date range
   double getNetEarningsForDateRange(DateTime startDate, DateTime endDate) {
-    return getTotalIncomeForDateRange(startDate, endDate) - 
-           getTotalExpenseForDateRange(startDate, endDate);
+    return getTotalIncomeForDateRange(startDate, endDate) -
+        getTotalExpenseForDateRange(startDate, endDate);
   }
 
   // ============ CHART CALCULATIONS ============
@@ -143,11 +165,11 @@ class StatisticsCalculator {
   /// Calculate max Y value for charts
   double calculateMaxY() {
     if (shifts.isEmpty) return 100;
-    
+
     double maxEarnings = shifts
         .map((s) => s.estimatedEarnings)
         .reduce((a, b) => a > b ? a : b);
-    
+
     return (maxEarnings * 1.2).ceilToDouble();
   }
 

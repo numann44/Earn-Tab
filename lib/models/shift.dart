@@ -14,6 +14,8 @@ class Shift {
   final bool isPlannedShift;
   final String? plannedStartTime;
   final String? plannedEndTime;
+  final String? jobId;
+  final String? jobTitle;
 
   Shift({
     required this.id,
@@ -28,35 +30,39 @@ class Shift {
     this.isPlannedShift = false,
     this.plannedStartTime,
     this.plannedEndTime,
+    this.jobId,
+    this.jobTitle,
   });
 
-  double get totalEarnings => isPlannedShift ? 0.0 : (workingHours * hourlyRate) + tips;
+  double get totalEarnings =>
+      isPlannedShift ? 0.0 : (workingHours * hourlyRate) + tips;
   double get estimatedEarnings => totalEarnings; // Alias for compatibility
   double get salary => isPlannedShift ? 0.0 : workingHours * hourlyRate;
-  
+
   // Calculate planned hours based on time range
   double get plannedHours {
     if (!isPlannedShift || plannedStartTime == null || plannedEndTime == null) {
       return 0.0;
     }
-    
+
     try {
       final startParts = plannedStartTime!.split(':');
       final endParts = plannedEndTime!.split(':');
-      
-      final startMinutes = int.parse(startParts[0]) * 60 + int.parse(startParts[1]);
+
+      final startMinutes =
+          int.parse(startParts[0]) * 60 + int.parse(startParts[1]);
       final endMinutes = int.parse(endParts[0]) * 60 + int.parse(endParts[1]);
-      
+
       final diffMinutes = endMinutes - startMinutes;
       return diffMinutes / 60.0;
     } catch (e) {
       return 0.0;
     }
   }
-  
+
   // Get display hours (actual hours for confirmed shifts, planned hours for planned shifts)
   double get displayHours => isPlannedShift ? plannedHours : workingHours;
-  
+
   // Get time range display
   String get timeRangeDisplay {
     if (isPlannedShift && plannedStartTime != null && plannedEndTime != null) {
@@ -67,7 +73,9 @@ class Shift {
 
   bool get isToday {
     final now = DateTime.now();
-    return date.year == now.year && date.month == now.month && date.day == now.day;
+    return date.year == now.year &&
+        date.month == now.month &&
+        date.day == now.day;
   }
 
   bool get isPast {
@@ -116,6 +124,8 @@ class Shift {
       'isPlannedShift': isPlannedShift,
       'plannedStartTime': plannedStartTime,
       'plannedEndTime': plannedEndTime,
+      'jobId': jobId,
+      'jobTitle': jobTitle,
     };
   }
 
@@ -133,6 +143,8 @@ class Shift {
       isPlannedShift: json['isPlannedShift'] ?? false,
       plannedStartTime: json['plannedStartTime'],
       plannedEndTime: json['plannedEndTime'],
+      jobId: json['jobId'],
+      jobTitle: json['jobTitle'],
     );
   }
 
@@ -154,6 +166,8 @@ class Shift {
     bool? isPlannedShift,
     String? plannedStartTime,
     String? plannedEndTime,
+    String? jobId,
+    String? jobTitle,
   }) {
     return Shift(
       id: id ?? this.id,
@@ -168,6 +182,8 @@ class Shift {
       isPlannedShift: isPlannedShift ?? this.isPlannedShift,
       plannedStartTime: plannedStartTime ?? this.plannedStartTime,
       plannedEndTime: plannedEndTime ?? this.plannedEndTime,
+      jobId: jobId ?? this.jobId,
+      jobTitle: jobTitle ?? this.jobTitle,
     );
   }
 }

@@ -15,7 +15,8 @@ class FinancialAssistantScreen extends StatefulWidget {
   });
 
   @override
-  State<FinancialAssistantScreen> createState() => _FinancialAssistantScreenState();
+  State<FinancialAssistantScreen> createState() =>
+      _FinancialAssistantScreenState();
 }
 
 class _FinancialAssistantScreenState extends State<FinancialAssistantScreen> {
@@ -34,7 +35,7 @@ class _FinancialAssistantScreenState extends State<FinancialAssistantScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    
+
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.financialAssistant),
@@ -64,7 +65,7 @@ class _FinancialAssistantScreenState extends State<FinancialAssistantScreen> {
                 // Header Card
                 _buildHeaderCard(l10n),
                 const SizedBox(height: 24),
-                
+
                 // Question Cards
                 _buildQuestionCard(
                   index: 0,
@@ -75,7 +76,7 @@ class _FinancialAssistantScreenState extends State<FinancialAssistantScreen> {
                   onTap: () => _showAnalysisResult(0),
                 ),
                 const SizedBox(height: 16),
-                
+
                 _buildQuestionCard(
                   index: 1,
                   icon: Icons.trending_down,
@@ -85,7 +86,7 @@ class _FinancialAssistantScreenState extends State<FinancialAssistantScreen> {
                   onTap: () => _showAnalysisResult(1),
                 ),
                 const SizedBox(height: 16),
-                
+
                 _buildQuestionCard(
                   index: 2,
                   icon: Icons.trending_up,
@@ -95,7 +96,7 @@ class _FinancialAssistantScreenState extends State<FinancialAssistantScreen> {
                   onTap: () => _showAnalysisResult(2),
                 ),
                 const SizedBox(height: 16),
-                
+
                 _buildQuestionCard(
                   index: 3,
                   icon: Icons.analytics,
@@ -104,9 +105,9 @@ class _FinancialAssistantScreenState extends State<FinancialAssistantScreen> {
                   question: l10n.trendQuestion,
                   onTap: () => _showAnalysisResult(3),
                 ),
-                
+
                 const SizedBox(height: 24),
-                
+
                 // Info Card
                 _buildInfoCard(l10n),
               ],
@@ -140,7 +141,10 @@ class _FinancialAssistantScreenState extends State<FinancialAssistantScreen> {
             height: 70,
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [Colors.deepPurple.shade400, Colors.deepPurple.shade700],
+                colors: [
+                  Colors.deepPurple.shade400,
+                  Colors.deepPurple.shade700,
+                ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -154,11 +158,7 @@ class _FinancialAssistantScreenState extends State<FinancialAssistantScreen> {
                 ),
               ],
             ),
-            child: const Icon(
-              Icons.psychology,
-              color: Colors.white,
-              size: 36,
-            ),
+            child: const Icon(Icons.psychology, color: Colors.white, size: 36),
           ),
           const SizedBox(height: 16),
           Text(
@@ -193,7 +193,7 @@ class _FinancialAssistantScreenState extends State<FinancialAssistantScreen> {
     required VoidCallback onTap,
   }) {
     final isSelected = _selectedCardIndex == index;
-    
+
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       child: Material(
@@ -213,9 +213,14 @@ class _FinancialAssistantScreenState extends State<FinancialAssistantScreen> {
               ),
               boxShadow: [
                 BoxShadow(
-                  color: isSelected 
-                    ? Color.fromRGBO(iconColor.red, iconColor.green, iconColor.blue, 0.2)
-                    : Color.fromRGBO(158, 158, 158, 0.1),
+                  color: isSelected
+                      ? Color.fromRGBO(
+                          (iconColor.r * 255).round().clamp(0, 255),
+                          (iconColor.g * 255).round().clamp(0, 255),
+                          (iconColor.b * 255).round().clamp(0, 255),
+                          0.2,
+                        )
+                      : Color.fromRGBO(158, 158, 158, 0.1),
                   spreadRadius: isSelected ? 2 : 1,
                   blurRadius: isSelected ? 12 : 8,
                   offset: const Offset(0, 2),
@@ -228,14 +233,15 @@ class _FinancialAssistantScreenState extends State<FinancialAssistantScreen> {
                   width: 56,
                   height: 56,
                   decoration: BoxDecoration(
-                    color: Color.fromRGBO(iconColor.red, iconColor.green, iconColor.blue, 0.1),
+                    color: Color.fromRGBO(
+                      (iconColor.r * 255).round().clamp(0, 255),
+                      (iconColor.g * 255).round().clamp(0, 255),
+                      (iconColor.b * 255).round().clamp(0, 255),
+                      0.1,
+                    ),
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: Icon(
-                    icon,
-                    color: iconColor,
-                    size: 28,
-                  ),
+                  child: Icon(icon, color: iconColor, size: 28),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
@@ -286,11 +292,7 @@ class _FinancialAssistantScreenState extends State<FinancialAssistantScreen> {
       ),
       child: Row(
         children: [
-          Icon(
-            Icons.info_outline,
-            color: Colors.blue.shade600,
-            size: 24,
-          ),
+          Icon(Icons.info_outline, color: Colors.blue.shade600, size: 24),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
@@ -313,7 +315,7 @@ class _FinancialAssistantScreenState extends State<FinancialAssistantScreen> {
     });
 
     final l10n = AppLocalizations.of(context)!;
-    
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -344,7 +346,7 @@ class _FinancialAssistantScreenState extends State<FinancialAssistantScreen> {
   Widget _buildSavingsPredictionSheet(AppLocalizations l10n) {
     final result = _analyzer.calculateMonthlySavingsPrediction();
     final details = result.details;
-    
+
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -377,26 +379,62 @@ class _FinancialAssistantScreenState extends State<FinancialAssistantScreen> {
           _buildResultValue(result.value, result.isPositive),
           const SizedBox(height: 16),
           Text(
-            result.isPositive 
-              ? l10n.savingsPredictionPositive 
-              : l10n.savingsPredictionNegative,
+            result.isPositive
+                ? l10n.savingsPredictionPositive
+                : l10n.savingsPredictionNegative,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 14,
-              color: Colors.grey.shade600,
-            ),
+            style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
           ),
           if (details != null) ...[
             const SizedBox(height: 24),
-            _buildDetailRow(l10n.predictedIncome, details['predictedTotalIncome'], Colors.green),
-            _buildDetailRow(l10n.predictedExpenses, details['predictedTotalExpense'], Colors.red),
-            _buildDetailRow(l10n.currentIncomeLabel, details['currentIncome'], Colors.teal),
-            _buildDetailRow(l10n.currentExpensesLabel, details['currentExpense'], Colors.orange),
-            _buildDetailRow(l10n.avgPerWorkDay, details['avgDailyEarning'], Colors.blue),
-            _buildDetailRow(l10n.avgPerSpendDay, details['avgDailySpending'], Colors.purple),
-            _buildDetailRow(l10n.workDaysThisMonth, details['workDaysThisMonth'].toDouble(), Colors.indigo, isNumber: true),
-            _buildDetailRow(l10n.spendDaysThisMonth, details['spendDaysThisMonth'].toDouble(), Colors.pink, isNumber: true),
-            _buildDetailRow(l10n.daysRemaining, details['daysRemaining'].toDouble(), Colors.grey, isNumber: true),
+            _buildDetailRow(
+              l10n.predictedIncome,
+              details['predictedTotalIncome'],
+              Colors.green,
+            ),
+            _buildDetailRow(
+              l10n.predictedExpenses,
+              details['predictedTotalExpense'],
+              Colors.red,
+            ),
+            _buildDetailRow(
+              l10n.currentIncomeLabel,
+              details['currentIncome'],
+              Colors.teal,
+            ),
+            _buildDetailRow(
+              l10n.currentExpensesLabel,
+              details['currentExpense'],
+              Colors.orange,
+            ),
+            _buildDetailRow(
+              l10n.avgPerWorkDay,
+              details['avgDailyEarning'],
+              Colors.blue,
+            ),
+            _buildDetailRow(
+              l10n.avgPerSpendDay,
+              details['avgDailySpending'],
+              Colors.purple,
+            ),
+            _buildDetailRow(
+              l10n.workDaysThisMonth,
+              details['workDaysThisMonth'].toDouble(),
+              Colors.indigo,
+              isNumber: true,
+            ),
+            _buildDetailRow(
+              l10n.spendDaysThisMonth,
+              details['spendDaysThisMonth'].toDouble(),
+              Colors.pink,
+              isNumber: true,
+            ),
+            _buildDetailRow(
+              l10n.daysRemaining,
+              details['daysRemaining'].toDouble(),
+              Colors.grey,
+              isNumber: true,
+            ),
           ],
           const SizedBox(height: 24),
         ],
@@ -407,7 +445,7 @@ class _FinancialAssistantScreenState extends State<FinancialAssistantScreen> {
   Widget _buildExpensePredictionSheet(AppLocalizations l10n) {
     final result = _analyzer.calculateExpensePrediction();
     final details = result.details;
-    
+
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -442,20 +480,49 @@ class _FinancialAssistantScreenState extends State<FinancialAssistantScreen> {
           Text(
             l10n.expensePredictionDescription,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 14,
-              color: Colors.grey.shade600,
-            ),
+            style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
           ),
           if (details != null) ...[
             const SizedBox(height: 24),
-            _buildDetailRow(l10n.currentExpensesLabel, details['currentMonthExpense'], Colors.red),
-            _buildDetailRow(l10n.avgPerSpendDay, details['avgPerSpendDay'], Colors.orange),
-            _buildDetailRow(l10n.spendDaysThisMonth, details['spendDaysThisMonth'].toDouble(), Colors.purple, isNumber: true),
-            _buildDetailRow(l10n.totalSpendDays, details['totalSpendDays'].toDouble(), Colors.teal, isNumber: true),
-            _buildDetailRow(l10n.estimatedRemainingSpendDays, details['estimatedRemainingSpendDays'].toDouble(), Colors.blue, isNumber: true),
-            _buildDetailRow(l10n.projectedAdditional, details['projectedAdditional'], Colors.pink),
-            _buildDetailRow(l10n.daysRemaining, details['daysRemaining'].toDouble(), Colors.grey, isNumber: true),
+            _buildDetailRow(
+              l10n.currentExpensesLabel,
+              details['currentMonthExpense'],
+              Colors.red,
+            ),
+            _buildDetailRow(
+              l10n.avgPerSpendDay,
+              details['avgPerSpendDay'],
+              Colors.orange,
+            ),
+            _buildDetailRow(
+              l10n.spendDaysThisMonth,
+              details['spendDaysThisMonth'].toDouble(),
+              Colors.purple,
+              isNumber: true,
+            ),
+            _buildDetailRow(
+              l10n.totalSpendDays,
+              details['totalSpendDays'].toDouble(),
+              Colors.teal,
+              isNumber: true,
+            ),
+            _buildDetailRow(
+              l10n.estimatedRemainingSpendDays,
+              details['estimatedRemainingSpendDays'].toDouble(),
+              Colors.blue,
+              isNumber: true,
+            ),
+            _buildDetailRow(
+              l10n.projectedAdditional,
+              details['projectedAdditional'],
+              Colors.pink,
+            ),
+            _buildDetailRow(
+              l10n.daysRemaining,
+              details['daysRemaining'].toDouble(),
+              Colors.grey,
+              isNumber: true,
+            ),
           ],
           const SizedBox(height: 24),
         ],
@@ -466,7 +533,7 @@ class _FinancialAssistantScreenState extends State<FinancialAssistantScreen> {
   Widget _buildIncomePredictionSheet(AppLocalizations l10n) {
     final result = _analyzer.calculateIncomePrediction();
     final details = result.details;
-    
+
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -501,22 +568,60 @@ class _FinancialAssistantScreenState extends State<FinancialAssistantScreen> {
           Text(
             l10n.incomePredictionDescription,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 14,
-              color: Colors.grey.shade600,
-            ),
+            style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
           ),
           if (details != null) ...[
             const SizedBox(height: 24),
-            _buildDetailRow(l10n.currentIncomeLabel, details['currentMonthIncome'], Colors.green),
-            _buildDetailRow(l10n.avgPerWorkDay, details['avgPerWorkDay'], Colors.blue),
-            _buildDetailRow(l10n.averagePerShift, details['avgPerShift'], Colors.purple),
-            _buildDetailRow(l10n.workDaysThisMonth, details['workDaysThisMonth'].toDouble(), Colors.teal, isNumber: true),
-            _buildDetailRow(l10n.totalWorkDays, details['totalWorkDays'].toDouble(), Colors.indigo, isNumber: true),
-            _buildDetailRow(l10n.currentMonthShifts, details['currentMonthShifts'].toDouble(), Colors.orange, isNumber: true),
-            _buildDetailRow(l10n.estimatedRemainingWorkDays, details['estimatedRemainingWorkDays'].toDouble(), Colors.pink, isNumber: true),
-            _buildDetailRow(l10n.projectedAdditional, details['projectedAdditional'], Colors.cyan),
-            _buildDetailRow(l10n.daysRemaining, details['daysRemaining'].toDouble(), Colors.grey, isNumber: true),
+            _buildDetailRow(
+              l10n.currentIncomeLabel,
+              details['currentMonthIncome'],
+              Colors.green,
+            ),
+            _buildDetailRow(
+              l10n.avgPerWorkDay,
+              details['avgPerWorkDay'],
+              Colors.blue,
+            ),
+            _buildDetailRow(
+              l10n.averagePerShift,
+              details['avgPerShift'],
+              Colors.purple,
+            ),
+            _buildDetailRow(
+              l10n.workDaysThisMonth,
+              details['workDaysThisMonth'].toDouble(),
+              Colors.teal,
+              isNumber: true,
+            ),
+            _buildDetailRow(
+              l10n.totalWorkDays,
+              details['totalWorkDays'].toDouble(),
+              Colors.indigo,
+              isNumber: true,
+            ),
+            _buildDetailRow(
+              l10n.currentMonthShifts,
+              details['currentMonthShifts'].toDouble(),
+              Colors.orange,
+              isNumber: true,
+            ),
+            _buildDetailRow(
+              l10n.estimatedRemainingWorkDays,
+              details['estimatedRemainingWorkDays'].toDouble(),
+              Colors.pink,
+              isNumber: true,
+            ),
+            _buildDetailRow(
+              l10n.projectedAdditional,
+              details['projectedAdditional'],
+              Colors.cyan,
+            ),
+            _buildDetailRow(
+              l10n.daysRemaining,
+              details['daysRemaining'].toDouble(),
+              Colors.grey,
+              isNumber: true,
+            ),
           ],
           const SizedBox(height: 24),
         ],
@@ -526,7 +631,7 @@ class _FinancialAssistantScreenState extends State<FinancialAssistantScreen> {
 
   Widget _buildTrendAnalysisSheet(AppLocalizations l10n) {
     final result = _analyzer.analyzeTrend();
-    
+
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -556,7 +661,7 @@ class _FinancialAssistantScreenState extends State<FinancialAssistantScreen> {
             ),
           ),
           const SizedBox(height: 24),
-          
+
           // Income Trend
           _buildTrendRow(
             l10n.incomeTrend,
@@ -566,7 +671,7 @@ class _FinancialAssistantScreenState extends State<FinancialAssistantScreen> {
             l10n,
           ),
           const SizedBox(height: 16),
-          
+
           // Expense Trend
           _buildTrendRow(
             l10n.expenseTrend,
@@ -575,9 +680,9 @@ class _FinancialAssistantScreenState extends State<FinancialAssistantScreen> {
             Colors.red,
             l10n,
           ),
-          
+
           const SizedBox(height: 24),
-          
+
           // Summary
           Container(
             width: double.infinity,
@@ -607,18 +712,23 @@ class _FinancialAssistantScreenState extends State<FinancialAssistantScreen> {
       width: 80,
       height: 80,
       decoration: BoxDecoration(
-        color: Color.fromRGBO(color.red, color.green, color.blue, 0.1),
+        color: Color.fromRGBO(
+          (color.r * 255).round().clamp(0, 255),
+          (color.g * 255).round().clamp(0, 255),
+          (color.b * 255).round().clamp(0, 255),
+          0.1,
+        ),
         shape: BoxShape.circle,
       ),
-      child: Icon(
-        icon,
-        color: color,
-        size: 40,
-      ),
+      child: Icon(icon, color: color, size: 40),
     );
   }
 
-  Widget _buildResultValue(double value, bool isPositive, {String prefix = ''}) {
+  Widget _buildResultValue(
+    double value,
+    bool isPositive, {
+    String prefix = '',
+  }) {
     return Text(
       '$prefix\$${value.abs().toStringAsFixed(2)}',
       style: TextStyle(
@@ -629,7 +739,13 @@ class _FinancialAssistantScreenState extends State<FinancialAssistantScreen> {
     );
   }
 
-  Widget _buildDetailRow(String label, double value, Color color, {bool isNumber = false, bool isDecimal = false}) {
+  Widget _buildDetailRow(
+    String label,
+    double value,
+    Color color, {
+    bool isNumber = false,
+    bool isDecimal = false,
+  }) {
     String displayValue;
     if (isNumber) {
       displayValue = value.toInt().toString();
@@ -638,7 +754,7 @@ class _FinancialAssistantScreenState extends State<FinancialAssistantScreen> {
     } else {
       displayValue = '\$${value.toStringAsFixed(2)}';
     }
-    
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
@@ -647,16 +763,18 @@ class _FinancialAssistantScreenState extends State<FinancialAssistantScreen> {
           Expanded(
             child: Text(
               label,
-              style: TextStyle(
-                fontSize: 13,
-                color: Colors.grey.shade600,
-              ),
+              style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
             ),
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: Color.fromRGBO(color.red, color.green, color.blue, 0.1),
+              color: Color.fromRGBO(
+                (color.r * 255).round().clamp(0, 255),
+                (color.g * 255).round().clamp(0, 255),
+                (color.b * 255).round().clamp(0, 255),
+                0.1,
+              ),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
@@ -706,9 +824,21 @@ class _FinancialAssistantScreenState extends State<FinancialAssistantScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Color.fromRGBO(color.red, color.green, color.blue, 0.1),
+        color: Color.fromRGBO(
+          (color.r * 255).round().clamp(0, 255),
+          (color.g * 255).round().clamp(0, 255),
+          (color.b * 255).round().clamp(0, 255),
+          0.1,
+        ),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Color.fromRGBO(color.red, color.green, color.blue, 0.3)),
+        border: Border.all(
+          color: Color.fromRGBO(
+            (color.r * 255).round().clamp(0, 255),
+            (color.g * 255).round().clamp(0, 255),
+            (color.b * 255).round().clamp(0, 255),
+            0.3,
+          ),
+        ),
       ),
       child: Row(
         children: [
@@ -728,10 +858,7 @@ class _FinancialAssistantScreenState extends State<FinancialAssistantScreen> {
               children: [
                 Text(
                   label,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.grey.shade600,
-                  ),
+                  style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
                 ),
                 Text(
                   directionText,
@@ -757,25 +884,36 @@ class _FinancialAssistantScreenState extends State<FinancialAssistantScreen> {
     );
   }
 
-  String _getLocalizedTrendSummary(TrendAnalysisResult result, AppLocalizations l10n) {
+  String _getLocalizedTrendSummary(
+    TrendAnalysisResult result,
+    AppLocalizations l10n,
+  ) {
     final income = result.incomeDirection;
     final expense = result.expenseDirection;
 
-    if (income == TrendDirection.increasing && expense == TrendDirection.decreasing) {
+    if (income == TrendDirection.increasing &&
+        expense == TrendDirection.decreasing) {
       return l10n.trendSummaryBest;
-    } else if (income == TrendDirection.increasing && expense == TrendDirection.stable) {
+    } else if (income == TrendDirection.increasing &&
+        expense == TrendDirection.stable) {
       return l10n.trendSummaryGood;
-    } else if (income == TrendDirection.increasing && expense == TrendDirection.increasing) {
+    } else if (income == TrendDirection.increasing &&
+        expense == TrendDirection.increasing) {
       return l10n.trendSummaryBothUp;
-    } else if (income == TrendDirection.stable && expense == TrendDirection.decreasing) {
+    } else if (income == TrendDirection.stable &&
+        expense == TrendDirection.decreasing) {
       return l10n.trendSummaryExpenseDown;
-    } else if (income == TrendDirection.stable && expense == TrendDirection.stable) {
+    } else if (income == TrendDirection.stable &&
+        expense == TrendDirection.stable) {
       return l10n.trendSummaryStable;
-    } else if (income == TrendDirection.stable && expense == TrendDirection.increasing) {
+    } else if (income == TrendDirection.stable &&
+        expense == TrendDirection.increasing) {
       return l10n.trendSummaryExpenseUp;
-    } else if (income == TrendDirection.decreasing && expense == TrendDirection.decreasing) {
+    } else if (income == TrendDirection.decreasing &&
+        expense == TrendDirection.decreasing) {
       return l10n.trendSummaryBothDown;
-    } else if (income == TrendDirection.decreasing && expense == TrendDirection.stable) {
+    } else if (income == TrendDirection.decreasing &&
+        expense == TrendDirection.stable) {
       return l10n.trendSummaryIncomeDown;
     } else {
       return l10n.trendSummaryWorst;

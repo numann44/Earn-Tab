@@ -5,18 +5,14 @@ import '../../models/user.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Dialog widget for adding or editing a job.
-/// 
+///
 /// Provides fields for job title and hourly rate.
 /// Limits users to a maximum of 5 jobs.
 class JobDialog extends StatefulWidget {
   final Job? job;
   final String? companyName;
 
-  const JobDialog({
-    super.key,
-    this.job,
-    this.companyName,
-  });
+  const JobDialog({super.key, this.job, this.companyName});
 
   @override
   State<JobDialog> createState() => _JobDialogState();
@@ -46,17 +42,19 @@ class _JobDialogState extends State<JobDialog> {
   Future<void> _handleSubmit() async {
     final title = _titleController.text.trim();
     final hourlyRate = double.tryParse(_hourlyRateController.text);
-    
+
     if (title.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.pleaseEnterJobTitle)),
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.pleaseEnterJobTitle),
+        ),
       );
       return;
     }
-    
+
     final authProvider = context.read<AuthProvider>();
     final userProfile = authProvider.userProfile;
-    
+
     // Check job limit for new jobs
     if (widget.job == null && (userProfile?.jobs.length ?? 0) >= 5) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -67,9 +65,9 @@ class _JobDialogState extends State<JobDialog> {
       );
       return;
     }
-    
+
     setState(() => _isSubmitting = true);
-    
+
     try {
       if (widget.job == null) {
         // Add new job
@@ -89,14 +87,18 @@ class _JobDialogState extends State<JobDialog> {
         );
         await authProvider.updateJob(widget.job!.id, updatedJob);
       }
-      
-      if (context.mounted) {
+
+      if (mounted) {
         Navigator.pop(context);
       }
     } catch (e) {
-      if (context.mounted) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${AppLocalizations.of(context)!.uploadError}: ${e.toString()}')),
+          SnackBar(
+            content: Text(
+              '${AppLocalizations.of(context)!.uploadError}: ${e.toString()}',
+            ),
+          ),
         );
       }
     } finally {
@@ -109,11 +111,11 @@ class _JobDialogState extends State<JobDialog> {
   @override
   Widget build(BuildContext context) {
     final isEditing = widget.job != null;
-    
+
     return AlertDialog(
       title: Text(
-        isEditing 
-            ? AppLocalizations.of(context)!.editJob 
+        isEditing
+            ? AppLocalizations.of(context)!.editJob
             : AppLocalizations.of(context)!.addNewJob,
       ),
       content: Column(
@@ -166,9 +168,6 @@ class _JobDialogState extends State<JobDialog> {
 void showJobDialog(BuildContext context, {Job? job, String? companyName}) {
   showDialog(
     context: context,
-    builder: (context) => JobDialog(
-      job: job,
-      companyName: companyName,
-    ),
+    builder: (context) => JobDialog(job: job, companyName: companyName),
   );
 }

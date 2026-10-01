@@ -82,11 +82,11 @@
   "@stopShift": {
     "description": "Stop shift button text"
   },
-  "startToShift": "Start to Shift",
+  "startToShift": "Start Shift",
   "@startToShift": {
     "description": "Start shift button text"
   },
-  "manualShiftAdding": "Manual Shift Adding",
+  "manualShiftAdding": "Add Shift Manually",
   "@manualShiftAdding": {
     "description": "Manual shift adding button text"
   },
@@ -811,6 +811,12 @@
   "maxJobsAllowed": "Maximum 5 jobs allowed",
   "@maxJobsAllowed": {"description": "Max jobs tooltip"},
 
+  "selectJobOptional": "Job (optional)",
+  "@selectJobOptional": {"description": "Label for the job picker dropdown on shift dialogs"},
+
+  "customRate": "Custom rate",
+  "@customRate": {"description": "Job picker dropdown option for a manually entered hourly rate"},
+
   "jobsSuffix": "jobs",
   "@jobsSuffix": {"description": "Jobs suffix for count"},
 
@@ -1134,7 +1140,7 @@
   "financialAssistant": "Financial Assistant",
   "@financialAssistant": {"description": "Financial assistant title"},
 
-  "financialAssistantSubtitle": "Get data-driven insights from your financial history",
+  "financialAssistantSubtitle": "Get AI-powered insights about your finances",
   "@financialAssistantSubtitle": {"description": "Financial assistant subtitle"},
 
   "financialAssistantDescription": "Tap on a question below to get personalized insights based on your shift and expense data.",
@@ -1314,7 +1320,7 @@
   "featureFinancialAssistant": "Financial Assistant",
   "@featureFinancialAssistant": {"description": "Financial assistant feature title"},
 
-  "featureFinancialAssistantDesc": "Data-driven forecasts & analysis",
+  "featureFinancialAssistantDesc": "AI-powered predictions & analysis",
   "@featureFinancialAssistantDesc": {"description": "Financial assistant feature description"},
 
   "featureCurrencyConverter": "Currency Converter",

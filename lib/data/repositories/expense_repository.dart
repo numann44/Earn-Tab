@@ -6,10 +6,7 @@ import 'base_repository.dart';
 
 /// Gider verilerini yöneten repository
 class ExpenseRepository extends BaseRepository {
-  ExpenseRepository({
-    super.firestore,
-    super.auth,
-  });
+  ExpenseRepository({super.firestore, super.auth});
 
   /// Expenses collection referansı
   CollectionReference get _collection =>
@@ -17,10 +14,9 @@ class ExpenseRepository extends BaseRepository {
 
   /// Tüm giderleri stream olarak getir
   Stream<List<Expense>> getExpensesStream() {
-    return _collection
-        .orderBy('date', descending: true)
-        .snapshots()
-        .map((snapshot) {
+    return _collection.orderBy('date', descending: true).snapshots().map((
+      snapshot,
+    ) {
       return snapshot.docs.map((doc) {
         final data = doc.data() as Map<String, dynamic>;
         data['id'] = doc.id;
@@ -32,7 +28,9 @@ class ExpenseRepository extends BaseRepository {
   /// Tüm giderleri bir kere getir
   Future<Result<List<Expense>>> getExpenses() async {
     return safeCall(() async {
-      final snapshot = await _collection.orderBy('date', descending: true).get();
+      final snapshot = await _collection
+          .orderBy('date', descending: true)
+          .get();
       return snapshot.docs.map((doc) {
         final data = doc.data() as Map<String, dynamic>;
         data['id'] = doc.id;
@@ -135,7 +133,7 @@ class ExpenseRepository extends BaseRepository {
   Future<Result<double>> getTotalExpenses() async {
     final expensesResult = await getExpenses();
     return expensesResult.map((expenses) {
-      return expenses.fold(0.0, (sum, expense) => sum + expense.amount);
+      return expenses.fold(0.0, (total, expense) => total + expense.amount);
     });
   }
 

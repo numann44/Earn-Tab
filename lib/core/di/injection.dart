@@ -8,17 +8,19 @@ import '../../services/notification/notification_manager.dart';
 final getIt = GetIt.instance;
 
 /// Dependency Injection kurulumu
-/// 
+///
 /// Bu fonksiyon uygulama başlangıcında çağrılmalıdır.
 Future<void> setupDependencies() async {
   // ===== External Dependencies =====
-  
+
   // Firebase instances (singleton)
   getIt.registerLazySingleton<FirebaseAuth>(() => FirebaseAuth.instance);
-  getIt.registerLazySingleton<FirebaseFirestore>(() => FirebaseFirestore.instance);
+  getIt.registerLazySingleton<FirebaseFirestore>(
+    () => FirebaseFirestore.instance,
+  );
 
   // ===== Repositories =====
-  
+
   // Shift Repository
   getIt.registerLazySingleton<ShiftRepository>(
     () => ShiftRepository(
@@ -68,11 +70,9 @@ Future<void> setupDependencies() async {
   );
 
   // ===== Services =====
-  
+
   // Notification Manager (singleton)
-  getIt.registerLazySingleton<NotificationManager>(
-    () => NotificationManager(),
-  );
+  getIt.registerLazySingleton<NotificationManager>(() => NotificationManager());
 }
 
 /// Repository ve servisleri sıfırla (kullanıcı çıkışında)
@@ -87,13 +87,16 @@ class DI {
 
   static FirebaseAuth get auth => getIt<FirebaseAuth>();
   static FirebaseFirestore get firestore => getIt<FirebaseFirestore>();
-  
+
   static ShiftRepository get shiftRepository => getIt<ShiftRepository>();
   static ExpenseRepository get expenseRepository => getIt<ExpenseRepository>();
   static GoalRepository get goalRepository => getIt<GoalRepository>();
-  static ExpenseLimitRepository get expenseLimitRepository => getIt<ExpenseLimitRepository>();
+  static ExpenseLimitRepository get expenseLimitRepository =>
+      getIt<ExpenseLimitRepository>();
   static UserRepository get userRepository => getIt<UserRepository>();
-  static EarningsStatsRepository get earningsStatsRepository => getIt<EarningsStatsRepository>();
-  
-  static NotificationManager get notificationManager => getIt<NotificationManager>();
+  static EarningsStatsRepository get earningsStatsRepository =>
+      getIt<EarningsStatsRepository>();
+
+  static NotificationManager get notificationManager =>
+      getIt<NotificationManager>();
 }

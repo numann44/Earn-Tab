@@ -42,7 +42,7 @@ class DefaultFirebaseOptions {
 
   // TODO: Replace these with your actual Firebase project configuration
   // You need to create a Firebase project and get these values
-  // 
+  //
   // 1. Go to Firebase Console (https://console.firebase.google.com/)
   // 2. Select your project (earntab-c479c)
   // 3. Click on the gear icon next to "Project Overview" and select "Project settings"
@@ -71,20 +71,20 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyCMTNoJxTTkw0Pru3a7p6werMLmeKIxFyQ',
-    appId: '1:661414930340:ios:ca59478c2e55814089c331',
+    appId: '1:661414930340:ios:c9093835eda8ed5c89c331',
     messagingSenderId: '661414930340',
     projectId: 'earntab-c479c',
     storageBucket: 'earntab-c479c.firebasestorage.app',
-    iosBundleId: 'com.example.earnTab',
+    iosBundleId: 'com.firstapp.earntab',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
     apiKey: 'AIzaSyCMTNoJxTTkw0Pru3a7p6werMLmeKIxFyQ',
-    appId: '1:661414930340:ios:ca59478c2e55814089c331',
+    appId: '1:661414930340:ios:c9093835eda8ed5c89c331',
     messagingSenderId: '661414930340',
     projectId: 'earntab-c479c',
     storageBucket: 'earntab-c479c.firebasestorage.app',
-    iosBundleId: 'com.example.earnTab',
+    iosBundleId: 'com.firstapp.earntab',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
@@ -96,5 +96,4 @@ class DefaultFirebaseOptions {
     storageBucket: 'earntab-c479c.firebasestorage.app',
     measurementId: 'G-X4J4L2L5M7',
   );
-
 }

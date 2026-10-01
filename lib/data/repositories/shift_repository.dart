@@ -6,10 +6,7 @@ import 'base_repository.dart';
 
 /// Vardiya verilerini yöneten repository
 class ShiftRepository extends BaseRepository {
-  ShiftRepository({
-    super.firestore,
-    super.auth,
-  });
+  ShiftRepository({super.firestore, super.auth});
 
   /// Shifts collection referansı
   CollectionReference get _collection =>
@@ -17,10 +14,9 @@ class ShiftRepository extends BaseRepository {
 
   /// Tüm vardiyaları stream olarak getir
   Stream<List<Shift>> getShiftsStream() {
-    return _collection
-        .orderBy('date', descending: true)
-        .snapshots()
-        .map((snapshot) {
+    return _collection.orderBy('date', descending: true).snapshots().map((
+      snapshot,
+    ) {
       return snapshot.docs.map((doc) {
         final data = doc.data() as Map<String, dynamic>;
         data['id'] = doc.id;
@@ -32,7 +28,9 @@ class ShiftRepository extends BaseRepository {
   /// Tüm vardiyaları bir kere getir
   Future<Result<List<Shift>>> getShifts() async {
     return safeCall(() async {
-      final snapshot = await _collection.orderBy('date', descending: true).get();
+      final snapshot = await _collection
+          .orderBy('date', descending: true)
+          .get();
       return snapshot.docs.map((doc) {
         final data = doc.data() as Map<String, dynamic>;
         data['id'] = doc.id;
@@ -67,6 +65,8 @@ class ShiftRepository extends BaseRepository {
     required DateTime date,
     required String startTime,
     required String endTime,
+    String? jobId,
+    String? jobTitle,
   }) async {
     return safeCall(() async {
       final plannedShift = Shift(
@@ -78,6 +78,8 @@ class ShiftRepository extends BaseRepository {
         plannedStartTime: startTime,
         plannedEndTime: endTime,
         notes: 'Planned shift - details to be filled later',
+        jobId: jobId,
+        jobTitle: jobTitle,
       );
 
       final docRef = await _collection.add(plannedShift.toJson());
@@ -91,6 +93,8 @@ class ShiftRepository extends BaseRepository {
         plannedStartTime: plannedShift.plannedStartTime,
         plannedEndTime: plannedShift.plannedEndTime,
         notes: plannedShift.notes,
+        jobId: plannedShift.jobId,
+        jobTitle: plannedShift.jobTitle,
       );
     });
   }
@@ -160,7 +164,7 @@ class ShiftRepository extends BaseRepository {
   Future<Result<double>> getTotalEarnings() async {
     final shiftsResult = await getShifts();
     return shiftsResult.map((shifts) {
-      return shifts.fold(0.0, (sum, shift) => sum + shift.totalEarnings);
+      return shifts.fold(0.0, (total, shift) => total + shift.totalEarnings);
     });
   }
 
@@ -168,7 +172,7 @@ class ShiftRepository extends BaseRepository {
   Future<Result<double>> getTotalWorkingHours() async {
     final shiftsResult = await getShifts();
     return shiftsResult.map((shifts) {
-      return shifts.fold(0.0, (sum, shift) => sum + shift.workingHours);
+      return shifts.fold(0.0, (total, shift) => total + shift.workingHours);
     });
   }
 }

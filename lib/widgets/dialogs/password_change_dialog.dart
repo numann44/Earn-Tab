@@ -4,7 +4,7 @@ import '../../providers/auth_provider.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Dialog widget for changing user password.
-/// 
+///
 /// Requires current password verification and confirmation of new password.
 class PasswordChangeDialog extends StatefulWidget {
   const PasswordChangeDialog({super.key});
@@ -31,7 +31,7 @@ class _PasswordChangeDialogState extends State<PasswordChangeDialog> {
     final currentPassword = _currentPasswordController.text;
     final newPassword = _newPasswordController.text;
     final confirmPassword = _confirmPasswordController.text;
-    
+
     if (currentPassword.isEmpty || newPassword.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -41,7 +41,7 @@ class _PasswordChangeDialogState extends State<PasswordChangeDialog> {
       );
       return;
     }
-    
+
     if (newPassword != confirmPassword) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -51,7 +51,7 @@ class _PasswordChangeDialogState extends State<PasswordChangeDialog> {
       );
       return;
     }
-    
+
     if (newPassword.length < 6) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -65,15 +65,18 @@ class _PasswordChangeDialogState extends State<PasswordChangeDialog> {
     setState(() => _isLoading = true);
 
     final authProvider = context.read<AuthProvider>();
-    final success = await authProvider.updatePassword(currentPassword, newPassword);
-    
-    if (!context.mounted) return;
-    
+    final success = await authProvider.updatePassword(
+      currentPassword,
+      newPassword,
+    );
+
+    if (!mounted) return;
+
     setState(() => _isLoading = false);
     Navigator.pop(context);
-    
+
     if (success) {
-      if (context.mounted) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(AppLocalizations.of(context)!.passwordUpdated),
@@ -81,10 +84,12 @@ class _PasswordChangeDialogState extends State<PasswordChangeDialog> {
         );
       }
     } else {
-      if (context.mounted) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(authProvider.error ?? AppLocalizations.of(context)!.updateFailed),
+            content: Text(
+              authProvider.error ?? AppLocalizations.of(context)!.updateFailed,
+            ),
             backgroundColor: Colors.red,
           ),
         );

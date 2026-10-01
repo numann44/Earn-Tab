@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
 import '../../l10n/app_localizations.dart';
+import '../../models/user.dart';
+import '../../providers/auth_provider.dart';
+import 'job_picker_dropdown.dart';
 
 class AddPlannedShiftDialog extends StatefulWidget {
-  final void Function(DateTime, String, String) onSave;
+  final void Function(DateTime, String, String, String?, String?) onSave;
 
   const AddPlannedShiftDialog({super.key, required this.onSave});
 
@@ -15,6 +20,7 @@ class _AddPlannedShiftDialogState extends State<AddPlannedShiftDialog> {
   TimeOfDay _selectedStartTime = const TimeOfDay(hour: 9, minute: 0);
   TimeOfDay _selectedEndTime = const TimeOfDay(hour: 17, minute: 0);
   bool _isSubmitting = false;
+  String? _selectedJobId;
 
   bool get isFormValid => true;
 
@@ -35,24 +41,28 @@ class _AddPlannedShiftDialogState extends State<AddPlannedShiftDialog> {
         );
       },
     );
-    
+
     if (picked != null) {
       setState(() {
         if (isStartTime) {
           _selectedStartTime = picked;
           // Auto-adjust end time if start time is after end time
-          if (_selectedStartTime.hour > _selectedEndTime.hour || 
-              (_selectedStartTime.hour == _selectedEndTime.hour && _selectedStartTime.minute >= _selectedEndTime.minute)) {
+          if (_selectedStartTime.hour > _selectedEndTime.hour ||
+              (_selectedStartTime.hour == _selectedEndTime.hour &&
+                  _selectedStartTime.minute >= _selectedEndTime.minute)) {
             // Set end time to 1 hour after start time
             int newEndHour = _selectedStartTime.hour + 1;
             int newEndMinute = _selectedStartTime.minute;
-            
+
             if (newEndHour >= 24) {
               newEndHour = 23;
               newEndMinute = 59;
             }
-            
-            _selectedEndTime = TimeOfDay(hour: newEndHour, minute: newEndMinute);
+
+            _selectedEndTime = TimeOfDay(
+              hour: newEndHour,
+              minute: newEndMinute,
+            );
           }
         } else {
           _selectedEndTime = picked;
@@ -64,8 +74,12 @@ class _AddPlannedShiftDialogState extends State<AddPlannedShiftDialog> {
   Color _getStatusColor() {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final shiftDate = DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day);
-    
+    final shiftDate = DateTime(
+      _selectedDate.year,
+      _selectedDate.month,
+      _selectedDate.day,
+    );
+
     if (shiftDate.isAfter(today)) {
       return Colors.green; // Future
     } else if (shiftDate.isAtSameMomentAs(today)) {
@@ -78,8 +92,12 @@ class _AddPlannedShiftDialogState extends State<AddPlannedShiftDialog> {
   String _getStatusText() {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final shiftDate = DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day);
-    
+    final shiftDate = DateTime(
+      _selectedDate.year,
+      _selectedDate.month,
+      _selectedDate.day,
+    );
+
     if (shiftDate.isAfter(today)) {
       return AppLocalizations.of(context)!.future;
     } else if (shiftDate.isAtSameMomentAs(today)) {
@@ -91,15 +109,15 @@ class _AddPlannedShiftDialogState extends State<AddPlannedShiftDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final jobs = context.watch<AuthProvider>().userProfile?.jobs ?? [];
+
     return GestureDetector(
       onTap: () {
         FocusManager.instance.primaryFocus?.unfocus();
       },
       behavior: HitTestBehavior.opaque,
       child: Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
@@ -107,10 +125,7 @@ class _AddPlannedShiftDialogState extends State<AddPlannedShiftDialog> {
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
-                Color(0xFFE8F5E8),
-                Color(0xFFC8E6C9),
-              ],
+              colors: [Color(0xFFE8F5E8), Color(0xFFC8E6C9)],
             ),
           ),
           child: SingleChildScrollView(
@@ -146,7 +161,7 @@ class _AddPlannedShiftDialogState extends State<AddPlannedShiftDialog> {
                 GestureDetector(
                   onTap: () async {
                     FocusManager.instance.primaryFocus?.unfocus();
-                    
+
                     final date = await showDatePicker(
                       context: context,
                       initialDate: _selectedDate,
@@ -161,7 +176,10 @@ class _AddPlannedShiftDialogState extends State<AddPlannedShiftDialog> {
                   },
                   child: Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(8),
@@ -169,7 +187,11 @@ class _AddPlannedShiftDialogState extends State<AddPlannedShiftDialog> {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.calendar_today, size: 20, color: Colors.grey),
+                        const Icon(
+                          Icons.calendar_today,
+                          size: 20,
+                          color: Colors.grey,
+                        ),
                         const SizedBox(width: 8),
                         Text(
                           '${_selectedDate.day}/${_selectedDate.month}/${_selectedDate.year}',
@@ -177,7 +199,10 @@ class _AddPlannedShiftDialogState extends State<AddPlannedShiftDialog> {
                         ),
                         const Spacer(),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: _getStatusColor(),
                             borderRadius: BorderRadius.circular(12),
@@ -196,6 +221,15 @@ class _AddPlannedShiftDialogState extends State<AddPlannedShiftDialog> {
                   ),
                 ),
                 const SizedBox(height: 16),
+                JobPickerDropdown(
+                  jobs: jobs,
+                  selectedJobId: _selectedJobId,
+                  onChanged: (job) {
+                    setState(() {
+                      _selectedJobId = job?.id;
+                    });
+                  },
+                ),
                 Text(
                   AppLocalizations.of(context)!.estimatedTimeRange,
                   style: const TextStyle(
@@ -210,13 +244,19 @@ class _AddPlannedShiftDialogState extends State<AddPlannedShiftDialog> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(AppLocalizations.of(context)!.startTime, style: const TextStyle(fontSize: 14)),
+                          Text(
+                            AppLocalizations.of(context)!.startTime,
+                            style: const TextStyle(fontSize: 14),
+                          ),
                           const SizedBox(height: 4),
                           GestureDetector(
                             onTap: () => _selectTime(context, true),
                             child: Container(
                               width: double.infinity,
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 12,
+                              ),
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(8),
@@ -224,7 +264,11 @@ class _AddPlannedShiftDialogState extends State<AddPlannedShiftDialog> {
                               ),
                               child: Row(
                                 children: [
-                                  const Icon(Icons.access_time, size: 20, color: Colors.grey),
+                                  const Icon(
+                                    Icons.access_time,
+                                    size: 20,
+                                    color: Colors.grey,
+                                  ),
                                   const SizedBox(width: 8),
                                   Text(
                                     _formatTimeOfDay(_selectedStartTime),
@@ -242,13 +286,19 @@ class _AddPlannedShiftDialogState extends State<AddPlannedShiftDialog> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(AppLocalizations.of(context)!.endTime, style: const TextStyle(fontSize: 14)),
+                          Text(
+                            AppLocalizations.of(context)!.endTime,
+                            style: const TextStyle(fontSize: 14),
+                          ),
                           const SizedBox(height: 4),
                           GestureDetector(
                             onTap: () => _selectTime(context, false),
                             child: Container(
                               width: double.infinity,
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 12,
+                              ),
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(8),
@@ -256,7 +306,11 @@ class _AddPlannedShiftDialogState extends State<AddPlannedShiftDialog> {
                               ),
                               child: Row(
                                 children: [
-                                  const Icon(Icons.access_time, size: 20, color: Colors.grey),
+                                  const Icon(
+                                    Icons.access_time,
+                                    size: 20,
+                                    color: Colors.grey,
+                                  ),
                                   const SizedBox(width: 8),
                                   Text(
                                     _formatTimeOfDay(_selectedEndTime),
@@ -312,24 +366,41 @@ class _AddPlannedShiftDialogState extends State<AddPlannedShiftDialog> {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: (_isSubmitting || !isFormValid) ? null : () async {
-                      setState(() {
-                        _isSubmitting = true;
-                      });
-                      
-                      try {
-                        FocusManager.instance.primaryFocus?.unfocus();
-                        Navigator.of(context).pop();
-                        widget.onSave(_selectedDate, _formatTimeOfDay(_selectedStartTime), _formatTimeOfDay(_selectedEndTime));
-                      } catch (e) {
-                        debugPrint('Error adding planned shift: $e');
-                        if (mounted) {
-                          setState(() {
-                            _isSubmitting = false;
-                          });
-                        }
-                      }
-                    },
+                    onPressed: (_isSubmitting || !isFormValid)
+                        ? null
+                        : () async {
+                            setState(() {
+                              _isSubmitting = true;
+                            });
+
+                            try {
+                              FocusManager.instance.primaryFocus?.unfocus();
+                              Job? selectedJob;
+                              if (_selectedJobId != null) {
+                                for (final job in jobs) {
+                                  if (job.id == _selectedJobId) {
+                                    selectedJob = job;
+                                    break;
+                                  }
+                                }
+                              }
+                              Navigator.of(context).pop();
+                              widget.onSave(
+                                _selectedDate,
+                                _formatTimeOfDay(_selectedStartTime),
+                                _formatTimeOfDay(_selectedEndTime),
+                                selectedJob?.id,
+                                selectedJob?.position,
+                              );
+                            } catch (e) {
+                              debugPrint('Error adding planned shift: $e');
+                              if (mounted) {
+                                setState(() {
+                                  _isSubmitting = false;
+                                });
+                              }
+                            }
+                          },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.green,
                       foregroundColor: Colors.white,
@@ -340,19 +411,24 @@ class _AddPlannedShiftDialogState extends State<AddPlannedShiftDialog> {
                         borderRadius: BorderRadius.circular(8),
                       ),
                     ),
-                    child: _isSubmitting 
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    child: _isSubmitting
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                Colors.white,
+                              ),
+                            ),
+                          )
+                        : Text(
+                            AppLocalizations.of(context)!.addPlannedShift,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
-                        )
-                      : Text(
-                          AppLocalizations.of(context)!.addPlannedShift,
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                        ),
                   ),
                 ),
               ],

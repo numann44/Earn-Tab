@@ -3,7 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'dart:async';
 
 class EmailVerificationService {
-  static final EmailVerificationService _instance = EmailVerificationService._internal();
+  static final EmailVerificationService _instance =
+      EmailVerificationService._internal();
   factory EmailVerificationService() => _instance;
   EmailVerificationService._internal();
 
@@ -23,9 +24,11 @@ class EmailVerificationService {
     final user = FirebaseAuth.instance.currentUser;
     if (user != null && !user.emailVerified) {
       _verificationTimer?.cancel();
-      _verificationTimer = Timer.periodic(const Duration(seconds: 10), (timer) async {
+      _verificationTimer = Timer.periodic(const Duration(seconds: 10), (
+        timer,
+      ) async {
         await _checkEmailVerification();
-        
+
         // Stop monitoring if email is verified
         final currentUser = FirebaseAuth.instance.currentUser;
         if (currentUser?.emailVerified == true) {

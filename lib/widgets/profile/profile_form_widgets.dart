@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// Reusable styled form field for profile screens.
-/// 
+///
 /// Includes icon, label, optional validation, and edit mode styling.
 class ProfileFormField extends StatelessWidget {
   final TextEditingController controller;
@@ -59,7 +59,10 @@ class ProfileFormField extends StatelessWidget {
             color: enabled ? Colors.blue[600] : Colors.grey[400],
           ),
           border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 16,
+          ),
         ),
       ),
     );
@@ -67,7 +70,7 @@ class ProfileFormField extends StatelessWidget {
 }
 
 /// Reusable styled dropdown field for profile screens.
-/// 
+///
 /// Includes icon, label, and edit mode styling.
 class ProfileDropdownField extends StatelessWidget {
   final String? value;
@@ -107,13 +110,10 @@ class ProfileDropdownField extends StatelessWidget {
             : null,
       ),
       child: DropdownButtonFormField<String>(
-        initialValue: value,
+        initialValue: (value != null && items.contains(value)) ? value : null,
         onChanged: enabled ? onChanged : null,
         items: items.map((String item) {
-          return DropdownMenuItem<String>(
-            value: item,
-            child: Text(item),
-          );
+          return DropdownMenuItem<String>(value: item, child: Text(item));
         }).toList(),
         style: TextStyle(
           color: enabled ? Colors.black : Colors.grey[600],
@@ -129,7 +129,10 @@ class ProfileDropdownField extends StatelessWidget {
             color: enabled ? Colors.blue[600] : Colors.grey[400],
           ),
           border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 16,
+          ),
         ),
         dropdownColor: Colors.white,
         isExpanded: true,

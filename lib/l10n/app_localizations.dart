@@ -209,13 +209,13 @@ abstract class AppLocalizations {
   /// Start shift button text
   ///
   /// In en, this message translates to:
-  /// **'Start to Shift'**
+  /// **'Start Shift'**
   String get startToShift;
 
   /// Manual shift adding button text
   ///
   /// In en, this message translates to:
-  /// **'Manual Shift Adding'**
+  /// **'Add Shift Manually'**
   String get manualShiftAdding;
 
   /// Earning goal title
@@ -1082,6 +1082,18 @@ abstract class AppLocalizations {
   /// **'Maximum 5 jobs allowed'**
   String get maxJobsAllowed;
 
+  /// Label for the job picker dropdown on shift dialogs
+  ///
+  /// In en, this message translates to:
+  /// **'Job (optional)'**
+  String get selectJobOptional;
+
+  /// Job picker dropdown option for a manually entered hourly rate
+  ///
+  /// In en, this message translates to:
+  /// **'Custom rate'**
+  String get customRate;
+
   /// Jobs suffix for count
   ///
   /// In en, this message translates to:
@@ -1613,7 +1625,7 @@ abstract class AppLocalizations {
   /// Financial assistant subtitle
   ///
   /// In en, this message translates to:
-  /// **'Get data-driven insights from your financial history'**
+  /// **'Get AI-powered insights about your finances'**
   String get financialAssistantSubtitle;
 
   /// Financial assistant description
@@ -1973,7 +1985,7 @@ abstract class AppLocalizations {
   /// Financial assistant feature description
   ///
   /// In en, this message translates to:
-  /// **'Data-driven forecasts & analysis'**
+  /// **'AI-powered predictions & analysis'**
   String get featureFinancialAssistantDesc;
 
   /// Currency converter feature title

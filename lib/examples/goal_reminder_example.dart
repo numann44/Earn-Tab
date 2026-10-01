@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import '../services/goal_notification_service.dart';
 import '../models/earning_goal.dart';
 import '../models/shift.dart';
@@ -10,7 +11,7 @@ class GoalReminderExample {
   /// Initialize the reminder system
   Future<void> initializeReminderSystem() async {
     await _goalService.initialize();
-    print('Goal reminder system initialized');
+    debugPrint('Goal reminder system initialized');
   }
 
   /// Example: Send immediate goal reminder (test)
@@ -44,7 +45,7 @@ class GoalReminderExample {
     // The checkGoalProgressReminder method handles reminder logic now
     // await _goalService.sendTestReminder();
 
-    print('Goal progress check complete');
+    debugPrint('Goal progress check complete');
   }
 
   /// Example: How to integrate with your existing providers
@@ -72,7 +73,7 @@ class GoalReminderExample {
     await _goalService.initialize();
     // Note: sendTestReminder was removed - use checkGoalProgressReminder instead
     // await _goalService.sendTestReminder();
-    print('Reminder service initialized');
+    debugPrint('Reminder service initialized');
   }
 }
 
@@ -86,7 +87,7 @@ class AppUsageExample {
     await goalService.initialize();
 
     // The service will send progress reminders periodically (every 2 days at ~9 AM)
-    print('App initialized with goal progress reminders');
+    debugPrint('App initialized with goal progress reminders');
   }
 
   /// How to manually trigger saving progress and show a test reminder

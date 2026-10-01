@@ -103,10 +103,13 @@ class GradientCard extends StatelessWidget {
           colors: colors ?? AppColors.primaryGradient,
         ),
         borderRadius: BorderRadius.circular(borderRadius ?? AppSizes.radiusL),
-        boxShadow: boxShadow ??
+        boxShadow:
+            boxShadow ??
             [
               BoxShadow(
-                color: (colors?.first ?? AppColors.primary).withOpacity(0.3),
+                color: (colors?.first ?? AppColors.primary).withValues(
+                  alpha: 0.3,
+                ),
                 spreadRadius: 1,
                 blurRadius: 8,
                 offset: const Offset(0, 4),
@@ -117,10 +120,7 @@ class GradientCard extends StatelessWidget {
     );
 
     if (onTap != null) {
-      return GestureDetector(
-        onTap: onTap,
-        child: cardWidget,
-      );
+      return GestureDetector(onTap: onTap, child: cardWidget);
     }
 
     return cardWidget;

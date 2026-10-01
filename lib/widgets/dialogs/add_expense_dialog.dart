@@ -29,16 +29,14 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    
+
     return GestureDetector(
       onTap: () {
         FocusManager.instance.primaryFocus?.unfocus();
       },
       behavior: HitTestBehavior.opaque,
       child: Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         child: Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
@@ -46,10 +44,7 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
-                Color(0xFFFEF3E2),
-                Color(0xFFFFE4C4),
-              ],
+              colors: [Color(0xFFFEF3E2), Color(0xFFFFE4C4)],
             ),
           ),
           child: Column(
@@ -121,12 +116,15 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
                 child: TextField(
                   controller: _titleController,
                   decoration: InputDecoration(
-                    hintText: l10n.localeName.startsWith('tr') 
-                        ? 'Harcama adı...' 
+                    hintText: l10n.localeName.startsWith('tr')
+                        ? 'Harcama adı...'
                         : 'Expense name...',
                     hintStyle: TextStyle(color: Colors.grey[400]),
                     border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
                   ),
                 ),
               ),
@@ -157,13 +155,21 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
                 ),
                 child: TextField(
                   controller: _amountController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   decoration: InputDecoration(
                     hintText: '\$0.00',
                     hintStyle: TextStyle(color: Colors.grey[400]),
-                    prefixIcon: Icon(Icons.attach_money, color: Colors.grey[500]),
+                    prefixIcon: Icon(
+                      Icons.attach_money,
+                      color: Colors.grey[500],
+                    ),
                     border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
                   ),
                 ),
               ),
@@ -192,7 +198,9 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
                               context: context,
                               initialDate: _selectedDate,
                               firstDate: DateTime(2020),
-                              lastDate: DateTime.now().add(const Duration(days: 365)),
+                              lastDate: DateTime.now().add(
+                                const Duration(days: 365),
+                              ),
                               builder: (context, child) {
                                 return Theme(
                                   data: Theme.of(context).copyWith(
@@ -211,15 +219,24 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
                             }
                           },
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 14,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: const Color(0xFFE5E7EB)),
+                              border: Border.all(
+                                color: const Color(0xFFE5E7EB),
+                              ),
                             ),
                             child: Row(
                               children: [
-                                Icon(Icons.calendar_today, size: 18, color: Colors.grey[600]),
+                                Icon(
+                                  Icons.calendar_today,
+                                  size: 18,
+                                  color: Colors.grey[600],
+                                ),
                                 const SizedBox(width: 8),
                                 Text(
                                   '${_selectedDate.day}/${_selectedDate.month}/${_selectedDate.year}',
@@ -258,13 +275,20 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
                             child: DropdownButton<String>(
                               value: _selectedCategoryKey,
                               isExpanded: true,
-                              icon: Icon(Icons.arrow_drop_down, color: Colors.grey[600]),
+                              icon: Icon(
+                                Icons.arrow_drop_down,
+                                color: Colors.grey[600],
+                              ),
                               items: ExpenseHelpers.categories.map((cat) {
                                 return DropdownMenuItem(
                                   value: cat.key,
                                   child: Row(
                                     children: [
-                                      Icon(cat.icon, color: cat.color, size: 18),
+                                      Icon(
+                                        cat.icon,
+                                        color: cat.color,
+                                        size: 18,
+                                      ),
                                       const SizedBox(width: 8),
                                       Text(
                                         cat.getDisplayName(context),
@@ -318,63 +342,92 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
                     child: ElevatedButton(
                       onPressed: () async {
                         final title = _titleController.text.trim();
-                        final amountText = _amountController.text.replaceAll(',', '.');
+                        final amountText = _amountController.text.replaceAll(
+                          ',',
+                          '.',
+                        );
                         final amount = double.tryParse(amountText) ?? 0;
-                        
+
                         if (title.isNotEmpty && amount > 0) {
                           try {
                             final firestoreService = FirestoreService();
-                            final wouldExceedLimit = await firestoreService.wouldExceedLimit(_selectedCategoryKey, amount);
-                            
+                            final wouldExceedLimit = await firestoreService
+                                .wouldExceedLimit(_selectedCategoryKey, amount);
+
                             if (wouldExceedLimit) {
                               if (!context.mounted) return;
-                              final shouldProceed = await showDialog<bool>(
-                                context: context,
-                                builder: (context) => AlertDialog(
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                                  title: Row(
-                                    children: [
-                                      const Icon(Icons.warning_amber_rounded, color: Colors.orange, size: 28),
-                                      const SizedBox(width: 10),
-                                      Text(l10n.expenseLimitWarning),
-                                    ],
-                                  ),
-                                  content: Text(
-                                    l10n.expenseLimitWarningMessage(ExpenseHelpers.getDisplayName(context, _selectedCategoryKey)),
-                                    style: const TextStyle(fontSize: 15),
-                                  ),
-                                  actions: [
-                                    TextButton(
-                                      onPressed: () => Navigator.of(context).pop(false),
-                                      child: Text(l10n.cancel),
-                                    ),
-                                    ElevatedButton(
-                                      onPressed: () => Navigator.of(context).pop(true),
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: Colors.orange,
-                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                              final shouldProceed =
+                                  await showDialog<bool>(
+                                    context: context,
+                                    builder: (context) => AlertDialog(
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(16),
                                       ),
-                                      child: Text(l10n.continueButton, 
-                                        style: const TextStyle(color: Colors.white)),
+                                      title: Row(
+                                        children: [
+                                          const Icon(
+                                            Icons.warning_amber_rounded,
+                                            color: Colors.orange,
+                                            size: 28,
+                                          ),
+                                          const SizedBox(width: 10),
+                                          Text(l10n.expenseLimitWarning),
+                                        ],
+                                      ),
+                                      content: Text(
+                                        l10n.expenseLimitWarningMessage(
+                                          ExpenseHelpers.getDisplayName(
+                                            context,
+                                            _selectedCategoryKey,
+                                          ),
+                                        ),
+                                        style: const TextStyle(fontSize: 15),
+                                      ),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () =>
+                                              Navigator.of(context).pop(false),
+                                          child: Text(l10n.cancel),
+                                        ),
+                                        ElevatedButton(
+                                          onPressed: () =>
+                                              Navigator.of(context).pop(true),
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: Colors.orange,
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
+                                            ),
+                                          ),
+                                          child: Text(
+                                            l10n.continueButton,
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ],
-                                ),
-                              ) ?? false;
-                              
+                                  ) ??
+                                  false;
+
                               if (!shouldProceed) return;
                             }
-                            
+
                             final expense = Expense(
-                              id: DateTime.now().millisecondsSinceEpoch.toString(),
+                              id: DateTime.now().millisecondsSinceEpoch
+                                  .toString(),
                               title: title,
                               amount: amount,
                               date: _selectedDate,
-                              category: _selectedCategoryKey, // Store standard key
+                              category:
+                                  _selectedCategoryKey, // Store standard key
                             );
                             widget.onSave(expense);
                           } catch (e) {
                             final expense = Expense(
-                              id: DateTime.now().millisecondsSinceEpoch.toString(),
+                              id: DateTime.now().millisecondsSinceEpoch
+                                  .toString(),
                               title: title,
                               amount: amount,
                               date: _selectedDate,

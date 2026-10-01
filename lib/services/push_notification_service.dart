@@ -14,12 +14,14 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 }
 
 class PushNotificationService {
-  static final PushNotificationService _instance = PushNotificationService._internal();
+  static final PushNotificationService _instance =
+      PushNotificationService._internal();
   factory PushNotificationService() => _instance;
   PushNotificationService._internal();
 
   final FirebaseMessaging _messaging = FirebaseMessaging.instance;
-  final FlutterLocalNotificationsPlugin _local = FlutterLocalNotificationsPlugin();
+  final FlutterLocalNotificationsPlugin _local =
+      FlutterLocalNotificationsPlugin();
   bool _initialized = false;
 
   Future<void> initialize() async {
@@ -46,26 +48,34 @@ class PushNotificationService {
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
 
     // Local notifications init for showing heads-up when app in foreground
-    const AndroidInitializationSettings androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const AndroidInitializationSettings androidInit =
+        AndroidInitializationSettings('@mipmap/ic_launcher');
     const DarwinInitializationSettings iosInit = DarwinInitializationSettings();
-    const InitializationSettings initSettings = InitializationSettings(android: androidInit, iOS: iosInit);
+    const InitializationSettings initSettings = InitializationSettings(
+      android: androidInit,
+      iOS: iosInit,
+    );
     await _local.initialize(initSettings);
 
     // Create a default channel for Android
-    const AndroidNotificationChannel defaultChannel = AndroidNotificationChannel(
-      'fcm_default',
-      'FCM Default',
-      description: 'Default channel for FCM foreground notifications',
-      importance: Importance.high,
-      playSound: true,
-    );
-    await _local.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+    const AndroidNotificationChannel defaultChannel =
+        AndroidNotificationChannel(
+          'fcm_default',
+          'FCM Default',
+          description: 'Default channel for FCM foreground notifications',
+          importance: Importance.high,
+          playSound: true,
+        );
+    await _local
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >()
         ?.createNotificationChannel(defaultChannel);
 
     // Listen foreground messages
     FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
       final notification = message.notification;
-      final android = message.notification?.android;
+
       if (notification != null) {
         await _local.show(
           notification.hashCode,
@@ -75,12 +85,17 @@ class PushNotificationService {
             android: AndroidNotificationDetails(
               'fcm_default',
               'FCM Default',
-              channelDescription: 'Default channel for FCM foreground notifications',
+              channelDescription:
+                  'Default channel for FCM foreground notifications',
               importance: Importance.high,
               priority: Priority.high,
               icon: '@mipmap/ic_launcher',
             ),
-            iOS: DarwinNotificationDetails(presentAlert: true, presentBadge: true, presentSound: true),
+            iOS: DarwinNotificationDetails(
+              presentAlert: true,
+              presentBadge: true,
+              presentSound: true,
+            ),
           ),
         );
       }
@@ -98,4 +113,3 @@ class PushNotificationService {
     }
   }
 }
-

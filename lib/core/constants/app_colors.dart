@@ -76,10 +76,13 @@ class AppColors {
 
   // Opacity helpers
   static Color withOpacity(Color color, double opacity) {
-    return color.withOpacity(opacity);
+    return color.withValues(alpha: opacity);
   }
 
-  static Color primaryWithOpacity(double opacity) => primary.withOpacity(opacity);
-  static Color successWithOpacity(double opacity) => success.withOpacity(opacity);
-  static Color errorWithOpacity(double opacity) => error.withOpacity(opacity);
+  static Color primaryWithOpacity(double opacity) =>
+      primary.withValues(alpha: opacity);
+  static Color successWithOpacity(double opacity) =>
+      success.withValues(alpha: opacity);
+  static Color errorWithOpacity(double opacity) =>
+      error.withValues(alpha: opacity);
 }

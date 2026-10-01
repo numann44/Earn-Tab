@@ -44,7 +44,8 @@ extension StringExtension on String {
   int? toIntOrNull() => int.tryParse(this);
 
   /// Double'a çevir (varsayılan değer ile)
-  double toDoubleOr(double defaultValue) => double.tryParse(this) ?? defaultValue;
+  double toDoubleOr(double defaultValue) =>
+      double.tryParse(this) ?? defaultValue;
 
   /// Int'e çevir (varsayılan değer ile)
   int toIntOr(int defaultValue) => int.tryParse(this) ?? defaultValue;
@@ -68,7 +69,9 @@ extension StringExtension on String {
   String get asCurrency {
     final number = double.tryParse(this);
     if (number == null) return this;
-    return number.toStringAsFixed(2).replaceAllMapped(
+    return number
+        .toStringAsFixed(2)
+        .replaceAllMapped(
           RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
           (Match m) => '${m[1]},',
         );

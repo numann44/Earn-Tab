@@ -6,17 +6,14 @@ import 'base_repository.dart';
 
 /// Kullanıcı profili verilerini yöneten repository
 class UserRepository extends BaseRepository {
-  UserRepository({
-    super.firestore,
-    super.auth,
-  });
+  UserRepository({super.firestore, super.auth});
 
   /// Kullanıcı profili stream'i
   Stream<UserProfile?> getUserProfileStream() {
     if (userId == null) {
       return Stream.value(null);
     }
-    
+
     return userDocument.snapshots().map((snapshot) {
       if (snapshot.exists) {
         return UserProfile.fromJson(snapshot.data() as Map<String, dynamic>);
@@ -42,17 +39,14 @@ class UserRepository extends BaseRepository {
       await firestore
           .collection(AppStrings.usersCollection)
           .doc(profile.uid)
-          .set(profile.toJson());
+          .set(profile.toJson(), SetOptions(merge: true));
     });
   }
 
   /// Kullanıcı profilini güncelle
   Future<Result<void>> updateUserProfile(UserProfile profile) async {
     return safeCall(() async {
-      await userDocument.set(
-        profile.toJson(),
-        SetOptions(merge: true),
-      );
+      await userDocument.set(profile.toJson(), SetOptions(merge: true));
     });
   }
 
@@ -164,7 +158,7 @@ class UserRepository extends BaseRepository {
   }) async {
     return safeCall(() async {
       final snapshot = await userDocument.get();
-      
+
       if (snapshot.exists) {
         return UserProfile.fromJson(snapshot.data() as Map<String, dynamic>);
       }
@@ -178,7 +172,7 @@ class UserRepository extends BaseRepository {
         updatedAt: DateTime.now(),
       );
 
-      await userDocument.set(newProfile.toJson());
+      await userDocument.set(newProfile.toJson(), SetOptions(merge: true));
       return newProfile;
     });
   }

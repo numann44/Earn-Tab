@@ -12,11 +12,13 @@ import '../models/shift.dart';
 import '../models/expense.dart';
 
 class GoalNotificationService {
-  static final GoalNotificationService _instance = GoalNotificationService._internal();
+  static final GoalNotificationService _instance =
+      GoalNotificationService._internal();
   factory GoalNotificationService() => _instance;
   GoalNotificationService._internal();
 
-  final FlutterLocalNotificationsPlugin _localNotifications = FlutterLocalNotificationsPlugin();
+  final FlutterLocalNotificationsPlugin _localNotifications =
+      FlutterLocalNotificationsPlugin();
   bool _isInitialized = false;
   Timer? _progressTimer;
 
@@ -27,14 +29,16 @@ class GoalNotificationService {
     tz_data.initializeTimeZones();
 
     // Android initialization
-    const AndroidInitializationSettings androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
-    
+    const AndroidInitializationSettings androidSettings =
+        AndroidInitializationSettings('@mipmap/ic_launcher');
+
     // iOS initialization
-    const DarwinInitializationSettings iosSettings = DarwinInitializationSettings(
-      requestAlertPermission: true,
-      requestBadgePermission: true,
-      requestSoundPermission: true,
-    );
+    const DarwinInitializationSettings iosSettings =
+        DarwinInitializationSettings(
+          requestAlertPermission: true,
+          requestBadgePermission: true,
+          requestSoundPermission: true,
+        );
 
     const InitializationSettings initSettings = InitializationSettings(
       android: androidSettings,
@@ -62,7 +66,9 @@ class GoalNotificationService {
       );
 
       final androidPlugin = _localNotifications
-          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
       await androidPlugin?.createNotificationChannel(channel);
       try {
         await androidPlugin?.requestNotificationsPermission();
@@ -73,7 +79,7 @@ class GoalNotificationService {
     }
 
     _isInitialized = true;
-    
+
     // Do not start in-app timers; rely on scheduled one-shots instead.
   }
 
@@ -84,7 +90,7 @@ class GoalNotificationService {
     required List<Expense> expenses,
   }) async {
     if (!_isInitialized) await initialize();
-    
+
     // Save current data to SharedPreferences for periodic use
     await _saveProgressData(goals, shifts, expenses);
 
@@ -93,20 +99,34 @@ class GoalNotificationService {
   }
 
   // Calculate current progress for a goal (net earnings)
-  double _calculateGoalProgress(EarningGoal goal, List<Shift> shifts, List<Expense> expenses) {
+  double _calculateGoalProgress(
+    EarningGoal goal,
+    List<Shift> shifts,
+    List<Expense> expenses,
+  ) {
     // Calculate total earnings from all shifts
-    final totalEarnings = shifts.fold(0.0, (sum, shift) => sum + shift.estimatedEarnings);
-    
+    final totalEarnings = shifts.fold(
+      0.0,
+      (total, shift) => total + shift.estimatedEarnings,
+    );
+
     // Calculate total expenses
-    final totalExpenses = expenses.fold(0.0, (sum, expense) => sum + expense.amount);
-    
+    final totalExpenses = expenses.fold(
+      0.0,
+      (total, expense) => total + expense.amount,
+    );
+
     // Return net earnings (earnings - expenses)
     return totalEarnings - totalExpenses;
   }
 
   // Start bi-daily reminders at a fixed hour (default 21:00). Uses one-shot schedules for the next N days.
   // Call this whenever goal/shift/expense data changes to refresh upcoming notifications.
-  Future<void> scheduleBiDailyReminders({int hour = 21, int minute = 0, int daysToSchedule = 60}) async {
+  Future<void> scheduleBiDailyReminders({
+    int hour = 21,
+    int minute = 0,
+    int daysToSchedule = 60,
+  }) async {
     // Cancel old scheduled IDs in our range
     await cancelScheduledBiDailyReminders();
 
@@ -131,27 +151,35 @@ class GoalNotificationService {
     // If there is no goal, send the "no goal yet" message
     final (titleBase, messageBase) = targetAmount <= 0
         ? _getNoGoalMessage(isTr)
-        : _getMotivationalMessageLocalized(percentage, targetAmount, currentProgress, isTr);
+        : _getMotivationalMessageLocalized(
+            percentage,
+            targetAmount,
+            currentProgress,
+            isTr,
+          );
 
     // Skip notification if message is empty (for low percentages)
     if (titleBase.isEmpty || messageBase.isEmpty) {
-      debugPrint('Skipping goal notification for low progress (${percentage.toStringAsFixed(1)}%)');
+      debugPrint(
+        'Skipping goal notification for low progress (${percentage.toStringAsFixed(1)}%)',
+      );
       return;
     }
 
-    const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
-      'goal_progress_notifications',
-      'Goal Progress Reminders',
-      channelDescription: 'Regular progress updates on your earning goals',
-      importance: Importance.high,
-      priority: Priority.high,
-      playSound: true,
-      enableVibration: true,
-      channelShowBadge: true,
-      visibility: NotificationVisibility.public, // Show on lock screen
-      icon: '@mipmap/ic_launcher',
-      color: Color(0xFF9C27B0), // Purple for goals
-    );
+    const AndroidNotificationDetails androidDetails =
+        AndroidNotificationDetails(
+          'goal_progress_notifications',
+          'Goal Progress Reminders',
+          channelDescription: 'Regular progress updates on your earning goals',
+          importance: Importance.high,
+          priority: Priority.high,
+          playSound: true,
+          enableVibration: true,
+          channelShowBadge: true,
+          visibility: NotificationVisibility.public, // Show on lock screen
+          icon: '@mipmap/ic_launcher',
+          color: Color(0xFF9C27B0), // Purple for goals
+        );
 
     const DarwinNotificationDetails iosDetails = DarwinNotificationDetails(
       presentAlert: true,
@@ -174,8 +202,10 @@ class GoalNotificationService {
         messageBase,
         _toLocalTZ(scheduled),
         notificationDetails,
-        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle, // Exact timing even in idle
-        uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+        androidScheduleMode: AndroidScheduleMode
+            .exactAllowWhileIdle, // Exact timing even in idle
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
         matchDateTimeComponents: null, // one-shot
         payload: 'goal_progress',
       );
@@ -196,14 +226,20 @@ class GoalNotificationService {
   }
 
   // Update stored progress snapshot.
-  Future<void> _saveProgressData(List<EarningGoal> goals, List<Shift> shifts, List<Expense> expenses) async {
+  Future<void> _saveProgressData(
+    List<EarningGoal> goals,
+    List<Shift> shifts,
+    List<Expense> expenses,
+  ) async {
     final prefs = await SharedPreferences.getInstance();
-    
+
     if (goals.isNotEmpty) {
       final goal = goals.first; // Use first goal for now
       final progress = _calculateGoalProgress(goal, shifts, expenses);
-      final percentage = goal.targetAmount > 0 ? (progress / goal.targetAmount * 100) : 0.0;
-      
+      final percentage = goal.targetAmount > 0
+          ? (progress / goal.targetAmount * 100)
+          : 0.0;
+
       await prefs.setDouble('goal_target_amount', goal.targetAmount);
       await prefs.setDouble('goal_current_progress', progress);
       await prefs.setDouble('goal_percentage', percentage);
@@ -215,10 +251,15 @@ class GoalNotificationService {
   }
 
   // Localized motivational message selector by percentage
-  (String, String) _getMotivationalMessageLocalized(double percentage, double targetAmount, double currentProgress, bool isTr) {
+  (String, String) _getMotivationalMessageLocalized(
+    double percentage,
+    double targetAmount,
+    double currentProgress,
+    bool isTr,
+  ) {
     final remaining = targetAmount - currentProgress;
     final p = percentage.clamp(0, 100);
-    
+
     // Don't send notifications for very low progress (0-10%)
     if (p < 10) {
       return ('', ''); // Empty means skip notification
@@ -227,72 +268,90 @@ class GoalNotificationService {
     if (p >= 100) {
       return (
         isTr ? '🎉 Hedef Tamamlandı!' : '🎉 Goal Completed!',
-        isTr 
-          ? 'Harika! Hedefinize ulaştınız! 🏆 Yeni bir hedef belirleme zamanı.'
-          : 'Amazing! You\'ve reached your goal! 🏆 Time to set a new target.',
+        isTr
+            ? 'Harika! Hedefinize ulaştınız! 🏆 Yeni bir hedef belirleme zamanı.'
+            : 'Amazing! You\'ve reached your goal! 🏆 Time to set a new target.',
       );
     } else if (p >= 90) {
       return (
-        isTr ? '🔥 Son Aşama - %${p.toInt()}' : '🔥 Final Stage - ${p.toInt()}%',
         isTr
-          ? '%${p.toInt()} tamamlandı! Sadece \$${remaining.toStringAsFixed(0)} kaldı! Son spurt zamanı! 💪'
-          : '${p.toInt()}% completed! Only \$${remaining.toStringAsFixed(0)} left! Final push! 💪',
+            ? '🔥 Son Aşama - %${p.toInt()}'
+            : '🔥 Final Stage - ${p.toInt()}%',
+        isTr
+            ? '%${p.toInt()} tamamlandı! Sadece \$${remaining.toStringAsFixed(0)} kaldı! Son spurt zamanı! 💪'
+            : '${p.toInt()}% completed! Only \$${remaining.toStringAsFixed(0)} left! Final push! 💪',
       );
     } else if (p >= 80) {
       return (
-        isTr ? '💪 Harika Gidişat - %${p.toInt()}' : '💪 Great Progress - ${p.toInt()}%',
         isTr
-          ? '%${p.toInt()} tamamlandı! \$${remaining.toStringAsFixed(0)} kaldı. Hedefine çok yaklaştın! 🚀'
-          : '${p.toInt()}% completed! \$${remaining.toStringAsFixed(0)} remaining. You\'re so close! 🚀',
+            ? '💪 Harika Gidişat - %${p.toInt()}'
+            : '💪 Great Progress - ${p.toInt()}%',
+        isTr
+            ? '%${p.toInt()} tamamlandı! \$${remaining.toStringAsFixed(0)} kaldı. Hedefine çok yaklaştın! 🚀'
+            : '${p.toInt()}% completed! \$${remaining.toStringAsFixed(0)} remaining. You\'re so close! 🚀',
       );
     } else if (p >= 70) {
       return (
-        isTr ? '🚀 İyi Momentum - %${p.toInt()}' : '🚀 Good Momentum - ${p.toInt()}%',
         isTr
-          ? '%${p.toInt()} tamamlandı! \$${remaining.toStringAsFixed(0)} kaldı. Ritmin harika! 📈'
-          : '${p.toInt()}% completed! \$${remaining.toStringAsFixed(0)} to go. Keep up the pace! 📈',
+            ? '🚀 İyi Momentum - %${p.toInt()}'
+            : '🚀 Good Momentum - ${p.toInt()}%',
+        isTr
+            ? '%${p.toInt()} tamamlandı! \$${remaining.toStringAsFixed(0)} kaldı. Ritmin harika! 📈'
+            : '${p.toInt()}% completed! \$${remaining.toStringAsFixed(0)} to go. Keep up the pace! 📈',
       );
     } else if (p >= 60) {
       return (
-        isTr ? '📈 Sağlam İlerleme - %${p.toInt()}' : '📈 Solid Progress - ${p.toInt()}%',
         isTr
-          ? '%${p.toInt()} tamamlandı! \$${remaining.toStringAsFixed(0)} kaldı. İstikrarlı gidiyorsun! 👏'
-          : '${p.toInt()}% completed! \$${remaining.toStringAsFixed(0)} left. Steady progress! 👏',
+            ? '📈 Sağlam İlerleme - %${p.toInt()}'
+            : '📈 Solid Progress - ${p.toInt()}%',
+        isTr
+            ? '%${p.toInt()} tamamlandı! \$${remaining.toStringAsFixed(0)} kaldı. İstikrarlı gidiyorsun! 👏'
+            : '${p.toInt()}% completed! \$${remaining.toStringAsFixed(0)} left. Steady progress! 👏',
       );
     } else if (p >= 50) {
       return (
-        isTr ? '🔵 Yolun Yarısı - %${p.toInt()}' : '🔵 Halfway There - ${p.toInt()}%',
         isTr
-          ? '%${p.toInt()} tamamlandı! \$${remaining.toStringAsFixed(0)} kaldı. Yarıyı geçtin! 💫'
-          : '${p.toInt()}% completed! \$${remaining.toStringAsFixed(0)} remaining. Halfway done! 💫',
+            ? '🔵 Yolun Yarısı - %${p.toInt()}'
+            : '🔵 Halfway There - ${p.toInt()}%',
+        isTr
+            ? '%${p.toInt()} tamamlandı! \$${remaining.toStringAsFixed(0)} kaldı. Yarıyı geçtin! 💫'
+            : '${p.toInt()}% completed! \$${remaining.toStringAsFixed(0)} remaining. Halfway done! 💫',
       );
     } else if (p >= 40) {
       return (
-        isTr ? '🟢 Güzel İlerleme - %${p.toInt()}' : '🟢 Nice Progress - ${p.toInt()}%',
         isTr
-          ? '%${p.toInt()} tamamlandı! \$${remaining.toStringAsFixed(0)} kaldı. Devam et! 🎯'
-          : '${p.toInt()}% completed! \$${remaining.toStringAsFixed(0)} to go. Keep going! 🎯',
+            ? '🟢 Güzel İlerleme - %${p.toInt()}'
+            : '🟢 Nice Progress - ${p.toInt()}%',
+        isTr
+            ? '%${p.toInt()} tamamlandı! \$${remaining.toStringAsFixed(0)} kaldı. Devam et! 🎯'
+            : '${p.toInt()}% completed! \$${remaining.toStringAsFixed(0)} to go. Keep going! 🎯',
       );
     } else if (p >= 30) {
       return (
-        isTr ? '🟡 Ritim Tutturuyor - %${p.toInt()}' : '🟡 Building Rhythm - ${p.toInt()}%',
         isTr
-          ? '%${p.toInt()} tamamlandı! \$${remaining.toStringAsFixed(0)} kaldı. Tempo iyi! ⚡'
-          : '${p.toInt()}% completed! \$${remaining.toStringAsFixed(0)} left. Good tempo! ⚡',
+            ? '🟡 Ritim Tutturuyor - %${p.toInt()}'
+            : '🟡 Building Rhythm - ${p.toInt()}%',
+        isTr
+            ? '%${p.toInt()} tamamlandı! \$${remaining.toStringAsFixed(0)} kaldı. Tempo iyi! ⚡'
+            : '${p.toInt()}% completed! \$${remaining.toStringAsFixed(0)} left. Good tempo! ⚡',
       );
     } else if (p >= 20) {
       return (
-        isTr ? '🟠 İvme Kazanıyor - %${p.toInt()}' : '🟠 Gaining Momentum - ${p.toInt()}%',
         isTr
-          ? '%${p.toInt()} tamamlandı! \$${remaining.toStringAsFixed(0)} kaldı. Güzel başlangıç! 🌟'
-          : '${p.toInt()}% completed! \$${remaining.toStringAsFixed(0)} remaining. Good start! 🌟',
+            ? '🟠 İvme Kazanıyor - %${p.toInt()}'
+            : '🟠 Gaining Momentum - ${p.toInt()}%',
+        isTr
+            ? '%${p.toInt()} tamamlandı! \$${remaining.toStringAsFixed(0)} kaldı. Güzel başlangıç! 🌟'
+            : '${p.toInt()}% completed! \$${remaining.toStringAsFixed(0)} remaining. Good start! 🌟',
       );
     } else if (p >= 10) {
       return (
-        isTr ? '🌱 İyi Başlangıç - %${p.toInt()}' : '🌱 Good Start - ${p.toInt()}%',
         isTr
-          ? '%${p.toInt()} tamamlandı! \$${remaining.toStringAsFixed(0)} kaldı. İlk adım atıldı! 💪'
-          : '${p.toInt()}% completed! \$${remaining.toStringAsFixed(0)} to go. First steps taken! 💪',
+            ? '🌱 İyi Başlangıç - %${p.toInt()}'
+            : '🌱 Good Start - ${p.toInt()}%',
+        isTr
+            ? '%${p.toInt()} tamamlandı! \$${remaining.toStringAsFixed(0)} kaldı. İlk adım atıldı! 💪'
+            : '${p.toInt()}% completed! \$${remaining.toStringAsFixed(0)} to go. First steps taken! 💪',
       );
     } else {
       // This case should not happen as we return early for p < 10
@@ -303,10 +362,16 @@ class GoalNotificationService {
   // Localized message for no goal set
   (String, String) _getNoGoalMessage(bool isTr) {
     return isTr
-        ? ('🎯 Hedef Belirleme Zamanı', 'Henüz bir hedef eklememişsin. Hedefin olursa motivasyonun da artar! 🚀')
-        : ('🎯 Time to Set a Goal', 'You haven\'t set a goal yet. Having a target keeps you motivated! 🚀');
+        ? (
+            '🎯 Hedef Belirleme Zamanı',
+            'Henüz bir hedef eklememişsin. Hedefin olursa motivasyonun da artar! 🚀',
+          )
+        : (
+            '🎯 Time to Set a Goal',
+            'You haven\'t set a goal yet. Having a target keeps you motivated! 🚀',
+          );
   }
-  
+
   // Stop timers when disposing
   void dispose() {
     _progressTimer?.cancel();

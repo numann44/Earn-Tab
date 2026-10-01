@@ -2,10 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Earn Tab</string>
+	<string>EarnTab</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -13,17 +15,48 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>earn_tab</string>
+	<string>EarnTab</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
 	<string>$(FLUTTER_BUILD_NAME)</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>earn-tab-firebase</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>earn-tab</string>
+				<string>com.firstapp.earntab</string>
+				<!-- TODO: Replace the line below with the REVERSED_CLIENT_ID from your GoogleService-Info.plist (e.g. com.googleusercontent.apps.661414930340-xxxxxx) -->
+				<string>com.googleusercontent.apps.661414930340-9vfr2irb91lgojsj5klidv9p3frhc0nu</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>EarnTab may save processed profile images to your photo library when needed.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>EarnTab needs photo library access so you can select and upload a profile picture.</string>
+	<key>NSUserNotificationAlertUsageDescription</key>
+	<string>EarnTab sends you reminders about work shifts and earning goals to help you track your progress.</string>
+	<key>NSUserNotificationsUsageDescription</key>
+	<string>This app uses notifications to remind you about shift tracking, planned work schedules, and goal progress updates.</string>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
+	<true/>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+		<string>fetch</string>
+	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
@@ -41,38 +74,11 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-	<key>CADisableMinimumFrameDurationOnPhone</key>
-	<true/>
-	<key>UIApplicationSupportsIndirectInputEvents</key>
-	<true/>
-	<!-- Notification permissions -->
-	<key>NSUserNotificationsUsageDescription</key>
-	<string>This app uses notifications to remind you about shift tracking, planned work schedules, and goal progress updates.</string>
-	<key>NSUserNotificationAlertUsageDescription</key>
-	<string>EarnTab sends you reminders about work shifts and earning goals to help you track your progress.</string>
-	<!-- Background app refresh for notifications -->
-	<key>UIBackgroundModes</key>
-	<array>
-		<string>remote-notification</string>
-		<string>background-fetch</string>
-	</array>
-	<!-- URL Schemes for Firebase Dynamic Links and Email Verification -->
-	<key>CFBundleURLTypes</key>
-	<array>
-		<dict>
-			<key>CFBundleURLName</key>
-			<string>earn-tab-firebase</string>
-			<key>CFBundleURLSchemes</key>
-			<array>
-				<string>earn-tab</string>
-				<string>com.earntab.app</string>
-			</array>
-		</dict>
-	</array>
-	<!-- Associated Domains for Firebase Email Verification -->
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>applinks:earntab.firebaseapp.com</string>
 	</array>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 </dict>
 </plist>

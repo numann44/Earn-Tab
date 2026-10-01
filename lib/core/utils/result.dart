@@ -1,13 +1,13 @@
 /// İşlem sonucu için sealed class
-/// 
+///
 /// Kullanım örneği:
 /// ```dart
 /// final result = await repository.getItems();
 /// switch (result) {
 ///   case Success(data: final items):
-///     print('Items: $items');
+///     debugPrint('Items: $items');
 ///   case Failure(message: final msg):
-///     print('Error: $msg');
+///     debugPrint('Error: $msg');
 /// }
 /// ```
 sealed class Result<T> {
@@ -23,7 +23,8 @@ sealed class Result<T> {
   T? get dataOrNull => isSuccess ? (this as Success<T>).data : null;
 
   /// Başarılı ise veriyi al, değilse varsayılan değer
-  T dataOr(T defaultValue) => isSuccess ? (this as Success<T>).data : defaultValue;
+  T dataOr(T defaultValue) =>
+      isSuccess ? (this as Success<T>).data : defaultValue;
 
   /// Hata mesajını al
   String? get errorMessage => isFailure ? (this as Failure<T>).message : null;
@@ -56,7 +57,9 @@ sealed class Result<T> {
   }
 
   /// Başarısız ise callback çalıştır
-  Result<T> onFailure(void Function(String message, Exception? exception) callback) {
+  Result<T> onFailure(
+    void Function(String message, Exception? exception) callback,
+  ) {
     if (this is Failure<T>) {
       final failure = this as Failure<T>;
       callback(failure.message, failure.exception);
@@ -77,7 +80,9 @@ final class Success<T> extends Result<T> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is Success<T> && runtimeType == other.runtimeType && data == other.data;
+      other is Success<T> &&
+          runtimeType == other.runtimeType &&
+          data == other.data;
 
   @override
   int get hashCode => data.hashCode;

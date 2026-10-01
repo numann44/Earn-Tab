@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../core/utils/localized_app_text.dart';
 import '../models/shift.dart';
 import '../models/expense.dart';
 import '../models/earning_goal.dart';
@@ -8,6 +10,9 @@ import '../widgets/premium_expiration_banner.dart';
 import '../l10n/app_localizations.dart';
 
 class HomeScreen extends StatefulWidget {
+  /// Optional data source for previews and isolated UI tests.
+  final Stream<List<EarningGoal>> Function()? goalsStream;
+  final Widget? premiumBanner;
   final bool isShiftActive;
   final Duration elapsedTime;
   final double earnedAmount;
@@ -24,6 +29,8 @@ class HomeScreen extends StatefulWidget {
 
   const HomeScreen({
     super.key,
+    this.goalsStream,
+    this.premiumBanner,
     required this.isShiftActive,
     required this.elapsedTime,
     required this.earnedAmount,
@@ -44,84 +51,52 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
-  late AnimationController _fadeController;
-  late AnimationController _slideController;
   late AnimationController _scaleController;
-  late Animation<double> _fadeAnimation;
-  late Animation<Offset> _slideAnimation;
   late Animation<double> _scaleAnimation;
 
   @override
   void initState() {
     super.initState();
-    
-    // Fade animasyon kontrolcüsü
-    _fadeController = AnimationController(
-      duration: const Duration(milliseconds: 1000),
-      vsync: this,
-    );
-    _fadeAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(
-      parent: _fadeController,
-      curve: Curves.easeIn,
-    ));
-    
-    // Slide animasyon kontrolcüsü
-    _slideController = AnimationController(
-      duration: const Duration(milliseconds: 800),
-      vsync: this,
-    );
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.5),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _slideController,
-      curve: Curves.easeOutCubic,
-    ));
-    
+
     // Scale animasyon kontrolcüsü
     _scaleController = AnimationController(
       duration: const Duration(milliseconds: 600),
       vsync: this,
     );
-    _scaleAnimation = Tween<double>(
-      begin: 0.8,
-      end: 1.0,
-    ).animate(CurvedAnimation(
-      parent: _scaleController,
-      curve: Curves.elasticOut,
-    ));
-    
+    _scaleAnimation = Tween<double>(begin: 0.8, end: 1.0).animate(
+      CurvedAnimation(parent: _scaleController, curve: Curves.elasticOut),
+    );
+
     // Animasyonları başlat
-    _fadeController.forward();
-    _slideController.forward();
     _scaleController.forward();
   }
 
   @override
   void dispose() {
-    _fadeController.dispose();
-    _slideController.dispose();
     _scaleController.dispose();
     super.dispose();
   }
 
   double get totalEarnings {
-    return widget.shifts.fold(0, (sum, shift) => sum + shift.estimatedEarnings);
+    return widget.shifts.fold(
+      0,
+      (total, shift) => total + shift.estimatedEarnings,
+    );
   }
 
   double get totalSalary {
-    return widget.shifts.fold(0, (sum, shift) => sum + (shift.workingHours * shift.hourlyRate));
+    return widget.shifts.fold(
+      0,
+      (total, shift) => total + (shift.workingHours * shift.hourlyRate),
+    );
   }
 
   double get totalTips {
-    return widget.shifts.fold(0, (sum, shift) => sum + shift.tips);
+    return widget.shifts.fold(0, (total, shift) => total + shift.tips);
   }
 
   double get totalExpenses {
-    return widget.expenses.fold(0, (sum, expense) => sum + expense.amount);
+    return widget.expenses.fold(0, (total, expense) => total + expense.amount);
   }
 
   double get netEarnings {
@@ -129,7 +104,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   }
 
   double get totalHours {
-    return widget.shifts.fold(0, (sum, shift) => sum + shift.workingHours);
+    return widget.shifts.fold(0, (total, shift) => total + shift.workingHours);
   }
 
   String _formatDuration(Duration duration) {
@@ -145,16 +120,26 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         final scaffoldMessenger = ScaffoldMessenger.of(context);
         showDialog(
           context: context,
-          builder: (context) => SetEarningGoalDialog(
+          builder: (dialogContext) => SetEarningGoalDialog(
             onSave: (earningGoal) async {
               try {
                 await FirestoreService().addEarningGoal(earningGoal);
+                if (!mounted || !scaffoldMessenger.mounted) return;
                 scaffoldMessenger.showSnackBar(
-                  const SnackBar(content: Text('Earning goal set successfully!')),
+                  SnackBar(
+                    content: Text(
+                      LocalizedAppText.earningGoalSetSuccessfully(context),
+                    ),
+                  ),
                 );
               } catch (e) {
+                if (!mounted || !scaffoldMessenger.mounted) return;
                 scaffoldMessenger.showSnackBar(
-                  SnackBar(content: Text('Error setting earning goal: $e')),
+                  SnackBar(
+                    content: Text(
+                      LocalizedAppText.errorSettingEarningGoal(context, e),
+                    ),
+                  ),
                 );
               }
             },
@@ -189,11 +174,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               color: Color.fromRGBO(255, 255, 255, 0.2),
               borderRadius: BorderRadius.circular(30),
             ),
-            child: const Icon(
-              Icons.add,
-              color: Colors.white,
-              size: 30,
-            ),
+            child: const Icon(Icons.add, color: Colors.white, size: 30),
           ),
           const SizedBox(height: 12),
           Text(
@@ -219,14 +200,25 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
   Widget _buildGoalProgress(EarningGoal goal) {
     // Always use ALL TIME net earnings for goal progress (not affected by period filter)
-    final allTimeTotalEarnings = widget.allShifts.fold(0.0, (sum, shift) => sum + shift.estimatedEarnings);
-    final allTimeTotalExpenses = widget.allExpenses.fold(0.0, (sum, expense) => sum + expense.amount);
+    final allTimeTotalEarnings = widget.allShifts.fold(
+      0.0,
+      (total, shift) => total + shift.estimatedEarnings,
+    );
+    final allTimeTotalExpenses = widget.allExpenses.fold(
+      0.0,
+      (total, expense) => total + expense.amount,
+    );
     final allTimeNetEarnings = allTimeTotalEarnings - allTimeTotalExpenses;
-    
-    final progress = goal.targetAmount > 0 ? (allTimeNetEarnings / goal.targetAmount).clamp(0.0, 1.0) : 0.0;
-    final remaining = (goal.targetAmount - allTimeNetEarnings).clamp(0.0, double.infinity);
+
+    final progress = goal.targetAmount > 0
+        ? (allTimeNetEarnings / goal.targetAmount).clamp(0.0, 1.0)
+        : 0.0;
+    final remaining = (goal.targetAmount - allTimeNetEarnings).clamp(
+      0.0,
+      double.infinity,
+    );
     final percentage = (progress * 100).toStringAsFixed(1);
-    
+
     // Calculate remaining days
     final now = DateTime.now();
     final daysRemaining = goal.targetDate.difference(now).inDays;
@@ -237,38 +229,67 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         final scaffoldMessenger = ScaffoldMessenger.of(context);
         showDialog(
           context: context,
-          builder: (context) => SetEarningGoalDialog(
+          builder: (dialogContext) => SetEarningGoalDialog(
             existingGoal: goal,
             onSave: (earningGoal) async {
               try {
                 if (goal.id == earningGoal.id) {
                   // Update existing goal
                   await FirestoreService().updateEarningGoal(earningGoal);
+                  if (!mounted || !scaffoldMessenger.mounted) return;
                   scaffoldMessenger.showSnackBar(
-                    const SnackBar(content: Text('Earning goal updated successfully!')),
+                    SnackBar(
+                      content: Text(
+                        LocalizedAppText.earningGoalUpdatedSuccessfully(
+                          context,
+                        ),
+                      ),
+                    ),
                   );
                 } else {
                   // Add new goal (this shouldn't happen in edit mode)
                   await FirestoreService().addEarningGoal(earningGoal);
+                  if (!mounted || !scaffoldMessenger.mounted) return;
                   scaffoldMessenger.showSnackBar(
-                    const SnackBar(content: Text('Earning goal updated successfully!')),
+                    SnackBar(
+                      content: Text(
+                        LocalizedAppText.earningGoalUpdatedSuccessfully(
+                          context,
+                        ),
+                      ),
+                    ),
                   );
                 }
               } catch (e) {
+                if (!mounted || !scaffoldMessenger.mounted) return;
                 scaffoldMessenger.showSnackBar(
-                  SnackBar(content: Text('Error updating earning goal: $e')),
+                  SnackBar(
+                    content: Text(
+                      LocalizedAppText.errorUpdatingEarningGoal(context, e),
+                    ),
+                  ),
                 );
               }
             },
             onDelete: () async {
               try {
                 await FirestoreService().deleteEarningGoal(goal.id);
+                if (!mounted || !scaffoldMessenger.mounted) return;
                 scaffoldMessenger.showSnackBar(
-                  const SnackBar(content: Text('Earning goal deleted successfully!')),
+                  SnackBar(
+                    content: Text(
+                      LocalizedAppText.earningGoalDeletedSuccessfully(context),
+                    ),
+                  ),
                 );
               } catch (e) {
+                if (!mounted || !scaffoldMessenger.mounted) return;
                 scaffoldMessenger.showSnackBar(
-                  SnackBar(content: Text('Error deleting earning goal: $e')),
+                  SnackBar(
+                    content: Text(
+                      LocalizedAppText.errorDeletingEarningGoal(context, e),
+                    ),
+                  ),
                 );
               }
             },
@@ -305,10 +326,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 children: [
                   Text(
                     AppLocalizations.of(context)!.current,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: Colors.white70,
-                    ),
+                    style: const TextStyle(fontSize: 14, color: Colors.white70),
                   ),
                   Text(
                     '\$${allTimeNetEarnings.toStringAsFixed(2)}',
@@ -325,10 +343,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 children: [
                   Text(
                     AppLocalizations.of(context)!.target,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: Colors.white70,
-                    ),
+                    style: const TextStyle(fontSize: 14, color: Colors.white70),
                   ),
                   Text(
                     '\$${goal.targetAmount.toStringAsFixed(0)}',
@@ -379,10 +394,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 children: [
                   Text(
                     AppLocalizations.of(context)!.remaining,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Colors.white70,
-                    ),
+                    style: const TextStyle(fontSize: 12, color: Colors.white70),
                   ),
                   Text(
                     '\$${remaining.toStringAsFixed(2)}',
@@ -431,14 +443,18 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      isOverdue ? AppLocalizations.of(context)!.overdue : AppLocalizations.of(context)!.daysLeft,
+                      isOverdue
+                          ? AppLocalizations.of(context)!.overdue
+                          : AppLocalizations.of(context)!.daysLeft,
                       style: const TextStyle(
                         fontSize: 12,
                         color: Colors.white70,
                       ),
                     ),
                     Text(
-                      isOverdue ? '${-daysRemaining} days' : '$daysRemaining days',
+                      isOverdue
+                          ? '${-daysRemaining} days'
+                          : '$daysRemaining days',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -461,11 +477,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
-                    Icons.celebration,
-                    color: Colors.white,
-                    size: 16,
-                  ),
+                  const Icon(Icons.celebration, color: Colors.white, size: 16),
                   const SizedBox(width: 4),
                   Text(
                     AppLocalizations.of(context)!.goalAchieved,
@@ -493,7 +505,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Premium expiration warning banner (shows only when expiring soon)
-            const PremiumExpirationBanner(),
+            widget.premiumBanner ?? const PremiumExpirationBanner(),
             // Total Earnings Card with Scale Animation
             ScaleTransition(
               scale: _scaleAnimation,
@@ -509,215 +521,243 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    AppLocalizations.of(context)!.netEarnings,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      AppLocalizations.of(context)!.netEarnings,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    '\$ ${netEarnings.toStringAsFixed(2)}',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 32,
-                      fontWeight: FontWeight.bold,
+                    const SizedBox(height: 8),
+                    Text(
+                      '\$ ${netEarnings.toStringAsFixed(2)}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 32,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  // Income and Expenses summary
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: Color.fromRGBO(255, 255, 255, 0.15),
-                      borderRadius: BorderRadius.circular(8),
+                    const SizedBox(height: 12),
+                    // Income and Expenses summary
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Color.fromRGBO(255, 255, 255, 0.15),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            '${AppLocalizations.of(context)!.income}: \$${totalEarnings.toStringAsFixed(2)}',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          Text(
+                            '${AppLocalizations.of(context)!.expenses}: -\$${totalExpenses.toStringAsFixed(2)}',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    const SizedBox(height: 16),
+                    Row(
                       children: [
-                        Text(
-                          '${AppLocalizations.of(context)!.income}: \$${totalEarnings.toStringAsFixed(2)}',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                AppLocalizations.of(context)!.salary,
+                                style: const TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              Text(
+                                '\$ ${totalSalary.toStringAsFixed(2)}',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        Text(
-                          '${AppLocalizations.of(context)!.expenses}: -\$${totalExpenses.toStringAsFixed(2)}',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Text(
+                                AppLocalizations.of(context)!.tips,
+                                style: const TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              Text(
+                                '\$ ${totalTips.toStringAsFixed(2)}',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                AppLocalizations.of(context)!.expenses,
+                                style: const TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              Text(
+                                '-\$ ${totalExpenses.toStringAsFixed(2)}',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              AppLocalizations.of(context)!.salary,
-                              style: const TextStyle(color: Colors.white70, fontSize: 14),
-                            ),
-                            Text(
-                              '\$ ${totalSalary.toStringAsFixed(2)}',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () => widget.onPeriodChanged('Daily'),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              decoration: BoxDecoration(
+                                color: widget.selectedPeriod == 'Daily'
+                                    ? Colors.white
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(8),
                               ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Text(
-                              AppLocalizations.of(context)!.tips,
-                              style: const TextStyle(color: Colors.white70, fontSize: 14),
-                            ),
-                            Text(
-                              '\$ ${totalTips.toStringAsFixed(2)}',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text(
-                              AppLocalizations.of(context)!.expenses,
-                              style: const TextStyle(color: Colors.white70, fontSize: 14),
-                            ),
-                            Text(
-                              '-\$ ${totalExpenses.toStringAsFixed(2)}',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () => widget.onPeriodChanged('Daily'),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 8),
-                            decoration: BoxDecoration(
-                              color: widget.selectedPeriod == 'Daily' ? Colors.white : Colors.transparent,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Center(
-                              child: Text(
-                                AppLocalizations.of(context)!.daily,
-                                style: TextStyle(
-                                  color: widget.selectedPeriod == 'Daily' ? Colors.blue : Colors.white70,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () => widget.onPeriodChanged('Weekly'),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 8),
-                            decoration: BoxDecoration(
-                              color: widget.selectedPeriod == 'Weekly' ? Colors.white : Colors.transparent,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Center(
-                              child: Text(
-                                AppLocalizations.of(context)!.weekly,
-                                style: TextStyle(
-                                  color: widget.selectedPeriod == 'Weekly' ? Colors.blue : Colors.white70,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-Expanded(
-                            child: GestureDetector(
-                              onTap: () => widget.onPeriodChanged('Monthly'),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 8),
-                                decoration: BoxDecoration(
-                                  color: widget.selectedPeriod == 'Monthly' ? Colors.white : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Center(
-                                  child: Text(
-                                    AppLocalizations.of(context)!.monthly,
-                                    style: TextStyle(
-                                      color: widget.selectedPeriod == 'Monthly' ? Colors.blue : Colors.white70,
-                                      fontWeight: FontWeight.w600,
-                                    ),
+                              child: Center(
+                                child: Text(
+                                  AppLocalizations.of(context)!.daily,
+                                  style: TextStyle(
+                                    color: widget.selectedPeriod == 'Daily'
+                                        ? Colors.blue
+                                        : Colors.white70,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ),
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: GestureDetector(
-                              onTap: () => widget.onPeriodChanged('All Time'),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 8),
-                                decoration: BoxDecoration(
-                                  color: widget.selectedPeriod == 'All Time' ? Colors.white : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Center(
-                                  child: Text(
-                                    AppLocalizations.of(context)!.allTime,
-                                    style: TextStyle(
-                                      color: widget.selectedPeriod == 'All Time' ? Colors.blue : Colors.white70,
-                                      fontWeight: FontWeight.w600,
-                                    ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () => widget.onPeriodChanged('Weekly'),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              decoration: BoxDecoration(
+                                color: widget.selectedPeriod == 'Weekly'
+                                    ? Colors.white
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  AppLocalizations.of(context)!.weekly,
+                                  style: TextStyle(
+                                    color: widget.selectedPeriod == 'Weekly'
+                                        ? Colors.blue
+                                        : Colors.white70,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ),
                             ),
                           ),
-                    ],
-                  ),
-                ],
-              ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () => widget.onPeriodChanged('Monthly'),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              decoration: BoxDecoration(
+                                color: widget.selectedPeriod == 'Monthly'
+                                    ? Colors.white
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  AppLocalizations.of(context)!.monthly,
+                                  style: TextStyle(
+                                    color: widget.selectedPeriod == 'Monthly'
+                                        ? Colors.blue
+                                        : Colors.white70,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () => widget.onPeriodChanged('All Time'),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              decoration: BoxDecoration(
+                                color: widget.selectedPeriod == 'All Time'
+                                    ? Colors.white
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  AppLocalizations.of(context)!.allTime,
+                                  style: TextStyle(
+                                    color: widget.selectedPeriod == 'All Time'
+                                        ? Colors.blue
+                                        : Colors.white70,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 24),
-            
+
             // Shifts Section
             Text(
               AppLocalizations.of(context)!.shifts,
@@ -728,7 +768,7 @@ Expanded(
               ),
             ),
             const SizedBox(height: 12),
-            
+
             // Timer Display (if shift is active)
             if (widget.isShiftActive)
               Container(
@@ -761,7 +801,10 @@ Expanded(
                     ),
                     const SizedBox(height: 8),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.green.shade50,
                         borderRadius: BorderRadius.circular(8),
@@ -800,7 +843,7 @@ Expanded(
                   ],
                 ),
               ),
-            
+
             // Hourly Wage Display
             Container(
               width: double.infinity,
@@ -812,21 +855,22 @@ Expanded(
               ),
               child: Text(
                 AppLocalizations.of(context)!.hourlyWage,
-                style: const TextStyle(
-                  fontSize: 16,
-                  color: Colors.grey,
-                ),
+                style: const TextStyle(fontSize: 16, color: Colors.grey),
               ),
             ),
-            
+
             // Start/Stop Shift Button
             Container(
               width: double.infinity,
               margin: const EdgeInsets.only(bottom: 12),
               child: ElevatedButton(
-                onPressed: widget.isShiftActive ? widget.onStopShift : widget.onStartShift,
+                onPressed: widget.isShiftActive
+                    ? widget.onStopShift
+                    : widget.onStartShift,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: widget.isShiftActive ? Colors.red : const Color(0xFF1976D2),
+                  backgroundColor: widget.isShiftActive
+                      ? Colors.red
+                      : const Color(0xFF1976D2),
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -841,7 +885,9 @@ Expanded(
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      widget.isShiftActive ? AppLocalizations.of(context)!.stopShift : AppLocalizations.of(context)!.startToShift,
+                      widget.isShiftActive
+                          ? AppLocalizations.of(context)!.stopShift
+                          : AppLocalizations.of(context)!.startToShift,
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 16,
@@ -852,7 +898,7 @@ Expanded(
                 ),
               ),
             ),
-            
+
             // Manual Shift Adding Button
             Container(
               width: double.infinity,
@@ -869,10 +915,7 @@ Expanded(
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(
-                      Icons.add,
-                      color: Color(0xFF1976D2),
-                    ),
+                    const Icon(Icons.add, color: Color(0xFF1976D2)),
                     const SizedBox(width: 8),
                     Text(
                       AppLocalizations.of(context)!.manualShiftAdding,
@@ -886,14 +929,16 @@ Expanded(
                 ),
               ),
             ),
-            
+
             // Earning Goal Section
             StreamBuilder<List<EarningGoal>>(
-              stream: FirestoreService().earningGoalsStream,
+              stream:
+                  widget.goalsStream?.call() ??
+                  FirestoreService().earningGoalsStream,
               builder: (context, goalsSnapshot) {
                 final goals = goalsSnapshot.data ?? [];
                 final hasGoal = goals.isNotEmpty;
-                
+
                 return Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(20),
@@ -902,13 +947,15 @@ Expanded(
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: hasGoal 
+                      colors: hasGoal
                           ? [const Color(0xFF1B5E20), const Color(0xFF2E7D32)]
                           : [Colors.grey.shade300, Colors.grey.shade400],
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: hasGoal ? Color.fromRGBO(76, 175, 80, 0.3) : Color.fromRGBO(158, 158, 158, 0.3),
+                        color: hasGoal
+                            ? Color.fromRGBO(76, 175, 80, 0.3)
+                            : Color.fromRGBO(158, 158, 158, 0.3),
                         spreadRadius: 1,
                         blurRadius: 8,
                         offset: const Offset(0, 4),
@@ -926,5 +973,4 @@ Expanded(
       ),
     );
   }
-
 }

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../core/utils/localized_app_text.dart';
 import '../models/shift.dart';
 import '../services/firestore_service.dart';
 import '../services/planned_shift_notification_service.dart';
@@ -23,33 +25,36 @@ class ShiftSchedulePage extends StatefulWidget {
 
 class _ShiftSchedulePageState extends State<ShiftSchedulePage> {
   DateTime _selectedWeek = DateTime.now();
-  
+
   // Get week days
   List<DateTime> get _weekDays {
     final now = _selectedWeek;
     final monday = now.subtract(Duration(days: now.weekday - 1));
     return List.generate(7, (index) => monday.add(Duration(days: index)));
   }
-  
+
   // Get shifts for a specific day
   List<Shift> _getShiftsForDay(DateTime day) {
-    return widget.shifts.where((shift) =>
-      shift.date.year == day.year &&
-      shift.date.month == day.month &&
-      shift.date.day == day.day
-    ).toList();
+    return widget.shifts
+        .where(
+          (shift) =>
+              shift.date.year == day.year &&
+              shift.date.month == day.month &&
+              shift.date.day == day.day,
+        )
+        .toList();
   }
-  
+
   // Get total hours for a day
   double _getTotalHoursForDay(DateTime day) {
     final shifts = _getShiftsForDay(day);
-    return shifts.fold(0.0, (sum, shift) => sum + shift.workingHours);
+    return shifts.fold(0.0, (total, shift) => total + shift.workingHours);
   }
-  
+
   // Get total earnings for a day
   double _getTotalEarningsForDay(DateTime day) {
     final shifts = _getShiftsForDay(day);
-    return shifts.fold(0.0, (sum, shift) => sum + shift.totalEarnings);
+    return shifts.fold(0.0, (total, shift) => total + shift.totalEarnings);
   }
 
   // Get day name
@@ -88,9 +93,10 @@ class _ShiftSchedulePageState extends State<ShiftSchedulePage> {
   }
 
   void _showShiftDetails(DateTime day) {
+    final l10n = AppLocalizations.of(context)!;
     final shifts = _getShiftsForDay(day);
     if (shifts.isEmpty) return;
-    
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -105,94 +111,99 @@ class _ShiftSchedulePageState extends State<ShiftSchedulePage> {
           children: [
             Text(
               '${_getDayName(day)}, ${_getMonthName(day.month)} ${day.day}',
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
-            ...shifts.map((shift) => GestureDetector(
-              onTap: () {
-                Navigator.pop(context);
-                _showEditShiftDialog(shift);
-              },
-              child: Container(
-                margin: const EdgeInsets.only(bottom: 12),
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.grey[50],
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.grey[200]!),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: shift.isPlannedShift ? Colors.orange[100] : Colors.blue[100],
-                        borderRadius: BorderRadius.circular(10),
+            ...shifts.map(
+              (shift) => GestureDetector(
+                onTap: () {
+                  Navigator.pop(context);
+                  _showEditShiftDialog(shift);
+                },
+                child: Container(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[50],
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.grey[200]!),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: shift.isPlannedShift
+                              ? Colors.orange[100]
+                              : Colors.blue[100],
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(
+                          Icons.work,
+                          color: shift.isPlannedShift
+                              ? Colors.orange
+                              : Colors.blue,
+                        ),
                       ),
-                      child: Icon(
-                        Icons.work,
-                        color: shift.isPlannedShift ? Colors.orange : Colors.blue,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              shift.isPlannedShift
+                                  ? shift.timeRangeDisplay
+                                  : '${shift.workingHours.toStringAsFixed(2)} ${l10n.hours}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 16,
+                              ),
+                            ),
+                            Text(
+                              shift.isPlannedShift
+                                  ? l10n.plannedShift
+                                  : '\$${shift.hourlyRate}/${l10n.perHour}',
+                              style: TextStyle(
+                                color: Colors.grey[600],
+                                fontSize: 14,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Text(
-                            shift.isPlannedShift 
-                              ? shift.timeRangeDisplay
-                              : '${shift.workingHours.toStringAsFixed(2)} ${AppLocalizations.of(context)!.hours}',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 16,
-                            ),
-                          ),
-                          Text(
-                            shift.isPlannedShift ? 'Planned Shift' : '\$${shift.hourlyRate}/hour',
+                            '\$${shift.totalEarnings.toStringAsFixed(2)}',
                             style: TextStyle(
-                              color: Colors.grey[600],
-                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                              color: Colors.green[700],
                             ),
                           ),
+                          if (shift.tips > 0)
+                            Text(
+                              '+\$${shift.tips} ${l10n.tips.toLowerCase()}',
+                              style: TextStyle(
+                                color: Colors.grey[600],
+                                fontSize: 12,
+                              ),
+                            ),
                         ],
                       ),
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          '\$${shift.totalEarnings.toStringAsFixed(2)}',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                            color: Colors.green[700],
-                          ),
-                        ),
-                        if (shift.tips > 0)
-                          Text(
-                            '+\$${shift.tips} tips',
-                            style: TextStyle(
-                              color: Colors.grey[600],
-                              fontSize: 12,
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(width: 8),
-                    Icon(
-                      Icons.chevron_right,
-                      color: Colors.grey[400],
-                      size: 20,
-                    ),
-                  ],
+                      const SizedBox(width: 8),
+                      Icon(
+                        Icons.chevron_right,
+                        color: Colors.grey[400],
+                        size: 20,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            )),
+            ),
           ],
         ),
       ),
@@ -203,20 +214,30 @@ class _ShiftSchedulePageState extends State<ShiftSchedulePage> {
     final scaffoldMessenger = ScaffoldMessenger.of(context);
     showDialog(
       context: context,
-      builder: (context) => EditShiftDialog(
+      builder: (dialogContext) => EditShiftDialog(
         shift: shift,
         onSave: (updatedShift) async {
           try {
             await FirestoreService().updateShift(updatedShift);
             if (mounted) {
+              if (!mounted || !scaffoldMessenger.mounted) return;
               scaffoldMessenger.showSnackBar(
-                const SnackBar(content: Text('Shift updated successfully!')),
+                SnackBar(
+                  content: Text(
+                    LocalizedAppText.shiftUpdatedSuccessfully(context),
+                  ),
+                ),
               );
             }
           } catch (e) {
             if (mounted) {
+              if (!mounted || !scaffoldMessenger.mounted) return;
               scaffoldMessenger.showSnackBar(
-                SnackBar(content: Text('Error updating shift: $e')),
+                SnackBar(
+                  content: Text(
+                    LocalizedAppText.errorUpdatingShift(context, e),
+                  ),
+                ),
               );
             }
           }
@@ -225,14 +246,24 @@ class _ShiftSchedulePageState extends State<ShiftSchedulePage> {
           try {
             await FirestoreService().deleteShift(shift.id);
             if (mounted) {
+              if (!mounted || !scaffoldMessenger.mounted) return;
               scaffoldMessenger.showSnackBar(
-                const SnackBar(content: Text('Shift deleted successfully!')),
+                SnackBar(
+                  content: Text(
+                    LocalizedAppText.shiftDeletedSuccessfully(context),
+                  ),
+                ),
               );
             }
           } catch (e) {
             if (mounted) {
+              if (!mounted || !scaffoldMessenger.mounted) return;
               scaffoldMessenger.showSnackBar(
-                SnackBar(content: Text('Error deleting shift: $e')),
+                SnackBar(
+                  content: Text(
+                    LocalizedAppText.errorDeletingShift(context, e),
+                  ),
+                ),
               );
             }
           }
@@ -245,27 +276,44 @@ class _ShiftSchedulePageState extends State<ShiftSchedulePage> {
     final scaffoldMessenger = ScaffoldMessenger.of(context);
     showDialog(
       context: context,
-      builder: (context) => AddPlannedShiftDialog(
-        onSave: (date, startTime, endTime) async {
+      builder: (dialogContext) => AddPlannedShiftDialog(
+        onSave: (date, startTime, endTime, jobId, jobTitle) async {
           try {
-            final shift = await FirestoreService().addPlannedShift(date, startTime, endTime);
-            
+            final shift = await FirestoreService().addPlannedShift(
+              date,
+              startTime,
+              endTime,
+              jobId: jobId,
+              jobTitle: jobTitle,
+            );
+
             // Schedule notification for the planned shift
             if (widget.plannedShiftNotificationService != null) {
-              await widget.plannedShiftNotificationService!.schedulePlannedShiftReminder(shift);
-              debugPrint('Planned shift notification scheduled for: $startTime on $date');
+              await widget.plannedShiftNotificationService!
+                  .schedulePlannedShiftReminder(shift);
+              debugPrint(
+                'Planned shift notification scheduled for: $startTime on $date',
+              );
             }
-            
+
             if (mounted) {
+              if (!mounted || !scaffoldMessenger.mounted) return;
               scaffoldMessenger.showSnackBar(
-                const SnackBar(content: Text('Planned shift added and reminder scheduled!')),
+                SnackBar(
+                  content: Text(LocalizedAppText.plannedShiftAdded(context)),
+                ),
               );
             }
           } catch (e) {
             debugPrint('Error adding planned shift: $e');
             if (mounted) {
+              if (!mounted || !scaffoldMessenger.mounted) return;
               scaffoldMessenger.showSnackBar(
-                SnackBar(content: Text('Error adding planned shift: $e')),
+                SnackBar(
+                  content: Text(
+                    LocalizedAppText.errorAddingPlannedShift(context, e),
+                  ),
+                ),
               );
             }
           }
@@ -279,12 +327,12 @@ class _ShiftSchedulePageState extends State<ShiftSchedulePage> {
     final startOfWeek1 = date1.subtract(Duration(days: date1.weekday - 1));
     final startOfWeek2 = date2.subtract(Duration(days: date2.weekday - 1));
     return startOfWeek1.year == startOfWeek2.year &&
-           startOfWeek1.month == startOfWeek2.month &&
-           startOfWeek1.day == startOfWeek2.day;
+        startOfWeek1.month == startOfWeek2.month &&
+        startOfWeek1.day == startOfWeek2.day;
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext buildContext) {
     return Container(
       color: Colors.white,
       child: Column(
@@ -329,8 +377,12 @@ class _ShiftSchedulePageState extends State<ShiftSchedulePage> {
                             final date = await showDatePicker(
                               context: context,
                               initialDate: _selectedWeek,
-                              firstDate: DateTime.now().subtract(const Duration(days: 365)),
-                              lastDate: DateTime.now().add(const Duration(days: 365)),
+                              firstDate: DateTime.now().subtract(
+                                const Duration(days: 365),
+                              ),
+                              lastDate: DateTime.now().add(
+                                const Duration(days: 365),
+                              ),
                             );
                             if (date != null) {
                               setState(() {
@@ -347,7 +399,10 @@ class _ShiftSchedulePageState extends State<ShiftSchedulePage> {
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(20),
                             ),
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 6,
+                            ),
                           ),
                           child: Text(
                             AppLocalizations.of(context)!.addPlannedShift,
@@ -367,13 +422,26 @@ class _ShiftSchedulePageState extends State<ShiftSchedulePage> {
                 Builder(
                   builder: (context) {
                     final now = DateTime.now();
-                    final currentWeek = now.subtract(Duration(days: now.weekday - 1));
-                    final selectedWeekStart = _selectedWeek.subtract(Duration(days: _selectedWeek.weekday - 1));
-                    
-                    final isCurrentWeek = _isSameWeek(selectedWeekStart, currentWeek);
-                    final isLastWeek = _isSameWeek(selectedWeekStart, currentWeek.subtract(const Duration(days: 7)));
-                    final isNextWeek = _isSameWeek(selectedWeekStart, currentWeek.add(const Duration(days: 7)));
-                    
+                    final currentWeek = now.subtract(
+                      Duration(days: now.weekday - 1),
+                    );
+                    final selectedWeekStart = _selectedWeek.subtract(
+                      Duration(days: _selectedWeek.weekday - 1),
+                    );
+
+                    final isCurrentWeek = _isSameWeek(
+                      selectedWeekStart,
+                      currentWeek,
+                    );
+                    final isLastWeek = _isSameWeek(
+                      selectedWeekStart,
+                      currentWeek.subtract(const Duration(days: 7)),
+                    );
+                    final isNextWeek = _isSameWeek(
+                      selectedWeekStart,
+                      currentWeek.add(const Duration(days: 7)),
+                    );
+
                     return Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
@@ -381,12 +449,18 @@ class _ShiftSchedulePageState extends State<ShiftSchedulePage> {
                           child: ElevatedButton(
                             onPressed: () {
                               setState(() {
-                                _selectedWeek = currentWeek.subtract(const Duration(days: 7));
+                                _selectedWeek = currentWeek.subtract(
+                                  const Duration(days: 7),
+                                );
                               });
                             },
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: isLastWeek ? Colors.blue : Colors.grey[200],
-                              foregroundColor: isLastWeek ? Colors.white : Colors.black87,
+                              backgroundColor: isLastWeek
+                                  ? Colors.blue
+                                  : Colors.grey[200],
+                              foregroundColor: isLastWeek
+                                  ? Colors.white
+                                  : Colors.black87,
                               elevation: 0,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(8),
@@ -411,8 +485,12 @@ class _ShiftSchedulePageState extends State<ShiftSchedulePage> {
                               });
                             },
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: isCurrentWeek ? Colors.blue : Colors.grey[200],
-                              foregroundColor: isCurrentWeek ? Colors.white : Colors.black87,
+                              backgroundColor: isCurrentWeek
+                                  ? Colors.blue
+                                  : Colors.grey[200],
+                              foregroundColor: isCurrentWeek
+                                  ? Colors.white
+                                  : Colors.black87,
                               elevation: 0,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(8),
@@ -433,12 +511,18 @@ class _ShiftSchedulePageState extends State<ShiftSchedulePage> {
                           child: ElevatedButton(
                             onPressed: () {
                               setState(() {
-                                _selectedWeek = currentWeek.add(const Duration(days: 7));
+                                _selectedWeek = currentWeek.add(
+                                  const Duration(days: 7),
+                                );
                               });
                             },
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: isNextWeek ? Colors.blue : Colors.grey[200],
-                              foregroundColor: isNextWeek ? Colors.white : Colors.black87,
+                              backgroundColor: isNextWeek
+                                  ? Colors.blue
+                                  : Colors.grey[200],
+                              foregroundColor: isNextWeek
+                                  ? Colors.white
+                                  : Colors.black87,
                               elevation: 0,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(8),
@@ -461,7 +545,7 @@ class _ShiftSchedulePageState extends State<ShiftSchedulePage> {
               ],
             ),
           ),
-          
+
           // Week Days List
           Expanded(
             child: ListView.builder(
@@ -472,12 +556,15 @@ class _ShiftSchedulePageState extends State<ShiftSchedulePage> {
                 final shifts = _getShiftsForDay(day);
                 final totalHours = _getTotalHoursForDay(day);
                 final totalEarnings = _getTotalEarningsForDay(day);
-                final isToday = day.day == DateTime.now().day && 
-                               day.month == DateTime.now().month && 
-                               day.year == DateTime.now().year;
-                
+                final isToday =
+                    day.day == DateTime.now().day &&
+                    day.month == DateTime.now().month &&
+                    day.year == DateTime.now().year;
+
                 return GestureDetector(
-                  onTap: shifts.isNotEmpty ? () => _showShiftDetails(day) : null,
+                  onTap: shifts.isNotEmpty
+                      ? () => _showShiftDetails(day)
+                      : null,
                   child: Container(
                     margin: const EdgeInsets.only(bottom: 12),
                     padding: const EdgeInsets.all(16),
@@ -517,7 +604,7 @@ class _ShiftSchedulePageState extends State<ShiftSchedulePage> {
                             ],
                           ),
                         ),
-                        
+
                         // Hours and Status
                         Expanded(
                           flex: 3,
@@ -526,16 +613,21 @@ class _ShiftSchedulePageState extends State<ShiftSchedulePage> {
                             children: [
                               if (shifts.isNotEmpty) ...[
                                 Text(
-                                  shifts.first.isPlannedShift && shifts.length == 1 ?
-                                    shifts.first.timeRangeDisplay :
-                                    '${totalHours.toStringAsFixed(2)} Saat',
+                                  shifts.first.isPlannedShift &&
+                                          shifts.length == 1
+                                      ? shifts.first.timeRangeDisplay
+                                      : '${totalHours.toStringAsFixed(2)} ${AppLocalizations.of(context)!.hours}',
                                   style: const TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
                                 Text(
-                                  shifts.length == 1 ? '1 Vardiya' : '${shifts.length} Vardiya',
+                                  shifts.length == 1
+                                      ? '1 ${AppLocalizations.of(context)!.shift}'
+                                      : AppLocalizations.of(
+                                          context,
+                                        )!.shiftsCount(shifts.length),
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: Colors.grey[600],
@@ -543,7 +635,7 @@ class _ShiftSchedulePageState extends State<ShiftSchedulePage> {
                                 ),
                               ] else ...[
                                 Text(
-                                  'OFF',
+                                  AppLocalizations.of(context)!.off,
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w600,
@@ -551,7 +643,7 @@ class _ShiftSchedulePageState extends State<ShiftSchedulePage> {
                                   ),
                                 ),
                                 Text(
-                                  'Vardiya yok',
+                                  AppLocalizations.of(context)!.noShifts,
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: Colors.grey[400],
@@ -561,7 +653,7 @@ class _ShiftSchedulePageState extends State<ShiftSchedulePage> {
                             ],
                           ),
                         ),
-                        
+
                         // Earnings
                         Expanded(
                           flex: 3,
@@ -570,23 +662,34 @@ class _ShiftSchedulePageState extends State<ShiftSchedulePage> {
                             children: [
                               if (shifts.isNotEmpty) ...[
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 4,
+                                  ),
                                   decoration: BoxDecoration(
-                                    color: shifts.any((s) => s.isActive) ? Colors.green[100] :
-                                           shifts.any((s) => s.isPlanned) ? Colors.orange[100] : 
-                                           Colors.grey[200],
+                                    color: shifts.any((s) => s.isActive)
+                                        ? Colors.green[100]
+                                        : shifts.any((s) => s.isPlanned)
+                                        ? Colors.orange[100]
+                                        : Colors.grey[200],
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Text(
-                                    shifts.any((s) => s.isActive) ? 'Active' :
-                                    shifts.any((s) => s.isPlanned) ? 'Planned' : 
-                                    'Confirmed',
+                                    shifts.any((s) => s.isActive)
+                                        ? AppLocalizations.of(context)!.active
+                                        : shifts.any((s) => s.isPlanned)
+                                        ? AppLocalizations.of(context)!.planned
+                                        : AppLocalizations.of(
+                                            context,
+                                          )!.confirmed,
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600,
-                                      color: shifts.any((s) => s.isActive) ? Colors.green[700] :
-                                             shifts.any((s) => s.isPlanned) ? Colors.orange[700] : 
-                                             Colors.grey[700],
+                                      color: shifts.any((s) => s.isActive)
+                                          ? Colors.green[700]
+                                          : shifts.any((s) => s.isPlanned)
+                                          ? Colors.orange[700]
+                                          : Colors.grey[700],
                                     ),
                                   ),
                                 ),
@@ -610,7 +713,7 @@ class _ShiftSchedulePageState extends State<ShiftSchedulePage> {
               },
             ),
           ),
-          
+
           // Bottom Stats
           Container(
             padding: const EdgeInsets.all(20),
@@ -633,10 +736,7 @@ class _ShiftSchedulePageState extends State<ShiftSchedulePage> {
                     children: [
                       Text(
                         AppLocalizations.of(context)!.thisWeek,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey[600],
-                        ),
+                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -655,16 +755,28 @@ class _ShiftSchedulePageState extends State<ShiftSchedulePage> {
                     final scaffoldMessenger = ScaffoldMessenger.of(context);
                     showDialog(
                       context: context,
-                      builder: (context) => AddShiftDialog(
+                      builder: (dialogContext) => AddShiftDialog(
                         onSave: (shift) async {
                           try {
                             await FirestoreService().addShift(shift);
+                            if (!mounted || !scaffoldMessenger.mounted) return;
                             scaffoldMessenger.showSnackBar(
-                              const SnackBar(content: Text('Shift added successfully!')),
+                              SnackBar(
+                                content: Text(
+                                  LocalizedAppText.shiftSavedSuccessfully(
+                                    context,
+                                  ),
+                                ),
+                              ),
                             );
                           } catch (e) {
+                            if (!mounted || !scaffoldMessenger.mounted) return;
                             scaffoldMessenger.showSnackBar(
-                              SnackBar(content: Text('Error adding shift: $e')),
+                              SnackBar(
+                                content: Text(
+                                  LocalizedAppText.errorAddingShift(context, e),
+                                ),
+                              ),
                             );
                           }
                         },
@@ -686,11 +798,7 @@ class _ShiftSchedulePageState extends State<ShiftSchedulePage> {
                         ),
                       ],
                     ),
-                    child: const Icon(
-                      Icons.add,
-                      color: Colors.white,
-                      size: 24,
-                    ),
+                    child: const Icon(Icons.add, color: Colors.white, size: 24),
                   ),
                 ),
                 Expanded(
@@ -698,10 +806,7 @@ class _ShiftSchedulePageState extends State<ShiftSchedulePage> {
                     children: [
                       Text(
                         AppLocalizations.of(context)!.dailyAvg,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey[600],
-                        ),
+                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                       ),
                       const SizedBox(height: 4),
                       Text(

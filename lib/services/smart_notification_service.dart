@@ -10,16 +10,19 @@ import 'package:permission_handler/permission_handler.dart';
 import '../models/shift.dart';
 
 class SmartNotificationService {
-  static final SmartNotificationService _instance = SmartNotificationService._internal();
+  static final SmartNotificationService _instance =
+      SmartNotificationService._internal();
   factory SmartNotificationService() => _instance;
   SmartNotificationService._internal();
 
-  final FlutterLocalNotificationsPlugin _localNotifications = FlutterLocalNotificationsPlugin();
+  final FlutterLocalNotificationsPlugin _localNotifications =
+      FlutterLocalNotificationsPlugin();
   bool _isInitialized = false;
   Timer? _dailyCheckTimer;
 
   static const String _lastNotificationDateKey = 'last_notification_date';
-  static const String _lastRestDayNotificationKey = 'last_rest_day_notification';
+  static const String _lastRestDayNotificationKey =
+      'last_rest_day_notification';
 
   Future<void> initialize() async {
     if (_isInitialized) return;
@@ -27,14 +30,15 @@ class SmartNotificationService {
     // Initialize timezone data
     tz_data.initializeTimeZones();
 
-    const AndroidInitializationSettings androidSettings = 
+    const AndroidInitializationSettings androidSettings =
         AndroidInitializationSettings('@mipmap/ic_launcher');
-    
-    const DarwinInitializationSettings iosSettings = DarwinInitializationSettings(
-      requestAlertPermission: true,
-      requestBadgePermission: true,
-      requestSoundPermission: true,
-    );
+
+    const DarwinInitializationSettings iosSettings =
+        DarwinInitializationSettings(
+          requestAlertPermission: true,
+          requestBadgePermission: true,
+          requestSoundPermission: true,
+        );
 
     const InitializationSettings initSettings = InitializationSettings(
       android: androidSettings,
@@ -53,25 +57,29 @@ class SmartNotificationService {
 
     // Create notification channels for Android
     if (!kIsWeb) {
-      const AndroidNotificationChannel morningChannel = AndroidNotificationChannel(
-        'morning_reminders',
-        'Morning Reminders',
-        description: 'Morning shift reminders',
-        importance: Importance.defaultImportance,
-        playSound: true,
-      );
+      const AndroidNotificationChannel morningChannel =
+          AndroidNotificationChannel(
+            'morning_reminders',
+            'Morning Reminders',
+            description: 'Morning shift reminders',
+            importance: Importance.defaultImportance,
+            playSound: true,
+          );
 
-      const AndroidNotificationChannel eveningChannel = AndroidNotificationChannel(
-        'evening_reminders', 
-        'Evening Rest Day Messages',
-        description: 'Evening rest day messages',
-        importance: Importance.low,
-        playSound: false,
-      );
+      const AndroidNotificationChannel eveningChannel =
+          AndroidNotificationChannel(
+            'evening_reminders',
+            'Evening Rest Day Messages',
+            description: 'Evening rest day messages',
+            importance: Importance.low,
+            playSound: false,
+          );
 
       final androidPlugin = _localNotifications
-          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
-      
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+
       await androidPlugin?.createNotificationChannel(morningChannel);
       await androidPlugin?.createNotificationChannel(eveningChannel);
       try {
@@ -83,13 +91,13 @@ class SmartNotificationService {
     }
 
     _isInitialized = true;
-    
+
     // Start daily monitoring (in-app)
     _startDailyMonitoring();
 
     // Schedule OS-level notifications for next 30 days
     await scheduleTimeBasedNotifications();
-    
+
     // Setup periodic refresh of notifications (every app launch)
     await _setupPeriodicRefresh();
   }
@@ -101,7 +109,7 @@ class SmartNotificationService {
     final lastRefresh = prefs.getString(lastRefreshKey);
     final now = DateTime.now();
     final today = '${now.year}-${now.month}-${now.day}';
-    
+
     // Refresh notifications once per day
     if (lastRefresh != today) {
       await scheduleTimeBasedNotifications();
@@ -113,7 +121,7 @@ class SmartNotificationService {
   /// Start monitoring shifts daily
   void _startDailyMonitoring() {
     _dailyCheckTimer?.cancel();
-    
+
     // Only run timer-based check once per hour, and only for basic time checks
     // The main logic should rely on OS-level scheduled notifications
     _dailyCheckTimer = Timer.periodic(const Duration(hours: 2), (timer) {
@@ -129,16 +137,16 @@ class SmartNotificationService {
     try {
       // This function will be called by MainScreen with actual shift data
       debugPrint('Performing daily notification check at ${DateTime.now()}');
-      
+
       // For now, we'll trigger a basic time-based check
       final now = DateTime.now();
-      
+
       // If it's 11 AM, send morning reminder immediately
       if (now.hour == 11 && now.minute <= 30) {
         await _sendMorningReminder();
       }
-      
-      // If it's 10 PM, send evening rest day message immediately  
+
+      // If it's 10 PM, send evening rest day message immediately
       if (now.hour == 22 && now.minute <= 30) {
         await _sendEveningRestDayMessage();
       }
@@ -158,28 +166,36 @@ class SmartNotificationService {
     // Prevent too frequent calls - only check once per hour
     final lastCheckKey = 'last_smart_notification_check';
     final lastCheck = prefs.getInt(lastCheckKey) ?? 0;
-    final currentHour = now.millisecondsSinceEpoch ~/ (1000 * 60 * 60); // Current hour as integer
-    
+    final currentHour =
+        now.millisecondsSinceEpoch ~/
+        (1000 * 60 * 60); // Current hour as integer
+
     if (lastCheck == currentHour) {
       debugPrint('Smart notification already checked this hour, skipping...');
       return;
     }
-    
+
     await prefs.setInt(lastCheckKey, currentHour);
 
     // Get today's shifts
     final todayShifts = allShifts.where((shift) {
-      final shiftDate = DateTime(shift.date.year, shift.date.month, shift.date.day);
+      final shiftDate = DateTime(
+        shift.date.year,
+        shift.date.month,
+        shift.date.day,
+      );
       return shiftDate.isAtSameMomentAs(today);
     }).toList();
 
-    debugPrint('Checking shifts at ${DateTime.now()}: ${todayShifts.length} shifts today');
+    debugPrint(
+      'Checking shifts at ${DateTime.now()}: ${todayShifts.length} shifts today',
+    );
 
     // Morning reminder logic - only at 11 AM hour
     if (now.hour == 11) {
       final lastNotificationDate = prefs.getString(_lastNotificationDateKey);
       final todayString = '${today.year}-${today.month}-${today.day}';
-      
+
       // Only send once per day and only if no shifts logged
       if (lastNotificationDate != todayString && todayShifts.isEmpty) {
         await _sendMorningReminder();
@@ -192,7 +208,7 @@ class SmartNotificationService {
     if (now.hour == 22) {
       final lastRestDayDate = prefs.getString(_lastRestDayNotificationKey);
       final todayString = '${today.year}-${today.month}-${today.day}';
-      
+
       // Only send once per day and only if no shifts logged
       if (lastRestDayDate != todayString && todayShifts.isEmpty) {
         await _sendEveningRestDayMessage();
@@ -225,7 +241,8 @@ class SmartNotificationService {
     ];
 
     final messageList = isTr ? messagesTr : messagesEn;
-    final randomMessage = messageList[DateTime.now().millisecond % messageList.length];
+    final randomMessage =
+        messageList[DateTime.now().millisecond % messageList.length];
     final title = isTr ? 'EarnTab Günlük Kontrol' : 'EarnTab Check-in';
 
     await _localNotifications.show(
@@ -282,7 +299,7 @@ class SmartNotificationService {
       const NotificationDetails(
         android: AndroidNotificationDetails(
           'evening_reminders',
-          'Evening Rest Day Messages', 
+          'Evening Rest Day Messages',
           channelDescription: 'Evening rest day confirmation messages',
           importance: Importance.low,
           priority: Priority.low,
@@ -313,17 +330,17 @@ class SmartNotificationService {
     await _localNotifications.cancel(1002); // Evening rest day
     await _localNotifications.cancel(2001); // Old morning
     await _localNotifications.cancel(2002); // Old evening
-    
+
     // Cancel all scheduled notifications for next 60 days
     for (int i = 0; i < 60; i++) {
       await _localNotifications.cancel(3000 + i); // Morning notifications
       await _localNotifications.cancel(4000 + i); // Evening notifications
     }
-    
+
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_lastNotificationDateKey);
     await prefs.remove(_lastRestDayNotificationKey);
-    
+
     debugPrint('All smart notifications cancelled');
   }
 
@@ -347,7 +364,7 @@ class SmartNotificationService {
     // Schedule notifications for the next 30 days
     for (int dayOffset = 0; dayOffset < 30; dayOffset++) {
       final targetDate = DateTime.now().add(Duration(days: dayOffset));
-      
+
       // Morning notification (11:00 AM)
       final morningTime = tz.TZDateTime(
         tz.local,
@@ -370,7 +387,7 @@ class SmartNotificationService {
 
       // Only schedule future notifications
       final now = tz.TZDateTime.now(tz.local);
-      
+
       if (morningTime.isAfter(now)) {
         // Morning reminder messages
         final morningMessagesEn = [
@@ -390,7 +407,9 @@ class SmartNotificationService {
 
         final morningList = isTr ? morningMessagesTr : morningMessagesEn;
         final morningMessage = morningList[dayOffset % morningList.length];
-        final morningTitle = isTr ? 'EarnTab Günlük Kontrol' : 'EarnTab Daily Check';
+        final morningTitle = isTr
+            ? 'EarnTab Günlük Kontrol'
+            : 'EarnTab Daily Check';
 
         await _localNotifications.zonedSchedule(
           3000 + dayOffset,
@@ -402,7 +421,8 @@ class SmartNotificationService {
               'morning_reminders',
               'Morning Reminders',
               channelDescription: 'Daily morning check reminders',
-              importance: Importance.high, // Changed to high for better delivery
+              importance:
+                  Importance.high, // Changed to high for better delivery
               priority: Priority.high, // Changed to high priority
               icon: '@mipmap/ic_launcher',
               color: const Color(0xFF2196F3),
@@ -416,11 +436,14 @@ class SmartNotificationService {
               presentAlert: true,
               presentBadge: true,
               presentSound: true,
-              interruptionLevel: InterruptionLevel.timeSensitive, // High priority for iOS
+              interruptionLevel:
+                  InterruptionLevel.timeSensitive, // High priority for iOS
             ),
           ),
-          androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle, // Changed for exact timing
-          uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+          androidScheduleMode: AndroidScheduleMode
+              .exactAllowWhileIdle, // Changed for exact timing
+          uiLocalNotificationDateInterpretation:
+              UILocalNotificationDateInterpretation.absoluteTime,
           matchDateTimeComponents: null, // Don't repeat, schedule exact time
         );
       }
@@ -444,7 +467,9 @@ class SmartNotificationService {
 
         final eveningList = isTr ? eveningMessagesTr : eveningMessagesEn;
         final eveningMessage = eveningList[dayOffset % eveningList.length];
-        final eveningTitle = isTr ? 'EarnTab • İzin Günü' : 'EarnTab • Rest Day';
+        final eveningTitle = isTr
+            ? 'EarnTab • İzin Günü'
+            : 'EarnTab • Rest Day';
 
         await _localNotifications.zonedSchedule(
           4000 + dayOffset,
@@ -456,7 +481,8 @@ class SmartNotificationService {
               'evening_reminders',
               'Evening Rest Day Messages',
               channelDescription: 'Evening rest day confirmation messages',
-              importance: Importance.defaultImportance, // Medium importance for evening
+              importance:
+                  Importance.defaultImportance, // Medium importance for evening
               priority: Priority.defaultPriority,
               icon: '@mipmap/ic_launcher',
               color: const Color(0xFF4CAF50),
@@ -469,23 +495,28 @@ class SmartNotificationService {
               presentAlert: true,
               presentBadge: false,
               presentSound: true, // Enable sound for evening
-              interruptionLevel: InterruptionLevel.passive, // Lower priority for iOS evening
+              interruptionLevel:
+                  InterruptionLevel.passive, // Lower priority for iOS evening
             ),
           ),
-          androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle, // Changed for exact timing
-          uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+          androidScheduleMode: AndroidScheduleMode
+              .exactAllowWhileIdle, // Changed for exact timing
+          uiLocalNotificationDateInterpretation:
+              UILocalNotificationDateInterpretation.absoluteTime,
           matchDateTimeComponents: null, // Don't repeat, schedule exact time
         );
       }
     }
 
-    debugPrint('Time-based notifications scheduled for next 30 days with exact timing');
+    debugPrint(
+      'Time-based notifications scheduled for next 30 days with exact timing',
+    );
   }
 
   /// Manually refresh notifications (call this periodically)
   Future<void> refreshNotifications() async {
     if (!_isInitialized) await initialize();
-    
+
     debugPrint('Manually refreshing notifications...');
     await scheduleTimeBasedNotifications();
   }
@@ -502,7 +533,7 @@ class SmartNotificationService {
     try {
       // Try to get the system timezone
       final String timeZoneName = DateTime.now().timeZoneName;
-      
+
       // Map common timezone abbreviations to IANA timezone names
       // This is a simplified mapping - you may need to expand based on your users' locations
       final Map<String, String> tzMap = {
@@ -523,9 +554,10 @@ class SmartNotificationService {
         'TRT': 'Europe/Istanbul', // Turkey Time
         '+03': 'Europe/Istanbul', // Turkey UTC+3
       };
-      
+
       // Return mapped timezone or default
-      return tzMap[timeZoneName] ?? 'Europe/Istanbul'; // Default to Istanbul for Turkish app
+      return tzMap[timeZoneName] ??
+          'Europe/Istanbul'; // Default to Istanbul for Turkish app
     } catch (e) {
       debugPrint('Error getting timezone: $e');
       return 'Europe/Istanbul'; // Default fallback

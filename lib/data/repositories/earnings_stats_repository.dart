@@ -7,22 +7,19 @@ import '../../models/user.dart';
 import 'base_repository.dart';
 
 /// Kazanç istatistiklerini yöneten repository
-/// 
+///
 /// Bu repository, kullanıcıların aylık kazanç verilerini
 /// ana seviye koleksiyonuna kaydetmek için kullanılır.
 /// Admin panel/web sitesi için sorgulanabilir veri sağlar.
 class EarningsStatsRepository extends BaseRepository {
-  EarningsStatsRepository({
-    super.firestore,
-    super.auth,
-  });
+  EarningsStatsRepository({super.firestore, super.auth});
 
   /// Ana seviye earnings_stats koleksiyonu (tüm kullanıcılar için sorgulanabilir)
   CollectionReference get _statsCollection =>
       firestore.collection(AppStrings.earningsStatsCollection);
 
   /// Kullanıcının aylık istatistiklerini güncelle
-  /// 
+  ///
   /// Bu metod shift eklendiğinde/güncellendiğinde çağrılır.
   /// Kullanıcının o ayki tüm shift'lerini hesaplar ve earnings_stats'a yazar.
   Future<Result<void>> updateMonthlyStats({
@@ -38,38 +35,39 @@ class EarningsStatsRepository extends BaseRepository {
       // Eyalet ve şehir kontrolü
       final state = userProfile.state ?? 'Unknown';
       final city = userProfile.city ?? 'Unknown';
-      
-      // Ana iş başlığını al (ilk aktif iş)
-      String? jobTitle;
-      if (userProfile.jobs.isNotEmpty) {
-        final activeJob = userProfile.jobs.firstWhere(
-          (job) => job.isActive,
-          orElse: () => userProfile.jobs.first,
-        );
-        jobTitle = activeJob.position;
-      }
 
       // Sadece onaylanmış (planned olmayan) shift'leri hesapla
-      final confirmedShifts = monthlyShifts.where((s) => !s.isPlannedShift).toList();
-      
-      // Toplam kazanç ve saat hesapla
-      final totalEarnings = confirmedShifts.fold(0.0, (total, shift) => total + shift.totalEarnings);
-      final totalHours = confirmedShifts.fold(0.0, (total, shift) => total + shift.workingHours);
+      final confirmedShifts = monthlyShifts
+          .where((s) => !s.isPlannedShift)
+          .toList();
+
+      // Toplam kazanç ve saat hesapla (tüm işler dahil)
+      final totalEarnings = confirmedShifts.fold(
+        0.0,
+        (total, shift) => total + shift.totalEarnings,
+      );
+      final totalHours = confirmedShifts.fold(
+        0.0,
+        (total, shift) => total + shift.workingHours,
+      );
       final shiftCount = confirmedShifts.length;
       final avgRate = totalHours > 0 ? totalEarnings / totalHours : 0.0;
 
       // Ay formatı: "2026-02"
-      final monthStr = '${forMonth.year}-${forMonth.month.toString().padLeft(2, '0')}';
-      
-      // Belge ID'si: userId_month (benzersiz)
-      final docId = '${userId}_$monthStr';
+      final monthStr =
+          '${forMonth.year}-${forMonth.month.toString().padLeft(2, '0')}';
 
-      // İstatistik verisini hazırla
-      final statsData = {
+      // Genel (tüm işler) istatistik dokümanı: userId_month (benzersiz)
+      final overallDocId = '${userId}_$monthStr';
+      final overallData = {
         'userId': userId,
         'state': state,
         'city': city,
-        'jobTitle': jobTitle,
+        'jobId': null,
+        // Bir kullanıcı birden fazla işe sahip olabileceği için tek bir
+        // jobTitle tahmini yapmıyoruz; iş bazlı kırılım için ayrı
+        // dokümanlar yazılıyor (aşağıya bakınız).
+        'jobTitle': null,
         'month': monthStr,
         'year': forMonth.year,
         'monthNumber': forMonth.month,
@@ -80,8 +78,69 @@ class EarningsStatsRepository extends BaseRepository {
         'updatedAt': DateTime.now().toIso8601String(),
       };
 
-      // Firestore'a yaz (varsa güncelle, yoksa oluştur)
-      await _statsCollection.doc(docId).set(statsData, SetOptions(merge: true));
+      await _statsCollection
+          .doc(overallDocId)
+          .set(overallData, SetOptions(merge: true));
+
+      // İş bazlı kırılım: shift'leri jobId'ye göre grupla (jobId olmayanlar
+      // kırılıma dahil edilmez)
+      final Map<String, List<Shift>> shiftsByJob = {};
+      for (final shift in confirmedShifts) {
+        final jobId = shift.jobId;
+        if (jobId == null) continue;
+        shiftsByJob.putIfAbsent(jobId, () => []).add(shift);
+      }
+
+      for (final entry in shiftsByJob.entries) {
+        final jobId = entry.key;
+        final jobShifts = entry.value;
+        final jobEarnings = jobShifts.fold(
+          0.0,
+          (total, shift) => total + shift.totalEarnings,
+        );
+        final jobHours = jobShifts.fold(
+          0.0,
+          (total, shift) => total + shift.workingHours,
+        );
+        final jobAvgRate = jobHours > 0 ? jobEarnings / jobHours : 0.0;
+        final jobTitle = jobShifts.first.jobTitle;
+
+        final jobDocId = '${userId}_${jobId}_$monthStr';
+        final jobData = {
+          'userId': userId,
+          'state': state,
+          'city': city,
+          'jobId': jobId,
+          'jobTitle': jobTitle,
+          'month': monthStr,
+          'year': forMonth.year,
+          'monthNumber': forMonth.month,
+          'totalEarnings': jobEarnings,
+          'totalHours': jobHours,
+          'shiftCount': jobShifts.length,
+          'averageHourlyRate': jobAvgRate,
+          'updatedAt': DateTime.now().toIso8601String(),
+        };
+
+        await _statsCollection
+            .doc(jobDocId)
+            .set(jobData, SetOptions(merge: true));
+      }
+
+      // Bu ay için artık shift'i kalmayan iş dokümanlarını temizle (ör. son
+      // shift başka bir işe taşındıysa eski dokümanda veri kalmasın)
+      final existingJobDocs = await _statsCollection
+          .where('userId', isEqualTo: userId)
+          .where('month', isEqualTo: monthStr)
+          .get();
+
+      for (final doc in existingJobDocs.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final existingJobId = data['jobId'] as String?;
+        if (existingJobId != null && !shiftsByJob.containsKey(existingJobId)) {
+          await doc.reference.delete();
+        }
+      }
     });
   }
 
@@ -116,7 +175,10 @@ class EarningsStatsRepository extends BaseRepository {
   }
 
   /// Şehir bazlı istatistikleri getir (admin için)
-  Future<Result<List<EarningsStats>>> getStatsByCity(String state, String city) async {
+  Future<Result<List<EarningsStats>>> getStatsByCity(
+    String state,
+    String city,
+  ) async {
     return safeCall(() async {
       final snapshot = await _statsCollection
           .where('state', isEqualTo: state)
@@ -132,7 +194,10 @@ class EarningsStatsRepository extends BaseRepository {
   }
 
   /// Belirli ay için eyalet ortalaması hesapla (admin için)
-  Future<Result<Map<String, dynamic>>> getStateAverageForMonth(String state, String month) async {
+  Future<Result<Map<String, dynamic>>> getStateAverageForMonth(
+    String state,
+    String month,
+  ) async {
     return safeCall(() async {
       final snapshot = await _statsCollection
           .where('state', isEqualTo: state)

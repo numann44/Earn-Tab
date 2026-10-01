@@ -811,6 +811,12 @@
   "maxJobsAllowed": "En fazla 5 iş eklenebilir",
   "@maxJobsAllowed": {"description": "Max jobs tooltip"},
 
+  "selectJobOptional": "İş (opsiyonel)",
+  "@selectJobOptional": {"description": "Label for the job picker dropdown on shift dialogs"},
+
+  "customRate": "Özel ücret",
+  "@customRate": {"description": "Job picker dropdown option for a manually entered hourly rate"},
+
   "jobsSuffix": "iş",
   "@jobsSuffix": {"description": "Jobs suffix for count"},
 
@@ -1314,7 +1320,7 @@
   "featureFinancialAssistant": "Finansal Asistan",
   "@featureFinancialAssistant": {"description": "Finansal asistan özellik başlığı"},
 
-  "featureFinancialAssistantDesc": "Veriye dayalı tahminler ve analizler",
+  "featureFinancialAssistantDesc": "Yapay zeka destekli tahminler ve analizler",
   "@featureFinancialAssistantDesc": {"description": "Finansal asistan özellik açıklaması"},
 
   "featureCurrencyConverter": "Döviz Çevirici",

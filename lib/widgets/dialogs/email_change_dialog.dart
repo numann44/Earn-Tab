@@ -4,7 +4,7 @@ import '../../providers/auth_provider.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Dialog widget for changing user email address.
-/// 
+///
 /// Requires current password for verification before email change.
 class EmailChangeDialog extends StatefulWidget {
   const EmailChangeDialog({super.key});
@@ -28,7 +28,7 @@ class _EmailChangeDialogState extends State<EmailChangeDialog> {
   Future<void> _handleSubmit() async {
     final newEmail = _newEmailController.text.trim();
     final password = _passwordController.text;
-    
+
     if (newEmail.isEmpty || password.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -43,25 +43,25 @@ class _EmailChangeDialogState extends State<EmailChangeDialog> {
 
     final authProvider = context.read<AuthProvider>();
     final success = await authProvider.updateEmail(newEmail, password);
-    
-    if (!context.mounted) return;
-    
+
+    if (!mounted) return;
+
     setState(() => _isLoading = false);
     Navigator.pop(context);
-    
+
     if (success) {
-      if (context.mounted) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppLocalizations.of(context)!.emailUpdated),
-          ),
+          SnackBar(content: Text(AppLocalizations.of(context)!.emailUpdated)),
         );
       }
     } else {
-      if (context.mounted) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(authProvider.error ?? AppLocalizations.of(context)!.updateFailed),
+            content: Text(
+              authProvider.error ?? AppLocalizations.of(context)!.updateFailed,
+            ),
             backgroundColor: Colors.red,
           ),
         );
@@ -121,8 +121,5 @@ class _EmailChangeDialogState extends State<EmailChangeDialog> {
 
 /// Shows the email change dialog.
 void showEmailChangeDialog(BuildContext context) {
-  showDialog(
-    context: context,
-    builder: (context) => const EmailChangeDialog(),
-  );
+  showDialog(context: context, builder: (context) => const EmailChangeDialog());
 }

@@ -7,10 +7,7 @@ import 'base_repository.dart';
 
 /// Gider limiti verilerini yöneten repository
 class ExpenseLimitRepository extends BaseRepository {
-  ExpenseLimitRepository({
-    super.firestore,
-    super.auth,
-  });
+  ExpenseLimitRepository({super.firestore, super.auth});
 
   /// Expense limits collection referansı
   CollectionReference get _collection =>
@@ -101,11 +98,11 @@ class ExpenseLimitRepository extends BaseRepository {
   }) async {
     return safeCall(() async {
       final limitResult = await getLimitByCategory(category);
-      
+
       if (limitResult.isFailure) {
         return false;
       }
-      
+
       final limit = limitResult.dataOrNull;
       if (limit == null) {
         return false; // Limit yok, aşım olmaz
@@ -134,7 +131,10 @@ class ExpenseLimitRepository extends BaseRepository {
             expense.date.isAfter(startDate.subtract(const Duration(days: 1)));
       });
 
-      final currentSpending = periodExpenses.fold(0.0, (sum, e) => sum + e.amount);
+      final currentSpending = periodExpenses.fold(
+        0.0,
+        (total, e) => total + e.amount,
+      );
 
       return (currentSpending + newAmount) > limit.limitAmount;
     });
@@ -146,6 +146,9 @@ class ExpenseLimitRepository extends BaseRepository {
     required double currentSpending,
   }) {
     if (limit.limitAmount <= 0) return 0;
-    return (currentSpending / limit.limitAmount * 100).clamp(0.0, double.infinity);
+    return (currentSpending / limit.limitAmount * 100).clamp(
+      0.0,
+      double.infinity,
+    );
   }
 }

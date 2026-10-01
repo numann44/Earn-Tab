@@ -8,13 +8,14 @@
 class CloudinaryConfig {
   // Replace these with your actual Cloudinary credentials
   static const String cloudName = 'dk3n3iril'; // e.g., 'dxxxxxxx'
-  static const String uploadPreset = 'earn_tab_profile_pictures'; // e.g., 'ml_default'
-  
+  static const String uploadPreset =
+      'earn_tab_profile_pictures'; // e.g., 'ml_default'
+
   // API endpoint
-  static String get uploadUrl => 'https://api.cloudinary.com/v1_1/$cloudName/image/upload';
-  
+  static String get uploadUrl =>
+      'https://api.cloudinary.com/v1_1/$cloudName/image/upload';
+
   // Check if Cloudinary is configured
-  static bool get isConfigured => 
-      cloudName != 'YOUR_CLOUD_NAME' && 
-      uploadPreset != 'YOUR_UPLOAD_PRESET';
+  static bool get isConfigured =>
+      cloudName != 'YOUR_CLOUD_NAME' && uploadPreset != 'YOUR_UPLOAD_PRESET';
 }

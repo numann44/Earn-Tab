@@ -16,8 +16,7 @@ import 'l10n/app_localizations.dart';
 import 'firebase_options.dart';
 
 // Screens
-import 'screens/login_screen.dart';
-import 'screens/main_screen.dart';
+import 'screens/auth_gate_screen.dart';
 
 // Providers
 import 'providers/auth_provider.dart';
@@ -32,42 +31,33 @@ import 'services/premium_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
-  // Initialize Firebase
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-  
-  // Setup Dependency Injection
-  await setupDependencies();
-  
-  // Initialize Notification Manager (consolidated notification services)
-  final notificationManager = NotificationManager();
-  await notificationManager.initialize();
-  
-  // Initialize FCM/push notifications (legacy support)
-  await PushNotificationService().initialize();
-  
-  // Initialize email verification service for iOS compatibility
-  EmailVerificationService().initialize();
-  
-  // Enable offline persistence for Firestore
-  if (kIsWeb) {
-    FirebaseFirestore.instance.settings = const Settings(
-      persistenceEnabled: true,
-      cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
+
+  // Critical init only: Firebase + DI. Everything else is deferred so that
+  // the UI can render even if a background service hangs or fails.
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
     );
-  } else {
-    // Mobil için özel ayarlar
-    FirebaseFirestore.instance.settings = const Settings(
-      persistenceEnabled: true,
-      cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
-    );
-    
-    // Mobilde network durumunu kontrol et
-    FirebaseFirestore.instance.snapshotsInSync().listen((_) {});
+  } catch (e) {
+    debugPrint('Firebase.initializeApp error: $e');
   }
-  
+
+  try {
+    await setupDependencies();
+  } catch (e) {
+    debugPrint('setupDependencies error: $e');
+  }
+
+  // Firestore settings are cheap and safe to call synchronously here.
+  try {
+    FirebaseFirestore.instance.settings = const Settings(
+      persistenceEnabled: true,
+      cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
+    );
+  } catch (e) {
+    debugPrint('Firestore settings error: $e');
+  }
+
   runApp(
     MultiProvider(
       providers: [
@@ -79,6 +69,36 @@ void main() async {
       child: const EarnTabApp(),
     ),
   );
+
+  // Defer non-critical services until after the first frame so that a hang
+  // in any of them cannot prevent the UI from appearing.
+  WidgetsBinding.instance.addPostFrameCallback((_) async {
+    try {
+      await NotificationManager().initialize();
+    } catch (e) {
+      debugPrint('NotificationManager.initialize error: $e');
+    }
+
+    try {
+      await PushNotificationService().initialize();
+    } catch (e) {
+      debugPrint('PushNotificationService.initialize error: $e');
+    }
+
+    try {
+      EmailVerificationService().initialize();
+    } catch (e) {
+      debugPrint('EmailVerificationService.initialize error: $e');
+    }
+
+    if (!kIsWeb) {
+      try {
+        FirebaseFirestore.instance.snapshotsInSync().listen((_) {});
+      } catch (e) {
+        debugPrint('snapshotsInSync error: $e');
+      }
+    }
+  });
 }
 
 class EarnTabApp extends StatefulWidget {
@@ -106,7 +126,8 @@ class _EarnTabAppState extends State<EarnTabApp> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
-    
+    if (!mounted) return;
+
     switch (state) {
       case AppLifecycleState.resumed:
         // Uygulama foreground'a geldiğinde
@@ -136,20 +157,10 @@ class _EarnTabAppState extends State<EarnTabApp> with WidgetsBindingObserver {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          supportedLocales: const [
-            Locale('en', 'US'),
-            Locale('tr', 'TR'),
-          ],
+          supportedLocales: const [Locale('en', 'US'), Locale('tr', 'TR')],
           // Yeni AppTheme kullanımı
           theme: AppTheme.light,
-          home: Consumer<AuthProvider>(
-            builder: (context, authProvider, _) {
-              if (authProvider.user != null) {
-                return const MainScreen();
-              }
-              return const LoginScreen();
-            },
-          ),
+          home: const AuthGateScreen(),
           debugShowCheckedModeBanner: false,
         );
       },

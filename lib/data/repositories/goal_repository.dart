@@ -6,10 +6,7 @@ import 'base_repository.dart';
 
 /// Kazanç hedefi verilerini yöneten repository
 class GoalRepository extends BaseRepository {
-  GoalRepository({
-    super.firestore,
-    super.auth,
-  });
+  GoalRepository({super.firestore, super.auth});
 
   /// Earning goals collection referansı
   CollectionReference get _collection =>

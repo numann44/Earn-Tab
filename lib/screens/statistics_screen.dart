@@ -18,13 +18,14 @@ class StatisticsScreen extends StatefulWidget {
   });
 
   @override
-  _StatisticsScreenState createState() => _StatisticsScreenState();
+  State<StatisticsScreen> createState() => _StatisticsScreenState();
 }
 
-class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerProviderStateMixin {
+class _StatisticsScreenState extends State<StatisticsScreen>
+    with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
-  
+
   // Date range - defaults to current week
   late DateTime _startDate;
   late DateTime _endDate;
@@ -47,7 +48,11 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
   void _initializeDateRange() {
     final now = DateTime.now();
     final weekday = now.weekday;
-    _startDate = DateTime(now.year, now.month, now.day).subtract(Duration(days: weekday - 1));
+    _startDate = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).subtract(Duration(days: weekday - 1));
     _endDate = _startDate.add(const Duration(days: 6));
     _selectedFilter = 'week';
   }
@@ -61,36 +66,53 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
   // Filter data by date range
   List<Shift> get _filteredShifts {
     return widget.shifts.where((shift) {
-      final shiftDate = DateTime(shift.date.year, shift.date.month, shift.date.day);
+      final shiftDate = DateTime(
+        shift.date.year,
+        shift.date.month,
+        shift.date.day,
+      );
       return shiftDate.isAfter(_startDate.subtract(const Duration(days: 1))) &&
-             shiftDate.isBefore(_endDate.add(const Duration(days: 1)));
+          shiftDate.isBefore(_endDate.add(const Duration(days: 1)));
     }).toList();
   }
 
   List<Expense> get _filteredExpenses {
     return widget.expenses.where((expense) {
-      final expenseDate = DateTime(expense.date.year, expense.date.month, expense.date.day);
-      return expenseDate.isAfter(_startDate.subtract(const Duration(days: 1))) &&
-             expenseDate.isBefore(_endDate.add(const Duration(days: 1)));
+      final expenseDate = DateTime(
+        expense.date.year,
+        expense.date.month,
+        expense.date.day,
+      );
+      return expenseDate.isAfter(
+            _startDate.subtract(const Duration(days: 1)),
+          ) &&
+          expenseDate.isBefore(_endDate.add(const Duration(days: 1)));
     }).toList();
   }
 
   // Calculations
-  double get _totalIncome => _filteredShifts.fold(0.0, (sum, s) => sum + s.estimatedEarnings);
-  double get _totalSalary => _filteredShifts.fold(0.0, (sum, s) => sum + s.salary);
-  double get _totalTips => _filteredShifts.fold(0.0, (sum, s) => sum + s.tips);
-  double get _totalExpenses => _filteredExpenses.fold(0.0, (sum, e) => sum + e.amount);
+  double get _totalIncome =>
+      _filteredShifts.fold(0.0, (total, s) => total + s.estimatedEarnings);
+  double get _totalSalary =>
+      _filteredShifts.fold(0.0, (total, s) => total + s.salary);
+  double get _totalTips =>
+      _filteredShifts.fold(0.0, (total, s) => total + s.tips);
+  double get _totalExpenses =>
+      _filteredExpenses.fold(0.0, (total, e) => total + e.amount);
   double get _netEarnings => _totalIncome - _totalExpenses;
-  double get _totalHours => _filteredShifts.fold(0.0, (sum, s) => sum + s.workingHours);
+  double get _totalHours =>
+      _filteredShifts.fold(0.0, (total, s) => total + s.workingHours);
   int get _shiftCount => _filteredShifts.length;
-  double get _avgEarningsPerShift => _shiftCount > 0 ? _totalIncome / _shiftCount : 0;
-  double get _avgHoursPerShift => _shiftCount > 0 ? _totalHours / _shiftCount : 0;
+  double get _avgEarningsPerShift =>
+      _shiftCount > 0 ? _totalIncome / _shiftCount : 0;
+  double get _avgHoursPerShift =>
+      _shiftCount > 0 ? _totalHours / _shiftCount : 0;
   double get _avgHourlyRate => _totalHours > 0 ? _totalIncome / _totalHours : 0;
 
   void _selectFilter(String filter) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    
+
     setState(() {
       _selectedFilter = filter;
       switch (filter) {
@@ -135,7 +157,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
         );
       },
     );
-    
+
     if (picked != null) {
       setState(() {
         _startDate = picked.start;
@@ -148,7 +170,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
   @override
   Widget build(BuildContext context) {
     final isTr = AppLocalizations.of(context)!.localeName.startsWith('tr');
-    
+
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FA),
       appBar: AppBar(
@@ -167,27 +189,27 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
               // Date Filter Section
               _buildDateFilterSection(isTr),
               const SizedBox(height: 16),
-              
+
               // Summary Cards
               _buildSummaryCards(isTr),
               const SizedBox(height: 20),
-              
+
               // Earnings Breakdown - Donut Chart
               _buildEarningsBreakdownCard(isTr),
               const SizedBox(height: 16),
-              
+
               // Expense Categories - Modern Pie Chart
               _buildExpenseCategoriesCard(isTr),
               const SizedBox(height: 16),
-              
+
               // Income vs Expense - Bar Chart
               _buildIncomeExpenseComparisonCard(isTr),
               const SizedBox(height: 16),
-              
+
               // Shift Statistics Grid
               _buildShiftStatisticsCard(isTr),
               const SizedBox(height: 16),
-              
+
               // Additional Metrics
               _buildAdditionalMetricsCard(isTr),
               const SizedBox(height: 24),
@@ -206,7 +228,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -225,7 +247,11 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
                   ),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.date_range, color: Colors.white, size: 20),
+                child: const Icon(
+                  Icons.date_range,
+                  color: Colors.white,
+                  size: 20,
+                ),
               ),
               const SizedBox(width: 12),
               Text(
@@ -265,12 +291,16 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.calendar_today, size: 16, color: Color(0xFF667EEA)),
+                const Icon(
+                  Icons.calendar_today,
+                  size: 16,
+                  color: Color(0xFF667EEA),
+                ),
                 const SizedBox(width: 8),
                 Text(
-                  _selectedFilter == 'all' 
-                    ? (isTr ? 'Tüm Zamanlar' : 'All Time')
-                    : '${_formatDate(_startDate)} - ${_formatDate(_endDate)}',
+                  _selectedFilter == 'all'
+                      ? (isTr ? 'Tüm Zamanlar' : 'All Time')
+                      : '${_formatDate(_startDate)} - ${_formatDate(_endDate)}',
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
@@ -294,12 +324,20 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
           gradient: isSelected
-              ? const LinearGradient(colors: [Color(0xFF1976D2), Color(0xFF42A5F5)])
+              ? const LinearGradient(
+                  colors: [Color(0xFF1976D2), Color(0xFF42A5F5)],
+                )
               : null,
           color: isSelected ? null : Colors.grey.shade100,
           borderRadius: BorderRadius.circular(20),
           boxShadow: isSelected
-              ? [BoxShadow(color: const Color(0xFF1976D2).withOpacity(0.3), blurRadius: 8, offset: const Offset(0, 2))]
+              ? [
+                  BoxShadow(
+                    color: const Color(0xFF1976D2).withValues(alpha: 0.3),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
               : null,
         ),
         child: Text(
@@ -323,7 +361,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
           gradient: isSelected
-              ? const LinearGradient(colors: [Color(0xFF667EEA), Color(0xFF764BA2)])
+              ? const LinearGradient(
+                  colors: [Color(0xFF667EEA), Color(0xFF764BA2)],
+                )
               : null,
           color: isSelected ? null : Colors.grey.shade100,
           borderRadius: BorderRadius.circular(20),
@@ -373,18 +413,21 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: _buildSummaryCard(
-            isTr ? 'Net' : 'Net',
-            _netEarnings,
-            const [Color(0xFF3B82F6), Color(0xFF60A5FA)],
-            Icons.account_balance_wallet,
-          ),
+          child: _buildSummaryCard(isTr ? 'Net' : 'Net', _netEarnings, const [
+            Color(0xFF3B82F6),
+            Color(0xFF60A5FA),
+          ], Icons.account_balance_wallet),
         ),
       ],
     );
   }
 
-  Widget _buildSummaryCard(String title, double amount, List<Color> colors, IconData icon) {
+  Widget _buildSummaryCard(
+    String title,
+    double amount,
+    List<Color> colors,
+    IconData icon,
+  ) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -396,7 +439,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: colors[0].withOpacity(0.3),
+            color: colors[0].withValues(alpha: 0.3),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -405,7 +448,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: Colors.white.withOpacity(0.8), size: 24),
+          Icon(icon, color: Colors.white.withValues(alpha: 0.8), size: 24),
           const SizedBox(height: 8),
           Text(
             '\$${amount.abs().toStringAsFixed(0)}',
@@ -419,7 +462,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
           Text(
             title,
             style: TextStyle(
-              color: Colors.white.withOpacity(0.9),
+              color: Colors.white.withValues(alpha: 0.9),
               fontSize: 12,
               fontWeight: FontWeight.w500,
             ),
@@ -432,7 +475,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
   Widget _buildEarningsBreakdownCard(bool isTr) {
     final hasSalary = _totalSalary > 0;
     final hasTips = _totalTips > 0;
-    
+
     if (!hasSalary && !hasTips) {
       return _buildEmptyCard(
         isTr ? 'Kazanç Dağılımı' : 'Earnings Breakdown',
@@ -448,7 +491,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -462,15 +505,22 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF10B981).withOpacity(0.1),
+                  color: const Color(0xFF10B981).withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.donut_large, color: Color(0xFF10B981), size: 20),
+                child: const Icon(
+                  Icons.donut_large,
+                  color: Color(0xFF10B981),
+                  size: 20,
+                ),
               ),
               const SizedBox(width: 12),
               Text(
                 isTr ? 'Kazanç Dağılımı' : 'Earnings Breakdown',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ],
           ),
@@ -488,7 +538,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
                         PieChartSectionData(
                           color: const Color(0xFF3B82F6),
                           value: _totalSalary,
-                          title: '${((_totalSalary / _totalIncome) * 100).toStringAsFixed(0)}%',
+                          title:
+                              '${((_totalSalary / _totalIncome) * 100).toStringAsFixed(0)}%',
                           radius: 35,
                           titleStyle: const TextStyle(
                             fontSize: 12,
@@ -499,7 +550,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
                         PieChartSectionData(
                           color: const Color(0xFFF59E0B),
                           value: _totalTips,
-                          title: '${((_totalTips / _totalIncome) * 100).toStringAsFixed(0)}%',
+                          title:
+                              '${((_totalTips / _totalIncome) * 100).toStringAsFixed(0)}%',
                           radius: 35,
                           titleStyle: const TextStyle(
                             fontSize: 12,
@@ -516,14 +568,25 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildLegendItem(isTr ? 'Maaş' : 'Salary', _totalSalary, const Color(0xFF3B82F6)),
+                    _buildLegendItem(
+                      isTr ? 'Maaş' : 'Salary',
+                      _totalSalary,
+                      const Color(0xFF3B82F6),
+                    ),
                     const SizedBox(height: 12),
-                    _buildLegendItem(isTr ? 'Bahşiş' : 'Tips', _totalTips, const Color(0xFFF59E0B)),
+                    _buildLegendItem(
+                      isTr ? 'Bahşiş' : 'Tips',
+                      _totalTips,
+                      const Color(0xFFF59E0B),
+                    ),
                     const SizedBox(height: 16),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF10B981).withOpacity(0.1),
+                        color: const Color(0xFF10B981).withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
@@ -586,8 +649,11 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
     // Group expenses by NORMALIZED category (merge "Yemek" and "food" etc.)
     final Map<String, double> categoryTotals = {};
     for (final expense in _filteredExpenses) {
-      final normalizedCategory = ExpenseHelpers.normalizeCategory(expense.category);
-      categoryTotals[normalizedCategory] = (categoryTotals[normalizedCategory] ?? 0) + expense.amount;
+      final normalizedCategory = ExpenseHelpers.normalizeCategory(
+        expense.category,
+      );
+      categoryTotals[normalizedCategory] =
+          (categoryTotals[normalizedCategory] ?? 0) + expense.amount;
     }
 
     final sortedCategories = categoryTotals.entries.toList()
@@ -617,12 +683,19 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
                   color: const Color(0xFFEF4444).withAlpha(25),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.category, color: Color(0xFFEF4444), size: 20),
+                child: const Icon(
+                  Icons.category,
+                  color: Color(0xFFEF4444),
+                  size: 20,
+                ),
               ),
               const SizedBox(width: 12),
               Text(
                 isTr ? 'Gider Kategorileri' : 'Expense Categories',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ],
           ),
@@ -637,14 +710,18 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
                       sectionsSpace: 2,
                       centerSpaceRadius: 40,
                       sections: sortedCategories.asMap().entries.map((entry) {
-                        final index = entry.key;
                         final category = entry.value;
-                        final percentage = (category.value / _totalExpenses * 100);
-                        final categoryColor = ExpenseHelpers.getCategoryColor(category.key);
+                        final percentage =
+                            (category.value / _totalExpenses * 100);
+                        final categoryColor = ExpenseHelpers.getCategoryColor(
+                          category.key,
+                        );
                         return PieChartSectionData(
                           color: categoryColor,
                           value: category.value,
-                          title: percentage >= 10 ? '${percentage.toStringAsFixed(0)}%' : '',
+                          title: percentage >= 10
+                              ? '${percentage.toStringAsFixed(0)}%'
+                              : '',
                           radius: 45,
                           titleStyle: const TextStyle(
                             fontSize: 11,
@@ -660,41 +737,52 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
                 Expanded(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: sortedCategories.take(5).toList().asMap().entries.map((entry) {
-                      final category = entry.value;
-                      final categoryColor = ExpenseHelpers.getCategoryColor(category.key);
-                      final displayName = ExpenseHelpers.getDisplayName(context, category.key);
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 10,
-                              height: 10,
-                              decoration: BoxDecoration(
-                                color: categoryColor,
-                                borderRadius: BorderRadius.circular(2),
-                              ),
+                    children: sortedCategories
+                        .take(5)
+                        .toList()
+                        .asMap()
+                        .entries
+                        .map((entry) {
+                          final category = entry.value;
+                          final categoryColor = ExpenseHelpers.getCategoryColor(
+                            category.key,
+                          );
+                          final displayName = ExpenseHelpers.getDisplayName(
+                            context,
+                            category.key,
+                          );
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 10,
+                                  height: 10,
+                                  decoration: BoxDecoration(
+                                    color: categoryColor,
+                                    borderRadius: BorderRadius.circular(2),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    displayName,
+                                    style: const TextStyle(fontSize: 12),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                Text(
+                                  '\$${category.value.toStringAsFixed(0)}',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                displayName,
-                                style: const TextStyle(fontSize: 12),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            Text(
-                              '\$${category.value.toStringAsFixed(0)}',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    }).toList(),
+                          );
+                        })
+                        .toList(),
                   ),
                 ),
               ],
@@ -702,209 +790,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildEarningsTrendCard(bool isTr) {
-    if (_filteredShifts.isEmpty && _filteredExpenses.isEmpty) {
-      return _buildEmptyCard(
-        isTr ? 'Kazanç Trendi' : 'Earnings Trend',
-        isTr ? 'Henüz veri yok' : 'No data yet',
-        Icons.show_chart,
-      );
-    }
-
-    // Generate data points based on date range
-    final daysDiff = _endDate.difference(_startDate).inDays + 1;
-    final List<FlSpot> incomeSpots = [];
-    final List<FlSpot> expenseSpots = [];
-    
-    for (int i = 0; i < daysDiff && i < 14; i++) {
-      final day = _startDate.add(Duration(days: i));
-      final dayIncome = widget.shifts
-          .where((s) => _isSameDay(s.date, day))
-          .fold(0.0, (sum, s) => sum + s.estimatedEarnings);
-      final dayExpense = widget.expenses
-          .where((e) => _isSameDay(e.date, day))
-          .fold(0.0, (sum, e) => sum + e.amount);
-      
-      incomeSpots.add(FlSpot(i.toDouble(), dayIncome));
-      expenseSpots.add(FlSpot(i.toDouble(), dayExpense));
-    }
-
-    if (incomeSpots.isEmpty) {
-      incomeSpots.add(const FlSpot(0, 0));
-    }
-    if (expenseSpots.isEmpty) {
-      expenseSpots.add(const FlSpot(0, 0));
-    }
-
-    final maxY = [...incomeSpots, ...expenseSpots].map((s) => s.y).reduce((a, b) => a > b ? a : b);
-
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF3B82F6).withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(Icons.trending_up, color: Color(0xFF3B82F6), size: 20),
-                  ),
-                  const SizedBox(width: 12),
-                  Text(
-                    isTr ? 'Kazanç Trendi' : 'Earnings Trend',
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                ],
-              ),
-              Row(
-                children: [
-                  _buildSmallLegend(isTr ? 'Gelir' : 'Income', const Color(0xFF10B981)),
-                  const SizedBox(width: 12),
-                  _buildSmallLegend(isTr ? 'Gider' : 'Expense', const Color(0xFFEF4444)),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-          SizedBox(
-            height: 200,
-            child: LineChart(
-              LineChartData(
-                minY: 0,
-                maxY: maxY > 0 ? maxY * 1.2 : 100,
-                gridData: FlGridData(
-                  show: true,
-                  drawVerticalLine: false,
-                  getDrawingHorizontalLine: (value) => FlLine(
-                    color: Colors.grey.shade200,
-                    strokeWidth: 1,
-                  ),
-                ),
-                titlesData: FlTitlesData(
-                  leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  bottomTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      getTitlesWidget: (value, meta) {
-                        if (value.toInt() >= daysDiff || value.toInt() >= 14) return const SizedBox();
-                        final day = _startDate.add(Duration(days: value.toInt()));
-                        return Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: Text(
-                            '${day.day}',
-                            style: const TextStyle(fontSize: 10, color: Colors.grey),
-                          ),
-                        );
-                      },
-                      interval: daysDiff > 7 ? 2 : 1,
-                    ),
-                  ),
-                ),
-                borderData: FlBorderData(show: false),
-                lineBarsData: [
-                  LineChartBarData(
-                    spots: incomeSpots,
-                    isCurved: true,
-                    color: const Color(0xFF10B981),
-                    barWidth: 3,
-                    isStrokeCapRound: true,
-                    dotData: FlDotData(
-                      show: true,
-                      getDotPainter: (spot, percent, bar, index) => FlDotCirclePainter(
-                        radius: 4,
-                        color: Colors.white,
-                        strokeWidth: 2,
-                        strokeColor: const Color(0xFF10B981),
-                      ),
-                    ),
-                    belowBarData: BarAreaData(
-                      show: true,
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          const Color(0xFF10B981).withOpacity(0.3),
-                          const Color(0xFF10B981).withOpacity(0.0),
-                        ],
-                      ),
-                    ),
-                  ),
-                  LineChartBarData(
-                    spots: expenseSpots,
-                    isCurved: true,
-                    color: const Color(0xFFEF4444),
-                    barWidth: 3,
-                    isStrokeCapRound: true,
-                    dotData: FlDotData(
-                      show: true,
-                      getDotPainter: (spot, percent, bar, index) => FlDotCirclePainter(
-                        radius: 4,
-                        color: Colors.white,
-                        strokeWidth: 2,
-                        strokeColor: const Color(0xFFEF4444),
-                      ),
-                    ),
-                    belowBarData: BarAreaData(
-                      show: true,
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          const Color(0xFFEF4444).withOpacity(0.2),
-                          const Color(0xFFEF4444).withOpacity(0.0),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSmallLegend(String label, Color color) {
-    return Row(
-      children: [
-        Container(
-          width: 8,
-          height: 8,
-          decoration: BoxDecoration(
-            color: color,
-            shape: BoxShape.circle,
-          ),
-        ),
-        const SizedBox(width: 4),
-        Text(
-          label,
-          style: const TextStyle(fontSize: 11, color: Colors.grey),
-        ),
-      ],
     );
   }
 
@@ -916,7 +801,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -930,15 +815,22 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF8B5CF6).withOpacity(0.1),
+                  color: const Color(0xFF8B5CF6).withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.bar_chart, color: Color(0xFF8B5CF6), size: 20),
+                child: const Icon(
+                  Icons.bar_chart,
+                  color: Color(0xFF8B5CF6),
+                  size: 20,
+                ),
               ),
               const SizedBox(width: 12),
               Text(
                 isTr ? 'Gelir vs Gider' : 'Income vs Expense',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ],
           ),
@@ -950,7 +842,10 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
                   isTr ? 'Gelir' : 'Income',
                   _totalIncome,
                   const Color(0xFF10B981),
-                  _totalIncome > _totalExpenses ? 1.0 : (_totalIncome / (_totalExpenses > 0 ? _totalExpenses : 1)),
+                  _totalIncome > _totalExpenses
+                      ? 1.0
+                      : (_totalIncome /
+                            (_totalExpenses > 0 ? _totalExpenses : 1)),
                 ),
               ),
               const SizedBox(width: 16),
@@ -959,7 +854,10 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
                   isTr ? 'Gider' : 'Expense',
                   _totalExpenses,
                   const Color(0xFFEF4444),
-                  _totalExpenses > _totalIncome ? 1.0 : (_totalExpenses / (_totalIncome > 0 ? _totalIncome : 1)),
+                  _totalExpenses > _totalIncome
+                      ? 1.0
+                      : (_totalExpenses /
+                            (_totalIncome > 0 ? _totalIncome : 1)),
                 ),
               ),
             ],
@@ -969,9 +867,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
-                color: _netEarnings >= 0 
-                    ? const Color(0xFF10B981).withOpacity(0.1)
-                    : const Color(0xFFEF4444).withOpacity(0.1),
+                color: _netEarnings >= 0
+                    ? const Color(0xFF10B981).withValues(alpha: 0.1)
+                    : const Color(0xFFEF4444).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Row(
@@ -979,7 +877,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
                 children: [
                   Icon(
                     _netEarnings >= 0 ? Icons.trending_up : Icons.trending_down,
-                    color: _netEarnings >= 0 ? const Color(0xFF10B981) : const Color(0xFFEF4444),
+                    color: _netEarnings >= 0
+                        ? const Color(0xFF10B981)
+                        : const Color(0xFFEF4444),
                     size: 18,
                   ),
                   const SizedBox(width: 8),
@@ -987,7 +887,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
                     '${isTr ? 'Net' : 'Net'}: \$${_netEarnings.toStringAsFixed(0)}',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      color: _netEarnings >= 0 ? const Color(0xFF10B981) : const Color(0xFFEF4444),
+                      color: _netEarnings >= 0
+                          ? const Color(0xFF10B981)
+                          : const Color(0xFFEF4444),
                     ),
                   ),
                 ],
@@ -999,7 +901,12 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
     );
   }
 
-  Widget _buildComparisonBar(String label, double value, Color color, double percentage) {
+  Widget _buildComparisonBar(
+    String label,
+    double value,
+    Color color,
+    double percentage,
+  ) {
     return Column(
       children: [
         Container(
@@ -1021,7 +928,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
                   gradient: LinearGradient(
                     begin: Alignment.bottomCenter,
                     end: Alignment.topCenter,
-                    colors: [color, color.withOpacity(0.7)],
+                    colors: [color, color.withValues(alpha: 0.7)],
                   ),
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -1065,7 +972,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1976D2).withOpacity(0.3),
+            color: const Color(0xFF1976D2).withValues(alpha: 0.3),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -1079,7 +986,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(Icons.work, color: Colors.white, size: 20),
@@ -1143,12 +1050,12 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
       margin: const EdgeInsets.symmetric(horizontal: 4),
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.15),
+        color: Colors.white.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
-          Icon(icon, color: Colors.white.withOpacity(0.8), size: 20),
+          Icon(icon, color: Colors.white.withValues(alpha: 0.8), size: 20),
           const SizedBox(width: 10),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1164,7 +1071,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
               Text(
                 label,
                 style: TextStyle(
-                  color: Colors.white.withOpacity(0.8),
+                  color: Colors.white.withValues(alpha: 0.8),
                   fontSize: 11,
                 ),
               ),
@@ -1179,22 +1086,31 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
     // Calculate actual days with shifts (not calendar days)
     final Set<String> daysWithShifts = {};
     for (final shift in _filteredShifts) {
-      daysWithShifts.add('${shift.date.year}-${shift.date.month}-${shift.date.day}');
+      daysWithShifts.add(
+        '${shift.date.year}-${shift.date.month}-${shift.date.day}',
+      );
     }
     final actualWorkDays = daysWithShifts.length;
-    
+
     // Daily average based on actual work days
-    final dailyAvgIncome = actualWorkDays > 0 ? _totalIncome / actualWorkDays : 0.0;
-    final dailyAvgExpense = actualWorkDays > 0 ? _totalExpenses / actualWorkDays : 0.0;
+    final dailyAvgIncome = actualWorkDays > 0
+        ? _totalIncome / actualWorkDays
+        : 0.0;
+    final dailyAvgExpense = actualWorkDays > 0
+        ? _totalExpenses / actualWorkDays
+        : 0.0;
     final dailyAvgNet = dailyAvgIncome - dailyAvgExpense;
-    
+
     // Savings Rate = Net / Income (how much you keep from what you earn)
-    final savingsRate = _totalIncome > 0 ? ((_netEarnings / _totalIncome) * 100) : 0.0;
-    
+    final savingsRate = _totalIncome > 0
+        ? ((_netEarnings / _totalIncome) * 100)
+        : 0.0;
+
     // Monthly projection based on actual work pattern
     // Assumes same work pattern continues (work days per week ratio)
-    final projectedMonthly = dailyAvgNet * 22; // Assuming ~22 work days per month
-    
+    final projectedMonthly =
+        dailyAvgNet * 22; // Assuming ~22 work days per month
+
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -1219,58 +1135,67 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
                   color: const Color(0xFF6366F1).withAlpha(25),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.insights, color: Color(0xFF6366F1), size: 20),
+                child: const Icon(
+                  Icons.insights,
+                  color: Color(0xFF6366F1),
+                  size: 20,
+                ),
               ),
               const SizedBox(width: 12),
               Text(
                 isTr ? 'Finansal Özet' : 'Financial Summary',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ],
           ),
           const SizedBox(height: 20),
-          
+
           // Savings Rate with explanation
           _buildMetricWithExplanation(
             isTr ? 'Tasarruf Oranı' : 'Savings Rate',
             '${savingsRate.toStringAsFixed(1)}%',
-            isTr 
-                ? 'Kazancınızın %${savingsRate.toStringAsFixed(0)}i kaldı (Gelir - Gider / Gelir)' 
+            isTr
+                ? 'Kazancınızın %${savingsRate.toStringAsFixed(0)}i kaldı (Gelir - Gider / Gelir)'
                 : '${savingsRate.toStringAsFixed(0)}% of your income remained after expenses',
-            savingsRate >= 0 ? const Color(0xFF10B981) : const Color(0xFFEF4444),
+            savingsRate >= 0
+                ? const Color(0xFF10B981)
+                : const Color(0xFFEF4444),
             Icons.savings,
           ),
           const SizedBox(height: 12),
-          
+
           // Hourly Rate
           _buildMetricWithExplanation(
             isTr ? 'Saatlik Ücret' : 'Hourly Rate',
             '\$${_avgHourlyRate.toStringAsFixed(2)}',
-            isTr 
+            isTr
                 ? '${_totalHours.toStringAsFixed(1)} saat çalışma için \$${_totalIncome.toStringAsFixed(0)} kazandınız'
                 : 'Earned \$${_totalIncome.toStringAsFixed(0)} for ${_totalHours.toStringAsFixed(1)} hours worked',
             const Color(0xFF3B82F6),
             Icons.timer,
           ),
           const SizedBox(height: 12),
-          
+
           // Daily Average (per work day)
           _buildMetricWithExplanation(
             isTr ? 'İş Günü Ortalaması' : 'Per Work Day',
             '\$${dailyAvgNet.toStringAsFixed(0)}',
-            isTr 
+            isTr
                 ? '$actualWorkDays iş gününde günlük ortalama net kazanç'
                 : 'Average net earnings across $actualWorkDays work days',
             const Color(0xFFF59E0B),
             Icons.today,
           ),
           const SizedBox(height: 12),
-          
+
           // Monthly Projection
           _buildMetricWithExplanation(
             isTr ? 'Aylık Tahmin' : 'Monthly Estimate',
             '\$${projectedMonthly.toStringAsFixed(0)}',
-            isTr 
+            isTr
                 ? 'Ayda 22 iş günü ile tahmini net kazanç'
                 : 'Estimated monthly net with 22 work days',
             const Color(0xFF8B5CF6),
@@ -1280,8 +1205,14 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
       ),
     );
   }
-  
-  Widget _buildMetricWithExplanation(String label, String value, String explanation, Color color, IconData icon) {
+
+  Widget _buildMetricWithExplanation(
+    String label,
+    String value,
+    String explanation,
+    Color color,
+    IconData icon,
+  ) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -1318,48 +1249,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
           const SizedBox(height: 8),
           Text(
             explanation,
-            style: TextStyle(
-              fontSize: 12,
-              color: Colors.grey[600],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMetricItem(String label, String value, Color color, IconData icon) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.08),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.2)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, color: color, size: 18),
-              const Spacer(),
-              Text(
-                value,
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: color,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 12,
-              color: Colors.black54,
-            ),
+            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
           ),
         ],
       ),
@@ -1374,7 +1264,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -1395,23 +1285,19 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
               const SizedBox(width: 12),
               Text(
                 title,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ],
           ),
           const SizedBox(height: 32),
-          Icon(
-            icon,
-            size: 48,
-            color: Colors.grey.shade300,
-          ),
+          Icon(icon, size: 48, color: Colors.grey.shade300),
           const SizedBox(height: 12),
           Text(
             message,
-            style: TextStyle(
-              fontSize: 14,
-              color: Colors.grey.shade500,
-            ),
+            style: TextStyle(fontSize: 14, color: Colors.grey.shade500),
           ),
           const SizedBox(height: 16),
         ],
@@ -1421,12 +1307,34 @@ class _StatisticsScreenState extends State<StatisticsScreen> with SingleTickerPr
 
   String _formatDate(DateTime date) {
     final months = AppLocalizations.of(context)!.localeName.startsWith('tr')
-        ? ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara']
-        : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        ? [
+            'Oca',
+            'Şub',
+            'Mar',
+            'Nis',
+            'May',
+            'Haz',
+            'Tem',
+            'Ağu',
+            'Eyl',
+            'Eki',
+            'Kas',
+            'Ara',
+          ]
+        : [
+            'Jan',
+            'Feb',
+            'Mar',
+            'Apr',
+            'May',
+            'Jun',
+            'Jul',
+            'Aug',
+            'Sep',
+            'Oct',
+            'Nov',
+            'Dec',
+          ];
     return '${date.day} ${months[date.month - 1]}';
-  }
-
-  bool _isSameDay(DateTime a, DateTime b) {
-    return a.year == b.year && a.month == b.month && a.day == b.day;
   }
 }

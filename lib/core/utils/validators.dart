@@ -99,7 +99,11 @@ class Validators {
   }
 
   /// Şifre eşleşme validasyonu
-  static String? confirmPassword(String? value, String? password, {String? message}) {
+  static String? confirmPassword(
+    String? value,
+    String? password, {
+    String? message,
+  }) {
     if (value != password) {
       return message ?? 'Passwords do not match';
     }
@@ -119,7 +123,10 @@ class Validators {
   }
 
   /// Birden fazla validatörü birleştir
-  static String? combine(String? value, List<String? Function(String?)> validators) {
+  static String? combine(
+    String? value,
+    List<String? Function(String?)> validators,
+  ) {
     for (final validator in validators) {
       final error = validator(value);
       if (error != null) return error;

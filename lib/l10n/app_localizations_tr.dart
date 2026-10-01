@@ -513,6 +513,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get maxJobsAllowed => 'En fazla 5 iş eklenebilir';
 
   @override
+  String get selectJobOptional => 'İş (opsiyonel)';
+
+  @override
+  String get customRate => 'Özel ücret';
+
+  @override
   String get jobsSuffix => 'iş';
 
   @override
@@ -991,7 +997,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get featureFinancialAssistantDesc =>
-      'Veriye dayalı tahminler ve analizler';
+      'Yapay zeka destekli tahminler ve analizler';
 
   @override
   String get featureCurrencyConverter => 'Döviz Çevirici';

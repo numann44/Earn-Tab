@@ -8,11 +8,9 @@ abstract class BaseRepository {
   final FirebaseFirestore _firestore;
   final FirebaseAuth _auth;
 
-  BaseRepository({
-    FirebaseFirestore? firestore,
-    FirebaseAuth? auth,
-  })  : _firestore = firestore ?? FirebaseFirestore.instance,
-        _auth = auth ?? FirebaseAuth.instance;
+  BaseRepository({FirebaseFirestore? firestore, FirebaseAuth? auth})
+    : _firestore = firestore ?? FirebaseFirestore.instance,
+      _auth = auth ?? FirebaseAuth.instance;
 
   /// Firestore instance
   FirebaseFirestore get firestore => _firestore;

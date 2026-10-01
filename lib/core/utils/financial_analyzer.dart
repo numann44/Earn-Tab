@@ -19,11 +19,7 @@ class FinancialAnalysisResult {
 }
 
 /// Represents trend direction
-enum TrendDirection {
-  increasing,
-  decreasing,
-  stable,
-}
+enum TrendDirection { increasing, decreasing, stable }
 
 /// Represents trend analysis result
 class TrendAnalysisResult {
@@ -85,7 +81,9 @@ class FinancialAnalyzer {
   /// Get shifts for current month so far
   List<Shift> get _currentMonthShifts {
     return _confirmedShifts.where((shift) {
-      return shift.date.isAfter(_startOfMonth.subtract(const Duration(days: 1))) &&
+      return shift.date.isAfter(
+            _startOfMonth.subtract(const Duration(days: 1)),
+          ) &&
           shift.date.isBefore(DateTime.now().add(const Duration(days: 1)));
     }).toList();
   }
@@ -93,7 +91,9 @@ class FinancialAnalyzer {
   /// Get expenses for current month so far
   List<Expense> get _currentMonthExpenses {
     return expenses.where((expense) {
-      return expense.date.isAfter(_startOfMonth.subtract(const Duration(days: 1))) &&
+      return expense.date.isAfter(
+            _startOfMonth.subtract(const Duration(days: 1)),
+          ) &&
           expense.date.isBefore(DateTime.now().add(const Duration(days: 1)));
     }).toList();
   }
@@ -128,12 +128,12 @@ class FinancialAnalyzer {
 
   /// Total earnings from ALL shifts (historical)
   double get _totalHistoricalEarnings {
-    return _confirmedShifts.fold(0.0, (sum, s) => sum + s.totalEarnings);
+    return _confirmedShifts.fold(0.0, (total, s) => total + s.totalEarnings);
   }
 
   /// Total expenses from ALL expenses (historical)
   double get _totalHistoricalExpenses {
-    return expenses.fold(0.0, (sum, e) => sum + e.amount);
+    return expenses.fold(0.0, (total, e) => total + e.amount);
   }
 
   /// Average earnings per WORKING DAY (only days with shifts)
@@ -179,36 +179,54 @@ class FinancialAnalyzer {
     }
 
     // Current month actuals
-    final currentMonthIncome = _currentMonthShifts.fold(0.0, (sum, s) => sum + s.totalEarnings);
-    final currentMonthExpense = _currentMonthExpenses.fold(0.0, (sum, e) => sum + e.amount);
+    final currentMonthIncome = _currentMonthShifts.fold(
+      0.0,
+      (total, s) => total + s.totalEarnings,
+    );
+    final currentMonthExpense = _currentMonthExpenses.fold(
+      0.0,
+      (total, e) => total + e.amount,
+    );
+
+    // Calculate average working days per month based on history
+    // Assume similar pattern for remaining days
 
     // Project remaining based on current month's pattern
     double projectedAdditionalIncome = 0;
     double projectedAdditionalExpense = 0;
-    
+
     if (_currentMonthShiftDays > 0 && _daysPassedInMonth > 0) {
       final avgIncomePerWorkDay = currentMonthIncome / _currentMonthShiftDays;
       final workDaysPerMonthRate = _currentMonthShiftDays / _daysPassedInMonth;
-      final expectedRemainingWorkDays = workDaysPerMonthRate * _remainingDaysInMonth;
-      projectedAdditionalIncome = avgIncomePerWorkDay * expectedRemainingWorkDays;
+      final expectedRemainingWorkDays =
+          workDaysPerMonthRate * _remainingDaysInMonth;
+      projectedAdditionalIncome =
+          avgIncomePerWorkDay * expectedRemainingWorkDays;
     } else if (_averageDailyEarnings > 0) {
       // Use historical average if no current month data
       final workDaysRate = _totalShiftDays / 30.0; // rough estimate
-      projectedAdditionalIncome = _averageDailyEarnings * (workDaysRate * _remainingDaysInMonth);
+      projectedAdditionalIncome =
+          _averageDailyEarnings * (workDaysRate * _remainingDaysInMonth);
     }
 
     if (_currentMonthExpenseDays > 0 && _daysPassedInMonth > 0) {
-      final avgExpensePerSpendDay = currentMonthExpense / _currentMonthExpenseDays;
-      final spendDaysPerMonthRate = _currentMonthExpenseDays / _daysPassedInMonth;
-      final expectedRemainingSpendDays = spendDaysPerMonthRate * _remainingDaysInMonth;
-      projectedAdditionalExpense = avgExpensePerSpendDay * expectedRemainingSpendDays;
+      final avgExpensePerSpendDay =
+          currentMonthExpense / _currentMonthExpenseDays;
+      final spendDaysPerMonthRate =
+          _currentMonthExpenseDays / _daysPassedInMonth;
+      final expectedRemainingSpendDays =
+          spendDaysPerMonthRate * _remainingDaysInMonth;
+      projectedAdditionalExpense =
+          avgExpensePerSpendDay * expectedRemainingSpendDays;
     } else if (_averageDailySpending > 0) {
       final spendDaysRate = _totalExpenseDays / 30.0;
-      projectedAdditionalExpense = _averageDailySpending * (spendDaysRate * _remainingDaysInMonth);
+      projectedAdditionalExpense =
+          _averageDailySpending * (spendDaysRate * _remainingDaysInMonth);
     }
 
     final predictedTotalIncome = currentMonthIncome + projectedAdditionalIncome;
-    final predictedTotalExpense = currentMonthExpense + projectedAdditionalExpense;
+    final predictedTotalExpense =
+        currentMonthExpense + projectedAdditionalExpense;
     final predictedSavings = predictedTotalIncome - predictedTotalExpense;
 
     return FinancialAnalysisResult(
@@ -248,8 +266,11 @@ class FinancialAnalyzer {
     }
 
     // Current month actuals
-    final currentMonthExpense = _currentMonthExpenses.fold(0.0, (sum, e) => sum + e.amount);
-    
+    final currentMonthExpense = _currentMonthExpenses.fold(
+      0.0,
+      (total, e) => total + e.amount,
+    );
+
     // Calculate how many days user typically spends per month
     double projectedAdditionalExpense = 0;
     double avgPerSpendDay = _averageDailySpending;
@@ -258,20 +279,24 @@ class FinancialAnalyzer {
     if (_currentMonthExpenseDays > 0 && _daysPassedInMonth > 0) {
       avgPerSpendDay = currentMonthExpense / _currentMonthExpenseDays;
       final spendDaysRate = _currentMonthExpenseDays / _daysPassedInMonth;
-      estimatedRemainingSpendDays = (spendDaysRate * _remainingDaysInMonth).round();
+      estimatedRemainingSpendDays = (spendDaysRate * _remainingDaysInMonth)
+          .round();
       projectedAdditionalExpense = avgPerSpendDay * estimatedRemainingSpendDays;
     } else {
       // Use historical if no current month data
-      estimatedRemainingSpendDays = (_remainingDaysInMonth * 0.5).round(); // assume 50% of days
+      estimatedRemainingSpendDays = (_remainingDaysInMonth * 0.5)
+          .round(); // assume 50% of days
       projectedAdditionalExpense = avgPerSpendDay * estimatedRemainingSpendDays;
     }
 
-    final predictedTotalExpense = currentMonthExpense + projectedAdditionalExpense;
+    final predictedTotalExpense =
+        currentMonthExpense + projectedAdditionalExpense;
 
     return FinancialAnalysisResult(
       title: 'Expense Prediction',
       value: predictedTotalExpense,
-      description: 'Based on \$${avgPerSpendDay.toStringAsFixed(2)} avg per spending day',
+      description:
+          'Based on \$${avgPerSpendDay.toStringAsFixed(2)} avg per spending day',
       isPositive: true,
       details: {
         'currentMonthExpense': currentMonthExpense,
@@ -300,8 +325,11 @@ class FinancialAnalyzer {
     }
 
     // Current month actuals
-    final currentMonthIncome = _currentMonthShifts.fold(0.0, (sum, s) => sum + s.totalEarnings);
-    
+    final currentMonthIncome = _currentMonthShifts.fold(
+      0.0,
+      (total, s) => total + s.totalEarnings,
+    );
+
     // Calculate how many days user typically works per month
     double projectedAdditionalIncome = 0;
     double avgPerWorkDay = _averageDailyEarnings;
@@ -310,11 +338,13 @@ class FinancialAnalyzer {
     if (_currentMonthShiftDays > 0 && _daysPassedInMonth > 0) {
       avgPerWorkDay = currentMonthIncome / _currentMonthShiftDays;
       final workDaysRate = _currentMonthShiftDays / _daysPassedInMonth;
-      estimatedRemainingWorkDays = (workDaysRate * _remainingDaysInMonth).round();
+      estimatedRemainingWorkDays = (workDaysRate * _remainingDaysInMonth)
+          .round();
       projectedAdditionalIncome = avgPerWorkDay * estimatedRemainingWorkDays;
     } else {
       // Use historical if no current month data
-      estimatedRemainingWorkDays = (_remainingDaysInMonth * 0.4).round(); // assume 40% work days
+      estimatedRemainingWorkDays = (_remainingDaysInMonth * 0.4)
+          .round(); // assume 40% work days
       projectedAdditionalIncome = avgPerWorkDay * estimatedRemainingWorkDays;
     }
 
@@ -323,7 +353,8 @@ class FinancialAnalyzer {
     return FinancialAnalysisResult(
       title: 'Income Prediction',
       value: predictedTotalIncome,
-      description: 'Based on \$${avgPerWorkDay.toStringAsFixed(2)} avg per work day',
+      description:
+          'Based on \$${avgPerWorkDay.toStringAsFixed(2)} avg per work day',
       isPositive: true,
       details: {
         'currentMonthIncome': currentMonthIncome,
@@ -355,35 +386,69 @@ class FinancialAnalyzer {
     final previousEnd = now.subtract(const Duration(days: 14));
 
     // Calculate recent period totals
-    final recentShifts = _confirmedShifts.where((s) =>
-        s.date.isAfter(recentStart) && s.date.isBefore(recentEnd.add(const Duration(days: 1)))).toList();
-    final recentExpenses = expenses.where((e) =>
-        e.date.isAfter(recentStart) && e.date.isBefore(recentEnd.add(const Duration(days: 1)))).toList();
+    final recentShifts = _confirmedShifts
+        .where(
+          (s) =>
+              s.date.isAfter(recentStart) &&
+              s.date.isBefore(recentEnd.add(const Duration(days: 1))),
+        )
+        .toList();
+    final recentExpenses = expenses
+        .where(
+          (e) =>
+              e.date.isAfter(recentStart) &&
+              e.date.isBefore(recentEnd.add(const Duration(days: 1))),
+        )
+        .toList();
 
-    final recentIncome = recentShifts.fold(0.0, (sum, s) => sum + s.totalEarnings);
-    final recentExpense = recentExpenses.fold(0.0, (sum, e) => sum + e.amount);
+    final recentIncome = recentShifts.fold(
+      0.0,
+      (total, s) => total + s.totalEarnings,
+    );
+    final recentExpense = recentExpenses.fold(
+      0.0,
+      (total, e) => total + e.amount,
+    );
 
     // Calculate previous period totals
-    final previousShifts = _confirmedShifts.where((s) =>
-        s.date.isAfter(previousStart) && s.date.isBefore(previousEnd.add(const Duration(days: 1)))).toList();
-    final previousExpensesData = expenses.where((e) =>
-        e.date.isAfter(previousStart) && e.date.isBefore(previousEnd.add(const Duration(days: 1)))).toList();
+    final previousShifts = _confirmedShifts
+        .where(
+          (s) =>
+              s.date.isAfter(previousStart) &&
+              s.date.isBefore(previousEnd.add(const Duration(days: 1))),
+        )
+        .toList();
+    final previousExpensesData = expenses
+        .where(
+          (e) =>
+              e.date.isAfter(previousStart) &&
+              e.date.isBefore(previousEnd.add(const Duration(days: 1))),
+        )
+        .toList();
 
-    final previousIncome = previousShifts.fold(0.0, (sum, s) => sum + s.totalEarnings);
-    final previousExpense = previousExpensesData.fold(0.0, (sum, e) => sum + e.amount);
+    final previousIncome = previousShifts.fold(
+      0.0,
+      (total, s) => total + s.totalEarnings,
+    );
+    final previousExpense = previousExpensesData.fold(
+      0.0,
+      (total, e) => total + e.amount,
+    );
 
     // Calculate percentage changes
     double incomeChangePercent = 0;
     double expenseChangePercent = 0;
 
     if (previousIncome > 0) {
-      incomeChangePercent = ((recentIncome - previousIncome) / previousIncome) * 100;
+      incomeChangePercent =
+          ((recentIncome - previousIncome) / previousIncome) * 100;
     } else if (recentIncome > 0) {
       incomeChangePercent = 100;
     }
 
     if (previousExpense > 0) {
-      expenseChangePercent = ((recentExpense - previousExpense) / previousExpense) * 100;
+      expenseChangePercent =
+          ((recentExpense - previousExpense) / previousExpense) * 100;
     } else if (recentExpense > 0) {
       expenseChangePercent = 100;
     }
@@ -432,21 +497,29 @@ class FinancialAnalyzer {
   }
 
   String _generateTrendSummary(TrendDirection income, TrendDirection expense) {
-    if (income == TrendDirection.increasing && expense == TrendDirection.decreasing) {
+    if (income == TrendDirection.increasing &&
+        expense == TrendDirection.decreasing) {
       return 'Great job! Your income is up and expenses are down.';
-    } else if (income == TrendDirection.increasing && expense == TrendDirection.stable) {
+    } else if (income == TrendDirection.increasing &&
+        expense == TrendDirection.stable) {
       return 'Your income is growing while expenses remain stable.';
-    } else if (income == TrendDirection.increasing && expense == TrendDirection.increasing) {
+    } else if (income == TrendDirection.increasing &&
+        expense == TrendDirection.increasing) {
       return 'Both income and expenses are increasing.';
-    } else if (income == TrendDirection.stable && expense == TrendDirection.decreasing) {
+    } else if (income == TrendDirection.stable &&
+        expense == TrendDirection.decreasing) {
       return 'You\'re spending less with stable income.';
-    } else if (income == TrendDirection.stable && expense == TrendDirection.stable) {
+    } else if (income == TrendDirection.stable &&
+        expense == TrendDirection.stable) {
       return 'Your finances are stable this period.';
-    } else if (income == TrendDirection.stable && expense == TrendDirection.increasing) {
+    } else if (income == TrendDirection.stable &&
+        expense == TrendDirection.increasing) {
       return 'Watch out! Expenses are rising with stable income.';
-    } else if (income == TrendDirection.decreasing && expense == TrendDirection.decreasing) {
+    } else if (income == TrendDirection.decreasing &&
+        expense == TrendDirection.decreasing) {
       return 'Both income and expenses are decreasing.';
-    } else if (income == TrendDirection.decreasing && expense == TrendDirection.stable) {
+    } else if (income == TrendDirection.decreasing &&
+        expense == TrendDirection.stable) {
       return 'Caution: Income is dropping with stable expenses.';
     } else {
       return 'Warning: Income is down while expenses are up.';

@@ -8,7 +8,7 @@ class SetEarningGoalDialog extends StatefulWidget {
   final EarningGoal? existingGoal;
 
   const SetEarningGoalDialog({
-    super.key, 
+    super.key,
     required this.onSave,
     this.onDelete,
     this.existingGoal,
@@ -33,7 +33,8 @@ class _SetEarningGoalDialogState extends State<SetEarningGoalDialog> {
     super.initState();
     // If editing existing goal, populate fields
     if (widget.existingGoal != null) {
-      _targetAmountController.text = widget.existingGoal!.targetAmount.toStringAsFixed(0);
+      _targetAmountController.text = widget.existingGoal!.targetAmount
+          .toStringAsFixed(0);
       _targetDate = widget.existingGoal!.targetDate;
     }
   }
@@ -52,9 +53,7 @@ class _SetEarningGoalDialogState extends State<SetEarningGoalDialog> {
       },
       behavior: HitTestBehavior.opaque,
       child: Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
@@ -62,10 +61,7 @@ class _SetEarningGoalDialogState extends State<SetEarningGoalDialog> {
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
-                Color(0xFF1B5E20),
-                Color(0xFF2E7D32),
-              ],
+              colors: [Color(0xFF1B5E20), Color(0xFF2E7D32)],
             ),
           ),
           child: SingleChildScrollView(
@@ -77,9 +73,9 @@ class _SetEarningGoalDialogState extends State<SetEarningGoalDialog> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      widget.existingGoal != null 
-                        ? AppLocalizations.of(context)!.editEarningGoal 
-                        : AppLocalizations.of(context)!.setEarningGoal,
+                      widget.existingGoal != null
+                          ? AppLocalizations.of(context)!.editEarningGoal
+                          : AppLocalizations.of(context)!.setEarningGoal,
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
@@ -93,7 +89,7 @@ class _SetEarningGoalDialogState extends State<SetEarningGoalDialog> {
                   ],
                 ),
                 const SizedBox(height: 20),
-                
+
                 // Target Amount
                 Text(
                   AppLocalizations.of(context)!.targetAmount,
@@ -112,17 +108,23 @@ class _SetEarningGoalDialogState extends State<SetEarningGoalDialog> {
                   ),
                   child: TextField(
                     controller: _targetAmountController,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     onChanged: (value) => setState(() {}),
                     decoration: InputDecoration(
-                      hintText: '${AppLocalizations.of(context)!.dollarPlaceholder}5000',
+                      hintText:
+                          '${AppLocalizations.of(context)!.dollarPlaceholder}5000',
                       border: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(height: 16),
-                
+
                 // Target Date
                 Text(
                   AppLocalizations.of(context)!.targetDateRequired,
@@ -136,12 +138,16 @@ class _SetEarningGoalDialogState extends State<SetEarningGoalDialog> {
                 GestureDetector(
                   onTap: () async {
                     FocusManager.instance.primaryFocus?.unfocus();
-                    
+
                     final date = await showDatePicker(
                       context: context,
-                      initialDate: _targetDate ?? DateTime.now().add(const Duration(days: 30)),
+                      initialDate:
+                          _targetDate ??
+                          DateTime.now().add(const Duration(days: 30)),
                       firstDate: DateTime.now(),
-                      lastDate: DateTime.now().add(const Duration(days: 365 * 3)),
+                      lastDate: DateTime.now().add(
+                        const Duration(days: 365 * 3),
+                      ),
                     );
                     if (date != null) {
                       setState(() {
@@ -151,7 +157,10 @@ class _SetEarningGoalDialogState extends State<SetEarningGoalDialog> {
                   },
                   child: Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(8),
@@ -159,15 +168,21 @@ class _SetEarningGoalDialogState extends State<SetEarningGoalDialog> {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.calendar_today, size: 20, color: Colors.grey),
+                        const Icon(
+                          Icons.calendar_today,
+                          size: 20,
+                          color: Colors.grey,
+                        ),
                         const SizedBox(width: 8),
                         Text(
-                          _targetDate != null 
+                          _targetDate != null
                               ? '${_targetDate!.day}/${_targetDate!.month}/${_targetDate!.year}'
                               : AppLocalizations.of(context)!.selectTargetDate,
                           style: TextStyle(
                             fontSize: 16,
-                            color: _targetDate != null ? Colors.black : Colors.grey[600],
+                            color: _targetDate != null
+                                ? Colors.black
+                                : Colors.grey[600],
                           ),
                         ),
                         const Spacer(),
@@ -178,14 +193,18 @@ class _SetEarningGoalDialogState extends State<SetEarningGoalDialog> {
                                 _targetDate = null;
                               });
                             },
-                            child: const Icon(Icons.clear, size: 20, color: Colors.grey),
+                            child: const Icon(
+                              Icons.clear,
+                              size: 20,
+                              color: Colors.grey,
+                            ),
                           ),
                       ],
                     ),
                   ),
                 ),
                 const SizedBox(height: 20),
-                
+
                 // Info Box
                 Container(
                   width: double.infinity,
@@ -197,11 +216,7 @@ class _SetEarningGoalDialogState extends State<SetEarningGoalDialog> {
                   ),
                   child: Column(
                     children: [
-                      const Icon(
-                        Icons.flag,
-                        color: Colors.green,
-                        size: 20,
-                      ),
+                      const Icon(Icons.flag, color: Colors.green, size: 20),
                       const SizedBox(height: 4),
                       Text(
                         AppLocalizations.of(context)!.earningGoal,
@@ -224,38 +239,47 @@ class _SetEarningGoalDialogState extends State<SetEarningGoalDialog> {
                   ),
                 ),
                 const SizedBox(height: 20),
-                
+
                 // Action Buttons
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: (_isSubmitting || !isFormValid) ? null : () async {
-                      setState(() {
-                        _isSubmitting = true;
-                      });
-                      
-                      try {
-                        FocusManager.instance.primaryFocus?.unfocus();
-                        
-                        final targetAmount = double.parse(_targetAmountController.text);
-                        final earningGoal = EarningGoal(
-                          id: widget.existingGoal?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
-                          targetAmount: targetAmount,
-                          createdDate: widget.existingGoal?.createdDate ?? DateTime.now(),
-                          targetDate: _targetDate!,
-                        );
-                        
-                        Navigator.of(context).pop();
-                        widget.onSave(earningGoal);
-                      } catch (e) {
-                        debugPrint('Error creating earning goal: $e');
-                        if (mounted) {
-                          setState(() {
-                            _isSubmitting = false;
-                          });
-                        }
-                      }
-                    },
+                    onPressed: (_isSubmitting || !isFormValid)
+                        ? null
+                        : () async {
+                            setState(() {
+                              _isSubmitting = true;
+                            });
+
+                            try {
+                              FocusManager.instance.primaryFocus?.unfocus();
+
+                              final targetAmount = double.parse(
+                                _targetAmountController.text,
+                              );
+                              final earningGoal = EarningGoal(
+                                id:
+                                    widget.existingGoal?.id ??
+                                    DateTime.now().millisecondsSinceEpoch
+                                        .toString(),
+                                targetAmount: targetAmount,
+                                createdDate:
+                                    widget.existingGoal?.createdDate ??
+                                    DateTime.now(),
+                                targetDate: _targetDate!,
+                              );
+
+                              Navigator.of(context).pop();
+                              widget.onSave(earningGoal);
+                            } catch (e) {
+                              debugPrint('Error creating earning goal: $e');
+                              if (mounted) {
+                                setState(() {
+                                  _isSubmitting = false;
+                                });
+                              }
+                            }
+                          },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.green,
                       foregroundColor: Colors.white,
@@ -266,20 +290,25 @@ class _SetEarningGoalDialogState extends State<SetEarningGoalDialog> {
                         borderRadius: BorderRadius.circular(8),
                       ),
                     ),
-                    child: _isSubmitting 
+                    child: _isSubmitting
                         ? const SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                Colors.white,
+                              ),
                             ),
                           )
                         : Text(
-                            widget.existingGoal != null 
-                              ? AppLocalizations.of(context)!.updateGoal 
-                              : AppLocalizations.of(context)!.setGoal,
-                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                            widget.existingGoal != null
+                                ? AppLocalizations.of(context)!.updateGoal
+                                : AppLocalizations.of(context)!.setGoal,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                   ),
                 ),
@@ -294,22 +323,34 @@ class _SetEarningGoalDialogState extends State<SetEarningGoalDialog> {
                           final shouldDelete = await showDialog<bool>(
                             context: context,
                             builder: (context) => AlertDialog(
-                              title: Text(AppLocalizations.of(context)!.deleteGoal),
-                              content: Text(AppLocalizations.of(context)!.deleteGoalConfirm),
+                              title: Text(
+                                AppLocalizations.of(context)!.deleteGoal,
+                              ),
+                              content: Text(
+                                AppLocalizations.of(context)!.deleteGoalConfirm,
+                              ),
                               actions: [
                                 TextButton(
-                                  onPressed: () => Navigator.of(context).pop(false),
-                                  child: Text(AppLocalizations.of(context)!.cancel),
+                                  onPressed: () =>
+                                      Navigator.of(context).pop(false),
+                                  child: Text(
+                                    AppLocalizations.of(context)!.cancel,
+                                  ),
                                 ),
                                 TextButton(
-                                  onPressed: () => Navigator.of(context).pop(true),
-                                  style: TextButton.styleFrom(foregroundColor: Colors.red),
-                                  child: Text(AppLocalizations.of(context)!.delete),
+                                  onPressed: () =>
+                                      Navigator.of(context).pop(true),
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: Colors.red,
+                                  ),
+                                  child: Text(
+                                    AppLocalizations.of(context)!.delete,
+                                  ),
                                 ),
                               ],
                             ),
                           );
-                          
+
                           if (shouldDelete == true) {
                             if (!context.mounted) return;
                             Navigator.of(context).pop();
@@ -331,7 +372,10 @@ class _SetEarningGoalDialogState extends State<SetEarningGoalDialog> {
                             const SizedBox(width: 8),
                             Text(
                               AppLocalizations.of(context)!.deleteGoal,
-                              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ],
                         ),

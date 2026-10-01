@@ -8,7 +8,7 @@ import '../services/planned_shift_notification_service.dart';
 class ShiftProvider extends ChangeNotifier {
   List<Shift> _shifts = [];
   DateTime _selectedWeek = DateTime.now();
-  
+
   List<Shift> get shifts => _shifts;
   DateTime get selectedWeek => _selectedWeek;
 
@@ -20,10 +20,12 @@ class ShiftProvider extends ChangeNotifier {
   List<Shift> get currentWeekShifts {
     final startOfWeek = _getStartOfWeek(_selectedWeek);
     final endOfWeek = startOfWeek.add(const Duration(days: 6));
-    
+
     return _shifts.where((shift) {
-      return shift.date.isAfter(startOfWeek.subtract(const Duration(days: 1))) &&
-             shift.date.isBefore(endOfWeek.add(const Duration(days: 1)));
+      return shift.date.isAfter(
+            startOfWeek.subtract(const Duration(days: 1)),
+          ) &&
+          shift.date.isBefore(endOfWeek.add(const Duration(days: 1)));
     }).toList()..sort((a, b) => a.date.compareTo(b.date));
   }
 
@@ -31,8 +33,8 @@ class ShiftProvider extends ChangeNotifier {
   List<Shift> getShiftsForDay(DateTime day) {
     return _shifts.where((shift) {
       return shift.date.year == day.year &&
-             shift.date.month == day.month &&
-             shift.date.day == day.day;
+          shift.date.month == day.month &&
+          shift.date.day == day.day;
     }).toList();
   }
 
@@ -54,19 +56,19 @@ class ShiftProvider extends ChangeNotifier {
 
   // Statistics
   double get totalHours {
-    return _shifts.fold(0, (sum, shift) => sum + shift.workingHours);
+    return _shifts.fold(0, (total, shift) => total + shift.workingHours);
   }
 
   double get totalEarnings {
-    return _shifts.fold(0, (sum, shift) => sum + shift.totalEarnings);
+    return _shifts.fold(0, (total, shift) => total + shift.totalEarnings);
   }
 
   double get totalTips {
-    return _shifts.fold(0, (sum, shift) => sum + shift.tips);
+    return _shifts.fold(0, (total, shift) => total + shift.tips);
   }
 
   double get totalSalary {
-    return _shifts.fold(0, (sum, shift) => sum + shift.salary);
+    return _shifts.fold(0, (total, shift) => total + shift.salary);
   }
 
   // Get statistics for current month
@@ -77,10 +79,16 @@ class ShiftProvider extends ChangeNotifier {
     }).toList();
 
     return {
-      'hours': monthShifts.fold(0, (sum, shift) => sum + shift.workingHours),
-      'earnings': monthShifts.fold(0, (sum, shift) => sum + shift.totalEarnings),
-      'tips': monthShifts.fold(0, (sum, shift) => sum + shift.tips),
-      'salary': monthShifts.fold(0, (sum, shift) => sum + shift.salary),
+      'hours': monthShifts.fold(
+        0,
+        (total, shift) => total + shift.workingHours,
+      ),
+      'earnings': monthShifts.fold(
+        0,
+        (total, shift) => total + shift.totalEarnings,
+      ),
+      'tips': monthShifts.fold(0, (total, shift) => total + shift.tips),
+      'salary': monthShifts.fold(0, (total, shift) => total + shift.salary),
     };
   }
 
@@ -89,14 +97,21 @@ class ShiftProvider extends ChangeNotifier {
     final now = DateTime.now();
     final lastMonth = DateTime(now.year, now.month - 1);
     final monthShifts = _shifts.where((shift) {
-      return shift.date.year == lastMonth.year && shift.date.month == lastMonth.month;
+      return shift.date.year == lastMonth.year &&
+          shift.date.month == lastMonth.month;
     }).toList();
 
     return {
-      'hours': monthShifts.fold(0, (sum, shift) => sum + shift.workingHours),
-      'earnings': monthShifts.fold(0, (sum, shift) => sum + shift.totalEarnings),
-      'tips': monthShifts.fold(0, (sum, shift) => sum + shift.tips),
-      'salary': monthShifts.fold(0, (sum, shift) => sum + shift.salary),
+      'hours': monthShifts.fold(
+        0,
+        (total, shift) => total + shift.workingHours,
+      ),
+      'earnings': monthShifts.fold(
+        0,
+        (total, shift) => total + shift.totalEarnings,
+      ),
+      'tips': monthShifts.fold(0, (total, shift) => total + shift.tips),
+      'salary': monthShifts.fold(0, (total, shift) => total + shift.salary),
     };
   }
 
@@ -109,7 +124,11 @@ class ShiftProvider extends ChangeNotifier {
   }
 
   // Add planned shift
-  void addPlannedShift(DateTime date, String plannedStartTime, String plannedEndTime) {
+  void addPlannedShift(
+    DateTime date,
+    String plannedStartTime,
+    String plannedEndTime,
+  ) {
     final plannedShift = Shift(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       date: date,
@@ -187,12 +206,19 @@ class ShiftProvider extends ChangeNotifier {
       await SmartNotificationService().checkShiftsAndNotify(_shifts);
 
       // Planned shift reminders: schedule for planned shifts needing details, cancel for others
-      final plannedNeedingDetails = _shifts.where((s) => s.isPlannedShift && s.hourlyRate == 0).toList();
-      await PlannedShiftNotificationService().scheduleMultiplePlannedShiftReminders(plannedNeedingDetails);
+      final plannedNeedingDetails = _shifts
+          .where((s) => s.isPlannedShift && s.hourlyRate == 0)
+          .toList();
+      await PlannedShiftNotificationService()
+          .scheduleMultiplePlannedShiftReminders(plannedNeedingDetails);
 
-      final plannedCompleted = _shifts.where((s) => s.isPlannedShift && s.hourlyRate > 0).toList();
+      final plannedCompleted = _shifts
+          .where((s) => s.isPlannedShift && s.hourlyRate > 0)
+          .toList();
       for (final s in plannedCompleted) {
-        await PlannedShiftNotificationService().cancelPlannedShiftReminder(s.id);
+        await PlannedShiftNotificationService().cancelPlannedShiftReminder(
+          s.id,
+        );
       }
     } catch (e) {
       debugPrint('Notification refresh error: $e');
@@ -205,7 +231,9 @@ class ShiftProvider extends ChangeNotifier {
     final shiftsString = prefs.getString('shifts');
     if (shiftsString != null) {
       final shiftsList = json.decode(shiftsString) as List;
-      _shifts = shiftsList.map((shiftJson) => Shift.fromJson(shiftJson)).toList();
+      _shifts = shiftsList
+          .map((shiftJson) => Shift.fromJson(shiftJson))
+          .toList();
       notifyListeners();
     }
   }

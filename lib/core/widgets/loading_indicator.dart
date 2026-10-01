@@ -19,11 +19,7 @@ class LoadingIndicator extends StatelessWidget {
 
   /// Küçük boyut
   factory LoadingIndicator.small({Color? color}) {
-    return LoadingIndicator(
-      size: AppSizes.iconL,
-      color: color,
-      strokeWidth: 2,
-    );
+    return LoadingIndicator(size: AppSizes.iconL, color: color, strokeWidth: 2);
   }
 
   /// Orta boyut
@@ -63,9 +59,7 @@ class LoadingIndicator extends StatelessWidget {
       height: size ?? AppSizes.avatarM,
       child: CircularProgressIndicator(
         strokeWidth: strokeWidth ?? 3,
-        valueColor: AlwaysStoppedAnimation<Color>(
-          color ?? AppColors.primary,
-        ),
+        valueColor: AlwaysStoppedAnimation<Color>(color ?? AppColors.primary),
       ),
     );
 
@@ -112,7 +106,7 @@ class LoadingOverlay extends StatelessWidget {
         child,
         if (isLoading)
           Container(
-            color: backgroundColor ?? Colors.black.withOpacity(0.3),
+            color: backgroundColor ?? Colors.black.withValues(alpha: 0.3),
             child: Center(
               child: Container(
                 padding: const EdgeInsets.all(AppSizes.paddingXL),

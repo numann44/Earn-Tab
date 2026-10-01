@@ -29,12 +29,16 @@ class _EditExpenseDialogState extends State<EditExpenseDialog> {
   void initState() {
     super.initState();
     _titleController = TextEditingController(text: widget.expense.title);
-    _amountController = TextEditingController(text: widget.expense.amount.toString());
+    _amountController = TextEditingController(
+      text: widget.expense.amount.toString(),
+    );
     _selectedDate = widget.expense.date;
-    
+
     // Normalize category to standard key (handles legacy Turkish categories)
-    _selectedCategoryKey = ExpenseHelpers.normalizeCategory(widget.expense.category);
-    
+    _selectedCategoryKey = ExpenseHelpers.normalizeCategory(
+      widget.expense.category,
+    );
+
     // Ensure it's a valid category key
     if (!ExpenseHelpers.categoryKeys.contains(_selectedCategoryKey)) {
       _selectedCategoryKey = 'food';
@@ -56,7 +60,11 @@ class _EditExpenseDialogState extends State<EditExpenseDialog> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
-            const Icon(Icons.warning_amber_rounded, color: Colors.red, size: 28),
+            const Icon(
+              Icons.warning_amber_rounded,
+              color: Colors.red,
+              size: 28,
+            ),
             const SizedBox(width: 10),
             Text(l10n.deleteExpense),
           ],
@@ -75,9 +83,14 @@ class _EditExpenseDialogState extends State<EditExpenseDialog> {
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.red,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
-            child: Text(l10n.delete, style: const TextStyle(color: Colors.white)),
+            child: Text(
+              l10n.delete,
+              style: const TextStyle(color: Colors.white),
+            ),
           ),
         ],
       ),
@@ -87,11 +100,9 @@ class _EditExpenseDialogState extends State<EditExpenseDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    
+
     return Dialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Container(
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
@@ -99,10 +110,7 @@ class _EditExpenseDialogState extends State<EditExpenseDialog> {
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              Color(0xFFFEF3E2),
-              Color(0xFFFFE4C4),
-            ],
+            colors: [Color(0xFFFEF3E2), Color(0xFFFFE4C4)],
           ),
         ),
         child: Column(
@@ -144,7 +152,11 @@ class _EditExpenseDialogState extends State<EditExpenseDialog> {
                   children: [
                     IconButton(
                       onPressed: _showDeleteConfirmation,
-                      icon: const Icon(Icons.delete_outline, color: Colors.red, size: 24),
+                      icon: const Icon(
+                        Icons.delete_outline,
+                        color: Colors.red,
+                        size: 24,
+                      ),
                     ),
                     IconButton(
                       onPressed: () => Navigator.of(context).pop(),
@@ -183,7 +195,10 @@ class _EditExpenseDialogState extends State<EditExpenseDialog> {
                 controller: _titleController,
                 decoration: const InputDecoration(
                   border: InputBorder.none,
-                  contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
                 ),
               ),
             ),
@@ -214,13 +229,18 @@ class _EditExpenseDialogState extends State<EditExpenseDialog> {
               ),
               child: TextField(
                 controller: _amountController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 decoration: InputDecoration(
                   hintText: '\$',
                   hintStyle: TextStyle(color: Colors.grey[400]),
                   prefixIcon: Icon(Icons.attach_money, color: Colors.grey[500]),
                   border: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
                 ),
               ),
             ),
@@ -249,7 +269,9 @@ class _EditExpenseDialogState extends State<EditExpenseDialog> {
                             context: context,
                             initialDate: _selectedDate,
                             firstDate: DateTime(2020),
-                            lastDate: DateTime.now().add(const Duration(days: 365)),
+                            lastDate: DateTime.now().add(
+                              const Duration(days: 365),
+                            ),
                             builder: (context, child) {
                               return Theme(
                                 data: Theme.of(context).copyWith(
@@ -268,7 +290,10 @@ class _EditExpenseDialogState extends State<EditExpenseDialog> {
                           }
                         },
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 14,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(12),
@@ -276,7 +301,11 @@ class _EditExpenseDialogState extends State<EditExpenseDialog> {
                           ),
                           child: Row(
                             children: [
-                              Icon(Icons.calendar_today, size: 18, color: Colors.grey[600]),
+                              Icon(
+                                Icons.calendar_today,
+                                size: 18,
+                                color: Colors.grey[600],
+                              ),
                               const SizedBox(width: 8),
                               Text(
                                 '${_selectedDate.day}/${_selectedDate.month}/${_selectedDate.year}',
@@ -315,7 +344,10 @@ class _EditExpenseDialogState extends State<EditExpenseDialog> {
                           child: DropdownButton<String>(
                             value: _selectedCategoryKey,
                             isExpanded: true,
-                            icon: Icon(Icons.arrow_drop_down, color: Colors.grey[600]),
+                            icon: Icon(
+                              Icons.arrow_drop_down,
+                              color: Colors.grey[600],
+                            ),
                             items: ExpenseHelpers.categories.map((cat) {
                               return DropdownMenuItem(
                                 value: cat.key,
@@ -375,9 +407,12 @@ class _EditExpenseDialogState extends State<EditExpenseDialog> {
                   child: ElevatedButton(
                     onPressed: () {
                       final title = _titleController.text.trim();
-                      final amountText = _amountController.text.replaceAll(',', '.');
+                      final amountText = _amountController.text.replaceAll(
+                        ',',
+                        '.',
+                      );
                       final amount = double.tryParse(amountText) ?? 0;
-                      
+
                       if (title.isNotEmpty && amount > 0) {
                         final updatedExpense = Expense(
                           id: widget.expense.id,

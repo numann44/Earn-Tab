@@ -7,7 +7,11 @@ class SetExpenseLimitDialog extends StatefulWidget {
   final void Function(ExpenseLimit) onSave;
   final ExpenseLimit? existingLimit;
 
-  const SetExpenseLimitDialog({super.key, required this.onSave, this.existingLimit});
+  const SetExpenseLimitDialog({
+    super.key,
+    required this.onSave,
+    this.existingLimit,
+  });
 
   @override
   State<SetExpenseLimitDialog> createState() => _SetExpenseLimitDialogState();
@@ -21,12 +25,16 @@ class _SetExpenseLimitDialogState extends State<SetExpenseLimitDialog> {
   @override
   void initState() {
     super.initState();
-    
+
     if (widget.existingLimit != null) {
       // Normalize existing category and period to standard keys
-      _selectedCategoryKey = ExpenseHelpers.normalizeCategory(widget.existingLimit!.category);
-      _selectedPeriodKey = ExpensePeriodHelpers.normalizePeriod(widget.existingLimit!.period);
-      
+      _selectedCategoryKey = ExpenseHelpers.normalizeCategory(
+        widget.existingLimit!.category,
+      );
+      _selectedPeriodKey = ExpensePeriodHelpers.normalizePeriod(
+        widget.existingLimit!.period,
+      );
+
       // Ensure valid keys
       if (!ExpenseHelpers.categoryKeys.contains(_selectedCategoryKey)) {
         _selectedCategoryKey = 'food';
@@ -34,8 +42,9 @@ class _SetExpenseLimitDialogState extends State<SetExpenseLimitDialog> {
       if (!ExpensePeriodHelpers.periodKeys.contains(_selectedPeriodKey)) {
         _selectedPeriodKey = 'monthly';
       }
-      
-      _limitAmountController.text = widget.existingLimit!.limitAmount.toString();
+
+      _limitAmountController.text = widget.existingLimit!.limitAmount
+          .toString();
     }
   }
 
@@ -49,16 +58,14 @@ class _SetExpenseLimitDialogState extends State<SetExpenseLimitDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isTr = l10n.localeName.startsWith('tr');
-    
+
     return GestureDetector(
       onTap: () {
         FocusManager.instance.primaryFocus?.unfocus();
       },
       behavior: HitTestBehavior.opaque,
       child: Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         child: Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
@@ -66,10 +73,7 @@ class _SetExpenseLimitDialogState extends State<SetExpenseLimitDialog> {
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
-                Color(0xFFEEF2FF),
-                Color(0xFFE0E7FF),
-              ],
+              colors: [Color(0xFFEEF2FF), Color(0xFFE0E7FF)],
             ),
           ),
           child: Column(
@@ -98,7 +102,7 @@ class _SetExpenseLimitDialogState extends State<SetExpenseLimitDialog> {
                       ),
                       const SizedBox(width: 12),
                       Text(
-                        widget.existingLimit != null 
+                        widget.existingLimit != null
                             ? (isTr ? 'Limiti Düzenle' : 'Edit Limit')
                             : (isTr ? 'Limit Belirle' : 'Set Limit'),
                         style: const TextStyle(
@@ -207,7 +211,11 @@ class _SetExpenseLimitDialogState extends State<SetExpenseLimitDialog> {
                         value: period.key,
                         child: Row(
                           children: [
-                            Icon(period.icon, color: const Color(0xFF6366F1), size: 20),
+                            Icon(
+                              period.icon,
+                              color: const Color(0xFF6366F1),
+                              size: 20,
+                            ),
                             const SizedBox(width: 10),
                             Text(
                               period.getDisplayName(context),
@@ -254,13 +262,21 @@ class _SetExpenseLimitDialogState extends State<SetExpenseLimitDialog> {
                 ),
                 child: TextField(
                   controller: _limitAmountController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   decoration: InputDecoration(
                     hintText: isTr ? 'Tutar girin...' : 'Enter amount...',
                     hintStyle: TextStyle(color: Colors.grey[400]),
-                    prefixIcon: Icon(Icons.attach_money, color: Colors.grey[500]),
+                    prefixIcon: Icon(
+                      Icons.attach_money,
+                      color: Colors.grey[500],
+                    ),
                     border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
                   ),
                 ),
               ),
@@ -292,22 +308,33 @@ class _SetExpenseLimitDialogState extends State<SetExpenseLimitDialog> {
                   Expanded(
                     child: ElevatedButton(
                       onPressed: () {
-                        final amountText = _limitAmountController.text.replaceAll(',', '.');
+                        final amountText = _limitAmountController.text
+                            .replaceAll(',', '.');
                         final amount = double.tryParse(amountText) ?? 0;
-                        
+
                         if (amount > 0) {
                           final expenseLimit = ExpenseLimit(
-                            id: widget.existingLimit?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
-                            category: _selectedCategoryKey, // Store standard key
+                            id:
+                                widget.existingLimit?.id ??
+                                DateTime.now().millisecondsSinceEpoch
+                                    .toString(),
+                            category:
+                                _selectedCategoryKey, // Store standard key
                             limitAmount: amount,
                             period: _selectedPeriodKey, // Store standard key
-                            createdAt: widget.existingLimit?.createdAt ?? DateTime.now(),
+                            createdAt:
+                                widget.existingLimit?.createdAt ??
+                                DateTime.now(),
                           );
                           widget.onSave(expenseLimit);
                         } else {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text(isTr ? 'Geçerli bir tutar girin' : 'Enter a valid amount'),
+                              content: Text(
+                                isTr
+                                    ? 'Geçerli bir tutar girin'
+                                    : 'Enter a valid amount',
+                              ),
                             ),
                           );
                         }
@@ -321,7 +348,7 @@ class _SetExpenseLimitDialogState extends State<SetExpenseLimitDialog> {
                         elevation: 2,
                       ),
                       child: Text(
-                        widget.existingLimit != null 
+                        widget.existingLimit != null
                             ? (isTr ? 'Güncelle' : 'Update')
                             : (isTr ? 'Kaydet' : 'Save'),
                         style: const TextStyle(

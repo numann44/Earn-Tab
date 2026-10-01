@@ -28,7 +28,9 @@ class ExpenseLimit {
       category: json['category'] ?? '',
       limitAmount: (json['limitAmount'] ?? 0).toDouble(),
       period: json['period'] ?? 'monthly',
-      createdAt: DateTime.parse(json['createdAt'] ?? DateTime.now().toIso8601String()),
+      createdAt: DateTime.parse(
+        json['createdAt'] ?? DateTime.now().toIso8601String(),
+      ),
     );
   }
 }

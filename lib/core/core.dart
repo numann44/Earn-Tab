@@ -1,5 +1,5 @@
 // Core Module Exports
-// 
+//
 // Bu dosyayı import ederek tüm core modüllerine erişebilirsiniz:
 // import 'package:earn_tab/core/core.dart';
 

@@ -42,10 +42,7 @@ class ExpensePieChart extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            Wrap(
-              spacing: 16,
-              children: _generateLegend(),
-            ),
+            Wrap(spacing: 16, children: _generateLegend()),
           ],
         ),
       ),
@@ -58,18 +55,22 @@ class ExpensePieChart extends StatelessWidget {
     Map<String, double> dataMap = {};
 
     expenses
-        .where((expense) => 
-            expense.date.isAfter(selectedStartOfWeek.subtract(const Duration(days: 1))) &&
-            expense.date.isBefore(endOfWeek.add(const Duration(days: 1))))
+        .where(
+          (expense) =>
+              expense.date.isAfter(
+                selectedStartOfWeek.subtract(const Duration(days: 1)),
+              ) &&
+              expense.date.isBefore(endOfWeek.add(const Duration(days: 1))),
+        )
         .forEach((expense) {
-      String category = expense.category;
-      double amount = expense.amount;
-      if (dataMap.containsKey(category)) {
-        dataMap[category] = dataMap[category]! + amount;
-      } else {
-        dataMap[category] = amount;
-      }
-    });
+          String category = expense.category;
+          double amount = expense.amount;
+          if (dataMap.containsKey(category)) {
+            dataMap[category] = dataMap[category]! + amount;
+          } else {
+            dataMap[category] = amount;
+          }
+        });
 
     return dataMap;
   }
@@ -80,13 +81,15 @@ class ExpensePieChart extends StatelessWidget {
 
     return dataMap.entries.map((entry) {
       return PieChartSectionData(
-        color: Colors.primaries[dataMap.keys.toList().indexOf(entry.key) % Colors.primaries.length],
+        color:
+            Colors.primaries[dataMap.keys.toList().indexOf(entry.key) %
+                Colors.primaries.length],
         value: entry.value,
         title: entry.value.toStringAsFixed(0),
         radius: 50,
         titleStyle: const TextStyle(
-          fontSize: 12, 
-          fontWeight: FontWeight.bold, 
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
           color: Colors.white,
         ),
       );
@@ -104,7 +107,9 @@ class ExpensePieChart extends StatelessWidget {
           Container(
             width: 12,
             height: 12,
-            color: Colors.primaries[dataMap.keys.toList().indexOf(category) % Colors.primaries.length],
+            color:
+                Colors.primaries[dataMap.keys.toList().indexOf(category) %
+                    Colors.primaries.length],
           ),
           const SizedBox(width: 4),
           Text(category, style: const TextStyle(fontSize: 12)),

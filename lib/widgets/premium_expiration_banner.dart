@@ -19,7 +19,7 @@ class PremiumExpirationBanner extends StatelessWidget {
 
         final l10n = AppLocalizations.of(context)!;
         final daysLeft = premiumService.daysUntilExpiration;
-        
+
         final message = daysLeft == 0
             ? l10n.premiumExpiringToday
             : l10n.premiumExpiringDays(daysLeft);
@@ -29,10 +29,7 @@ class PremiumExpirationBanner extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [
-                Colors.amber.shade600,
-                Colors.orange.shade600,
-              ],
+              colors: [Colors.amber.shade600, Colors.orange.shade600],
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
             ),
@@ -97,7 +94,10 @@ class PremiumExpirationBanner extends StatelessWidget {
                 style: TextButton.styleFrom(
                   backgroundColor: Colors.white,
                   foregroundColor: Colors.amber.shade700,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20),
                   ),

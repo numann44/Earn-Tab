@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:in_app_review/in_app_review.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter/services.dart';
 import '../screens/usd_converter_screen.dart';
 import '../screens/financial_assistant_screen.dart';
 import '../models/shift.dart';
 import '../models/expense.dart';
 import 'package:provider/provider.dart';
+import '../core/constants/app_strings.dart';
 import '../l10n/app_localizations.dart';
 import '../services/premium_service.dart';
 import 'premium_screen.dart';
@@ -13,9 +17,9 @@ class MoreScreen extends StatefulWidget {
   final VoidCallback? onNavigateToProfile;
   final List<Shift> allShifts;
   final List<Expense> allExpenses;
-  
+
   const MoreScreen({
-    super.key, 
+    super.key,
     this.onNavigateToProfile,
     required this.allShifts,
     required this.allExpenses,
@@ -27,6 +31,7 @@ class MoreScreen extends StatefulWidget {
 
 class _MoreScreenState extends State<MoreScreen> {
   bool _notificationPermissionGranted = false;
+  final InAppReview _inAppReview = InAppReview.instance;
 
   @override
   void initState() {
@@ -59,110 +64,97 @@ class _MoreScreenState extends State<MoreScreen> {
               ),
             ),
             const SizedBox(height: 20),
-            
+
             // Account Section
-            _buildSectionCard(
-              AppLocalizations.of(context)!.accountSettings,
-              [
-                _buildOptionTile(
-                  Icons.person,
-                  AppLocalizations.of(context)!.personalInformation,
-                  AppLocalizations.of(context)!.updateYourEmail,
-                  Colors.blue,
-                  () {
-                    widget.onNavigateToProfile?.call();
-                  },
-                ),
-                _buildNotificationTile(),
-              ],
-            ),
-            
+            _buildSectionCard(AppLocalizations.of(context)!.accountSettings, [
+              _buildOptionTile(
+                Icons.person,
+                AppLocalizations.of(context)!.personalInformation,
+                AppLocalizations.of(context)!.updateYourEmail,
+                Colors.blue,
+                () {
+                  widget.onNavigateToProfile?.call();
+                },
+              ),
+              _buildNotificationTile(),
+            ]),
+
             const SizedBox(height: 20),
-            
+
             // Extra Tools Section
-            _buildSectionCard(
-              AppLocalizations.of(context)!.extraTools,
-              [
-                _buildOptionTile(
-                  Icons.currency_exchange,
-                  AppLocalizations.of(context)!.usdConverter,
-                  AppLocalizations.of(context)!.usdConverterSubtitle,
-                  Colors.green,
-                  () {
-                    _checkPremiumAndNavigate(
+            _buildSectionCard(AppLocalizations.of(context)!.extraTools, [
+              _buildOptionTile(
+                Icons.currency_exchange,
+                AppLocalizations.of(context)!.usdConverter,
+                AppLocalizations.of(context)!.usdConverterSubtitle,
+                Colors.green,
+                () {
+                  _checkPremiumAndNavigate(
+                    context,
+                    () => Navigator.push(
                       context,
-                      () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => UsdConverterScreen(
-                            allShifts: widget.allShifts,
-                            allExpenses: widget.allExpenses,
-                          ),
+                      MaterialPageRoute(
+                        builder: (context) => UsdConverterScreen(
+                          allShifts: widget.allShifts,
+                          allExpenses: widget.allExpenses,
                         ),
                       ),
-                    );
-                  },
-                  isPremiumFeature: true,
-                ),
-                _buildOptionTile(
-                  Icons.psychology,
-                  AppLocalizations.of(context)!.financialAssistant,
-                  AppLocalizations.of(context)!.financialAssistantSubtitle,
-                  Colors.deepPurple,
-                  () {
-                    _checkPremiumAndNavigate(
+                    ),
+                  );
+                },
+                isPremiumFeature: true,
+              ),
+              _buildOptionTile(
+                Icons.psychology,
+                AppLocalizations.of(context)!.financialAssistant,
+                AppLocalizations.of(context)!.financialAssistantSubtitle,
+                Colors.deepPurple,
+                () {
+                  _checkPremiumAndNavigate(
+                    context,
+                    () => Navigator.push(
                       context,
-                      () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => FinancialAssistantScreen(
-                            allShifts: widget.allShifts,
-                            allExpenses: widget.allExpenses,
-                          ),
+                      MaterialPageRoute(
+                        builder: (context) => FinancialAssistantScreen(
+                          allShifts: widget.allShifts,
+                          allExpenses: widget.allExpenses,
                         ),
                       ),
-                    );
-                  },
-                  isPremiumFeature: true,
-                ),
-              ],
-            ),
-            
+                    ),
+                  );
+                },
+                isPremiumFeature: true,
+              ),
+            ]),
+
             const SizedBox(height: 20),
-            
+
             // App Section
-            _buildSectionCard(
-              AppLocalizations.of(context)!.aboutApp,
-              [
-                _buildOptionTile(
-                  Icons.help,
-                  AppLocalizations.of(context)!.helpSupport,
-                  AppLocalizations.of(context)!.helpSupportSubtitle,
-                  Colors.teal,
-                  () {
-                    // TODO: Navigate to help section
-                  },
-                ),
-                _buildOptionTile(
-                  Icons.star,
-                  AppLocalizations.of(context)!.rateApp,
-                  AppLocalizations.of(context)!.rateAppSubtitle,
-                  Colors.amber,
-                  () {
-                    // TODO: Open app store rating
-                  },
-                ),
-                _buildOptionTile(
-                  Icons.info,
-                  AppLocalizations.of(context)!.about,
-                  AppLocalizations.of(context)!.aboutSubtitle,
-                  Colors.grey,
-                  () {
-                    // About section is currently disabled
-                  },
-                ),
-              ],
-            ),
+            _buildSectionCard(AppLocalizations.of(context)!.aboutApp, [
+              _buildOptionTile(
+                Icons.help,
+                AppLocalizations.of(context)!.helpSupport,
+                AppLocalizations.of(context)!.helpSupportSubtitle,
+                Colors.teal,
+                _handleHelpSupport,
+              ),
+              _buildOptionTile(
+                Icons.star,
+                AppLocalizations.of(context)!.rateApp,
+                AppLocalizations.of(context)!.rateAppSubtitle,
+                Colors.amber,
+                _handleRateApp,
+              ),
+              _buildOptionTile(
+                Icons.info,
+                AppLocalizations.of(context)!.about,
+                AppLocalizations.of(context)!.aboutSubtitle,
+                Colors.grey,
+                () {
+                  // About section is currently disabled
+                },
+              ),
+            ]),
           ],
         ),
       ),
@@ -227,14 +219,10 @@ class _MoreScreenState extends State<MoreScreen> {
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                color: iconColor.withOpacity(0.1),
+                color: iconColor.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(
-                icon,
-                color: iconColor,
-                size: 24,
-              ),
+              child: Icon(icon, color: iconColor, size: 24),
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -253,37 +241,29 @@ class _MoreScreenState extends State<MoreScreen> {
                       ),
                       if (showLock) ...[
                         const SizedBox(width: 8),
-                        const Icon(
-                          Icons.lock,
-                          size: 14,
-                          color: Colors.amber,
-                        ),
+                        const Icon(Icons.lock, size: 14, color: Colors.amber),
                       ],
                     ],
                   ),
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey[600],
-                    ),
+                    style: TextStyle(fontSize: 14, color: Colors.grey[600]),
                   ),
                 ],
               ),
             ),
-            Icon(
-              Icons.chevron_right,
-              color: Colors.grey[400],
-              size: 24,
-            ),
+            Icon(Icons.chevron_right, color: Colors.grey[400], size: 24),
           ],
         ),
       ),
     );
   }
 
-  void _checkPremiumAndNavigate(BuildContext context, VoidCallback navigationCallback) {
+  void _checkPremiumAndNavigate(
+    BuildContext context,
+    VoidCallback navigationCallback,
+  ) {
     final premiumService = Provider.of<PremiumService>(context, listen: false);
     if (premiumService.isPremium) {
       navigationCallback();
@@ -299,47 +279,70 @@ class _MoreScreenState extends State<MoreScreen> {
     }
   }
 
-  void _showClearDataDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Row(
-          children: const [
-            Icon(Icons.warning, color: Colors.red, size: 24),
-            SizedBox(width: 8),
-          ],
-        ),
-        content: Text(
-          AppLocalizations.of(context)!.clearAllDataWarning,
-          style: const TextStyle(fontSize: 16),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context)!.cancel),
+  Future<void> _handleHelpSupport() async {
+    final Uri emailLaunchUri = Uri(
+      scheme: 'mailto',
+      path: 'earntabapp@gmail.com',
+      queryParameters: {'subject': 'EarnTab Help & Support'},
+    );
+    try {
+      if (await canLaunchUrl(emailLaunchUri)) {
+        await launchUrl(emailLaunchUri);
+      } else {
+        throw 'No email client found';
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text(
+            'Could not launch email client. Please email us at earntabapp@gmail.com',
           ),
-          ElevatedButton(
+          action: SnackBarAction(
+            label: 'Copy',
             onPressed: () {
-              Navigator.pop(context);
-              // TODO: Implement clear all data functionality
+              Clipboard.setData(
+                const ClipboardData(text: 'earntabapp@gmail.com'),
+              );
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(AppLocalizations.of(context)!.clearDataComingSoon),
-                  backgroundColor: Colors.orange,
+                const SnackBar(
+                  content: Text('Email address copied to clipboard.'),
                 ),
               );
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-            ),
-            child: Text(
-              AppLocalizations.of(context)!.clearAllData,
-              style: const TextStyle(color: Colors.white),
-            ),
           ),
-        ],
-      ),
-    );
+        ),
+      );
+    }
+  }
+
+  Future<void> _handleRateApp() async {
+    try {
+      final canRequestReview = await _inAppReview.isAvailable();
+      if (canRequestReview) {
+        await _inAppReview.requestReview();
+        return;
+      }
+
+      if (AppStrings.appStoreId.isNotEmpty) {
+        await _inAppReview.openStoreListing(appStoreId: AppStrings.appStoreId);
+      } else {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'App Store ID is not configured in app_strings.dart. Please set appStoreId to redirect to App Store.',
+            ),
+            duration: Duration(seconds: 4),
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not open rating screen: $e')),
+      );
+    }
   }
 
   Widget _buildNotificationTile() {
@@ -380,7 +383,9 @@ class _MoreScreenState extends State<MoreScreen> {
                   Text(
                     _notificationPermissionGranted
                         ? AppLocalizations.of(context)!.notificationsEnabled
-                        : AppLocalizations.of(context)!.tapToEnableNotifications,
+                        : AppLocalizations.of(
+                            context,
+                          )!.tapToEnableNotifications,
                     style: TextStyle(
                       fontSize: 14,
                       color: _notificationPermissionGranted
@@ -395,7 +400,10 @@ class _MoreScreenState extends State<MoreScreen> {
               children: [
                 if (_notificationPermissionGranted)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.green[100],
                       borderRadius: BorderRadius.circular(12),
@@ -410,11 +418,7 @@ class _MoreScreenState extends State<MoreScreen> {
                     ),
                   ),
                 const SizedBox(width: 8),
-                Icon(
-                  Icons.chevron_right,
-                  color: Colors.grey[400],
-                  size: 24,
-                ),
+                Icon(Icons.chevron_right, color: Colors.grey[400], size: 24),
               ],
             ),
           ],
@@ -433,20 +437,24 @@ class _MoreScreenState extends State<MoreScreen> {
       setState(() {
         _notificationPermissionGranted = status.isGranted;
       });
-      
+
       if (!mounted) return;
 
       if (status.isGranted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(AppLocalizations.of(context)!.notificationsEnabledSuccess),
+            content: Text(
+              AppLocalizations.of(context)!.notificationsEnabledSuccess,
+            ),
             backgroundColor: Colors.green,
           ),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(AppLocalizations.of(context)!.notificationPermissionDenied),
+            content: Text(
+              AppLocalizations.of(context)!.notificationPermissionDenied,
+            ),
             backgroundColor: Colors.orange,
           ),
         );
@@ -479,71 +487,15 @@ class _MoreScreenState extends State<MoreScreen> {
             const SizedBox(height: 16),
             Text(
               AppLocalizations.of(context)!.youWillReceive,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-              ),
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
             ),
             const SizedBox(height: 8),
             Text('• ${AppLocalizations.of(context)!.dailyShiftReminders}'),
             Text('• ${AppLocalizations.of(context)!.goalProgressUpdates}'),
-            Text('• ${AppLocalizations.of(context)!.plannedShiftNotifications}'),
+            Text(
+              '• ${AppLocalizations.of(context)!.plannedShiftNotifications}',
+            ),
             Text('• ${AppLocalizations.of(context)!.restDayMessages}'),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context)!.close),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showAboutDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Row(
-          children: const [
-            Icon(Icons.info, color: Colors.blue, size: 24),
-            SizedBox(width: 8),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'EarnTab',
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: Colors.blue,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              AppLocalizations.of(context)!.version('1.0.0'),
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              AppLocalizations.of(context)!.aboutDescription,
-              style: const TextStyle(fontSize: 14),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              AppLocalizations.of(context)!.copyright,
-              style: const TextStyle(
-                fontSize: 12,
-                color: Colors.grey,
-              ),
-            ),
           ],
         ),
         actions: [

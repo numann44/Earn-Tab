@@ -9,7 +9,7 @@ class ExpenseCategory {
 
   const ExpenseCategory({
     required this.key,
-    required this.icon, 
+    required this.icon,
     required this.color,
   });
 
@@ -17,7 +17,7 @@ class ExpenseCategory {
   String getDisplayName(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     if (l10n == null) return key;
-    
+
     switch (key) {
       case 'food':
         return l10n.food;
@@ -38,9 +38,21 @@ class ExpenseHelpers {
   /// All available expense categories
   static const List<ExpenseCategory> categories = [
     ExpenseCategory(key: 'food', icon: Icons.restaurant, color: Colors.orange),
-    ExpenseCategory(key: 'transport', icon: Icons.directions_car, color: Colors.blue),
-    ExpenseCategory(key: 'market', icon: Icons.shopping_cart, color: Colors.green),
-    ExpenseCategory(key: 'fun', icon: Icons.sports_esports, color: Colors.purple),
+    ExpenseCategory(
+      key: 'transport',
+      icon: Icons.directions_car,
+      color: Colors.blue,
+    ),
+    ExpenseCategory(
+      key: 'market',
+      icon: Icons.shopping_cart,
+      color: Colors.green,
+    ),
+    ExpenseCategory(
+      key: 'fun',
+      icon: Icons.sports_esports,
+      color: Colors.purple,
+    ),
   ];
 
   /// Get category keys list
@@ -49,18 +61,18 @@ class ExpenseHelpers {
   /// Normalize category key - converts old Turkish/English names to standard keys
   static String normalizeCategory(String category) {
     final lower = category.toLowerCase();
-    
+
     // Map Turkish names to keys
     if (lower == 'yemek') return 'food';
     if (lower == 'ulaşım') return 'transport';
     if (lower == 'eğlence') return 'fun';
-    
+
     // Map English names to keys (already standard)
     if (lower == 'food') return 'food';
     if (lower == 'transport') return 'transport';
     if (lower == 'market') return 'market';
     if (lower == 'fun') return 'fun';
-    
+
     // Return lowercase as-is if not found
     return lower;
   }
@@ -88,7 +100,7 @@ class ExpenseHelpers {
   static Color getCategoryColor(String category) {
     final cat = getCategoryByKey(category);
     if (cat != null) return cat.color;
-    
+
     // Fallback for legacy/unknown categories
     final lower = category.toLowerCase();
     switch (lower) {
@@ -124,7 +136,7 @@ class ExpenseHelpers {
   static IconData getCategoryIcon(String category) {
     final cat = getCategoryByKey(category);
     if (cat != null) return cat.icon;
-    
+
     // Fallback for legacy/unknown categories
     final lower = category.toLowerCase();
     switch (lower) {
@@ -157,7 +169,11 @@ class ExpenseHelpers {
   }
 
   /// Build a category placeholder widget
-  static Widget buildCategoryPlaceholder(String category, IconData icon, Color color) {
+  static Widget buildCategoryPlaceholder(
+    String category,
+    IconData icon,
+    Color color,
+  ) {
     return Container(
       width: 44,
       height: 44,
@@ -165,11 +181,7 @@ class ExpenseHelpers {
         color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Icon(
-        icon,
-        color: color,
-        size: 22,
-      ),
+      child: Icon(icon, color: color, size: 22),
     );
   }
 }
@@ -182,7 +194,8 @@ class ExpensePeriod {
   const ExpensePeriod({required this.key, required this.icon});
 
   String getDisplayName(BuildContext context) {
-    final isTr = AppLocalizations.of(context)?.localeName.startsWith('tr') ?? false;
+    final isTr =
+        AppLocalizations.of(context)?.localeName.startsWith('tr') ?? false;
     switch (key) {
       case 'daily':
         return isTr ? 'Günlük' : 'Daily';

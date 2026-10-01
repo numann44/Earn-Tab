@@ -5,6 +5,8 @@ class AppStrings {
   // App Info
   static const String appName = 'EarnTab';
   static const String appVersion = '1.0.0';
+  // Set after first release (App Store Connect -> Apple ID)
+  static const String appStoreId = '';
 
   // Firebase Collections
   static const String usersCollection = 'users';
@@ -12,7 +14,8 @@ class AppStrings {
   static const String expensesCollection = 'expenses';
   static const String expenseLimitsCollection = 'expenseLimits';
   static const String earningGoalsCollection = 'earningGoals';
-  static const String earningsStatsCollection = 'earnings_stats'; // Ana seviye - admin analytics için
+  static const String earningsStatsCollection =
+      'earnings_stats'; // Ana seviye - admin analytics için
 
   // SharedPreferences Keys
   static const String keyShiftStartTime = 'shiftStartTime';
@@ -26,7 +29,8 @@ class AppStrings {
   // Notification Channels
   static const String notificationChannelId = 'earn_tab_notifications';
   static const String notificationChannelName = 'EarnTab Notifications';
-  static const String notificationChannelDesc = 'Notifications for shift reminders and goals';
+  static const String notificationChannelDesc =
+      'Notifications for shift reminders and goals';
 
   // Expense Categories
   static const List<String> expenseCategories = [

@@ -34,8 +34,9 @@ extension DoubleExtension on double {
 
   /// Yuvarlama
   double roundToDecimal(int decimals) {
-    final factor = math.pow(10, decimals).toDouble();
-    return (this * factor).round() / factor;
+    if (decimals < 0) throw RangeError.value(decimals, 'decimals');
+    final mod = math.pow(10, decimals).toDouble();
+    return (this * mod).round() / mod;
   }
 }
 

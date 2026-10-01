@@ -3,7 +3,7 @@ allprojects {
         google()
         mavenCentral()
     }
-    
+
     // Suppress Java warnings for all projects
     tasks.withType<JavaCompile> {
         options.compilerArgs.addAll(listOf("-Xlint:-options", "-Xlint:-deprecation"))

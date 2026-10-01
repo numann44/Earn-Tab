@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+import '../core/utils/localized_app_text.dart';
+import '../l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
+import '../widgets/language_toggle_button.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -9,7 +13,8 @@ class SignupScreen extends StatefulWidget {
   State<SignupScreen> createState() => _SignupScreenState();
 }
 
-class _SignupScreenState extends State<SignupScreen> with TickerProviderStateMixin {
+class _SignupScreenState extends State<SignupScreen>
+    with TickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -49,114 +54,113 @@ class _SignupScreenState extends State<SignupScreen> with TickerProviderStateMix
     });
 
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
-    
     final success = await authProvider.signUpWithEmail(
       email: _emailController.text.trim(),
       password: _passwordController.text,
       nickname: _nicknameController.text.trim(),
     );
 
+    if (!mounted) return;
+
     setState(() {
       _isLoading = false;
     });
 
+    final l10n = AppLocalizations.of(context)!;
+
     if (success) {
-      if (mounted) {
-        showDialog(
-          context: context,
-          barrierDismissible: false,
-          builder: (context) => Dialog(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-            child: Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Colors.green.shade50,
-                    Colors.green.shade100,
-                  ],
-                ),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.green.shade100,
-                    ),
-                    child: Icon(
-                      Icons.check_circle_outline,
-                      size: 48,
-                      color: Colors.green.shade600,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  const Text(
-                    'Account Created!',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black87,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'A verification email has been sent to your email address. Please check your inbox and verify your account.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Colors.grey.shade700,
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.of(context).pop();
-                        Navigator.of(context).pop();
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.green,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: const Text(
-                        'Got It',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+      final verificationSent = authProvider.lastVerificationEmailSent;
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Colors.green.shade50, Colors.green.shade100],
               ),
             ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.green.shade100,
+                  ),
+                  child: Icon(
+                    Icons.check_circle_outline,
+                    size: 48,
+                    color: Colors.green.shade600,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  l10n.accountCreated,
+                  style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black87,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  verificationSent
+                      ? l10n.verificationEmailSent
+                      : LocalizedAppText.accountCreatedNoVerification(context),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 16, color: Colors.grey.shade700),
+                ),
+                const SizedBox(height: 24),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.of(dialogContext).pop();
+                      Navigator.of(context).pop();
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.green,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: Text(
+                      l10n.gotIt,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
-        );
-      }
-    } else {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(authProvider.error ?? 'An error occurred while creating your account'),
-            backgroundColor: Colors.red.shade400,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            margin: const EdgeInsets.all(16),
-          ),
-        );
-      }
+        ),
+      );
+      return;
     }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(authProvider.error ?? l10n.errorCreatingAccount),
+        backgroundColor: Colors.red.shade400,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        margin: const EdgeInsets.all(16),
+      ),
+    );
   }
 
   Widget _buildTextField({
@@ -170,11 +174,11 @@ class _SignupScreenState extends State<SignupScreen> with TickerProviderStateMix
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
             color: Color.fromRGBO(0, 0, 0, 0.05),
             blurRadius: 10,
-            offset: const Offset(0, 4),
+            offset: Offset(0, 4),
           ),
         ],
       ),
@@ -183,25 +187,17 @@ class _SignupScreenState extends State<SignupScreen> with TickerProviderStateMix
         keyboardType: keyboardType,
         obscureText: isPassword && !_isPasswordVisible,
         validator: validator,
-        style: const TextStyle(
-          fontSize: 16,
-          color: Colors.black87,
-        ),
+        style: const TextStyle(fontSize: 16, color: Colors.black87),
         decoration: InputDecoration(
           labelText: label,
-          labelStyle: TextStyle(
-            color: Colors.grey.shade600,
-            fontSize: 14,
-          ),
-          prefixIcon: Icon(
-            icon,
-            color: Colors.blue.shade400,
-            size: 22,
-          ),
+          labelStyle: TextStyle(color: Colors.grey.shade600, fontSize: 14),
+          prefixIcon: Icon(icon, color: Colors.blue.shade400, size: 22),
           suffixIcon: isPassword
               ? IconButton(
                   icon: Icon(
-                    _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
+                    _isPasswordVisible
+                        ? Icons.visibility
+                        : Icons.visibility_off,
                     color: Colors.grey.shade400,
                   ),
                   onPressed: () {
@@ -229,7 +225,10 @@ class _SignupScreenState extends State<SignupScreen> with TickerProviderStateMix
             borderRadius: BorderRadius.circular(16),
             borderSide: BorderSide(color: Colors.red.shade300),
           ),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 20,
+            vertical: 18,
+          ),
         ),
       ),
     );
@@ -237,22 +236,24 @@ class _SignupScreenState extends State<SignupScreen> with TickerProviderStateMix
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFF0F8FF),
-              Color(0xFFE1F5FE),
-            ],
+            colors: [Color(0xFFF0F8FF), Color(0xFFE1F5FE)],
           ),
         ),
         child: SafeArea(
           child: SingleChildScrollView(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 24.0,
+                vertical: 20.0,
+              ),
               child: FadeTransition(
                 opacity: _fadeAnimation,
                 child: Form(
@@ -260,8 +261,8 @@ class _SignupScreenState extends State<SignupScreen> with TickerProviderStateMix
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // Back button
                       Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           GestureDetector(
                             onTap: () => Navigator.of(context).pop(),
@@ -270,11 +271,11 @@ class _SignupScreenState extends State<SignupScreen> with TickerProviderStateMix
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(12),
-                                boxShadow: [
+                                boxShadow: const [
                                   BoxShadow(
                                     color: Color.fromRGBO(0, 0, 0, 0.1),
                                     blurRadius: 8,
-                                    offset: const Offset(0, 2),
+                                    offset: Offset(0, 2),
                                   ),
                                 ],
                               ),
@@ -285,10 +286,10 @@ class _SignupScreenState extends State<SignupScreen> with TickerProviderStateMix
                               ),
                             ),
                           ),
+                          const LanguageToggleButton(),
                         ],
                       ),
                       const SizedBox(height: 40),
-                      // Header Section
                       Container(
                         padding: const EdgeInsets.all(20),
                         child: Column(
@@ -303,11 +304,11 @@ class _SignupScreenState extends State<SignupScreen> with TickerProviderStateMix
                                     Colors.green.shade600,
                                   ],
                                 ),
-                                boxShadow: [
+                                boxShadow: const [
                                   BoxShadow(
                                     color: Color.fromRGBO(76, 175, 80, 0.3),
                                     blurRadius: 20,
-                                    offset: const Offset(0, 8),
+                                    offset: Offset(0, 8),
                                   ),
                                 ],
                               ),
@@ -318,9 +319,9 @@ class _SignupScreenState extends State<SignupScreen> with TickerProviderStateMix
                               ),
                             ),
                             const SizedBox(height: 24),
-                            const Text(
-                              'Create Account',
-                              style: TextStyle(
+                            Text(
+                              l10n.createAccount,
+                              style: const TextStyle(
                                 fontSize: 32,
                                 fontWeight: FontWeight.bold,
                                 color: Colors.black87,
@@ -328,7 +329,7 @@ class _SignupScreenState extends State<SignupScreen> with TickerProviderStateMix
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              'Join EarnTab to start tracking your earnings',
+                              l10n.joinEarnTabToStart,
                               style: TextStyle(
                                 fontSize: 16,
                                 color: Colors.grey.shade600,
@@ -339,81 +340,83 @@ class _SignupScreenState extends State<SignupScreen> with TickerProviderStateMix
                         ),
                       ),
                       const SizedBox(height: 32),
-                      // Username Field
                       _buildTextField(
                         controller: _nicknameController,
-                        label: 'Username',
+                        label: l10n.username,
                         icon: Icons.person_outline,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Please enter a username';
+                            return l10n.pleaseEnterUsername;
                           }
                           if (value.length < 3) {
-                            return 'Username must be at least 3 characters';
+                            return l10n.usernameMinLength;
                           }
                           if (value.length > 20) {
-                            return 'Username must be less than 20 characters';
+                            return LocalizedAppText.usernameMaxLength(context);
                           }
-                          // Only allow alphanumeric and underscores
                           final usernameRegex = RegExp(r'^[a-zA-Z0-9_]+$');
                           if (!usernameRegex.hasMatch(value)) {
-                            return 'Username can only contain letters, numbers and underscores';
+                            return LocalizedAppText.usernameAllowedCharacters(
+                              context,
+                            );
                           }
                           return null;
                         },
                       ),
                       const SizedBox(height: 20),
-                      // Email Field
                       _buildTextField(
                         controller: _emailController,
-                        label: 'Email Address',
+                        label: l10n.emailAddress,
                         icon: Icons.email_outlined,
                         keyboardType: TextInputType.emailAddress,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Please enter your email';
+                            return l10n.pleaseEnterYourEmail;
                           }
-                          // RFC 5322 compliant email regex
                           final emailRegex = RegExp(
                             r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
                           );
                           if (!emailRegex.hasMatch(value.trim())) {
-                            return 'Please enter a valid email address';
+                            return l10n.pleaseEnterValidEmail;
                           }
                           return null;
                         },
                       ),
                       const SizedBox(height: 20),
-                      // Password Field
                       _buildTextField(
                         controller: _passwordController,
-                        label: 'Password',
+                        label: l10n.password,
                         icon: Icons.lock_outline,
                         isPassword: true,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Please enter a password';
+                            return l10n.pleaseEnterYourPassword;
                           }
                           if (value.length < 8) {
-                            return 'Password must be at least 8 characters';
+                            return LocalizedAppText.passwordMinLength(
+                              context,
+                              8,
+                            );
                           }
-                          // Check for at least one uppercase letter
                           if (!value.contains(RegExp(r'[A-Z]'))) {
-                            return 'Password must contain at least one uppercase letter';
+                            return LocalizedAppText.passwordNeedsUppercase(
+                              context,
+                            );
                           }
-                          // Check for at least one lowercase letter
                           if (!value.contains(RegExp(r'[a-z]'))) {
-                            return 'Password must contain at least one lowercase letter';
+                            return LocalizedAppText.passwordNeedsLowercase(
+                              context,
+                            );
                           }
-                          // Check for at least one digit
                           if (!value.contains(RegExp(r'[0-9]'))) {
-                            return 'Password must contain at least one number';
+                            return LocalizedAppText.passwordNeedsNumber(
+                              context,
+                            );
                           }
                           return null;
                         },
                       ),
                       const SizedBox(height: 32),
-                      // Create Account Button
                       Container(
                         height: 56,
                         decoration: BoxDecoration(
@@ -424,11 +427,11 @@ class _SignupScreenState extends State<SignupScreen> with TickerProviderStateMix
                               Colors.green.shade600,
                             ],
                           ),
-                          boxShadow: [
+                          boxShadow: const [
                             BoxShadow(
                               color: Color.fromRGBO(76, 175, 80, 0.4),
                               blurRadius: 15,
-                              offset: const Offset(0, 6),
+                              offset: Offset(0, 6),
                             ),
                           ],
                         ),
@@ -450,9 +453,9 @@ class _SignupScreenState extends State<SignupScreen> with TickerProviderStateMix
                                     strokeWidth: 2,
                                   ),
                                 )
-                              : const Text(
-                                  'Create Account',
-                                  style: TextStyle(
+                              : Text(
+                                  l10n.createAccount,
+                                  style: const TextStyle(
                                     fontSize: 18,
                                     fontWeight: FontWeight.w600,
                                     color: Colors.white,
@@ -461,7 +464,6 @@ class _SignupScreenState extends State<SignupScreen> with TickerProviderStateMix
                         ),
                       ),
                       const SizedBox(height: 32),
-                      // Divider
                       Row(
                         children: [
                           Expanded(
@@ -473,7 +475,7 @@ class _SignupScreenState extends State<SignupScreen> with TickerProviderStateMix
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 20),
                             child: Text(
-                              'Already have an account?',
+                              l10n.alreadyHaveAccount,
                               style: TextStyle(
                                 color: Colors.grey.shade500,
                                 fontSize: 14,
@@ -489,7 +491,6 @@ class _SignupScreenState extends State<SignupScreen> with TickerProviderStateMix
                         ],
                       ),
                       const SizedBox(height: 32),
-                      // Sign In Button
                       Container(
                         height: 56,
                         decoration: BoxDecoration(
@@ -509,7 +510,7 @@ class _SignupScreenState extends State<SignupScreen> with TickerProviderStateMix
                             ),
                           ),
                           child: Text(
-                            'Sign In Instead',
+                            l10n.signInInstead,
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w600,

@@ -1,0 +1,48 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 220 22% 95%;
+  --foreground: 224 26% 16%;
+  --card: 0 0% 100%;
+  --card-foreground: 224 26% 16%;
+  --border: 220 18% 88%;
+  --muted: 220 17% 95%;
+  --muted-foreground: 222 14% 45%;
+  --primary: 208 86% 54%;
+  --primary-foreground: 0 0% 100%;
+  --success: 156 63% 42%;
+  --warning: 39 96% 49%;
+  --danger: 0 87% 63%;
+}
+
+* {
+  border-color: hsl(var(--border));
+}
+
+body {
+  margin: 0;
+  font-family: "Manrope", "Segoe UI", sans-serif;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(147, 197, 253, 0.3), transparent 36%),
+    radial-gradient(circle at 84% 8%, rgba(219, 234, 254, 0.6), transparent 38%),
+    hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.3);
+  border-radius: 10px;
+}
