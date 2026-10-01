@@ -66,6 +66,18 @@ open ios/Runner.xcworkspace
 
 The app uses `com.firstapp.earntab`; the extension uses `com.firstapp.earntab.EarnTabWidgets`. Select your development team for device builds. The app targets iOS 13; the Live Activity extension targets iOS 16.2. Native ActivityKit calls are availability-guarded.
 
+Xcode 27 rejects deployment targets below iOS 15, including older targets declared by CocoaPods dependencies. For a simulator-only compatibility check, keep the product's deployment settings intact and supply an override to Xcode after `pod install`:
+
+```sh
+cd ios
+xcodebuild -workspace Runner.xcworkspace -scheme Runner \
+  -configuration Debug -sdk iphonesimulator \
+  -destination 'generic/platform=iOS Simulator' \
+  IPHONEOS_DEPLOYMENT_TARGET=16.2 CODE_SIGNING_ALLOWED=NO build
+```
+
+This command builds a simulator binary with a minimum target of 16.2; it does not validate iOS 13 compatibility or change the release configuration. Use a compatible Xcode/SDK when validating the app's declared minimum version.
+
 Use the `.xcworkspace`, not the `.xcodeproj`, after CocoaPods installation. Real Apple sign-in, purchases, and notification delivery require the corresponding platform configuration and device/sandbox testing.
 
 ## Other platform folders
